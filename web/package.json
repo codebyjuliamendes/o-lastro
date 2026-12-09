@@ -2,9 +2,11 @@
   "name": "plataforma-juridica-web",
   "version": "0.0.0",
   "private": true,
-  "description": "Front: componentes do design system (Figma 0e8ntlr5hqQFG79Ka0Y81z). Sem telas (CLAUDE.md §8.2).",
+  "description": "Front: componentes do design system (Figma 0e8ntlr5hqQFG79Ka0Y81z) e portal do cliente contra MOCK (PEND-V-100). Sem backend.",
   "scripts": {
-    "typecheck": "tsc -p tsconfig.json --noEmit"
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "eslint --config ../eslint.config.mjs src tests",
+    "test": "rm -rf .test-build && tsc -p tsconfig.test.json && node --require ./tests/register-svg.cjs --test --test-reporter=spec \".test-build/tests/**/*.test.js\""
   },
   "dependencies": {
     "react": "19.3.1",
