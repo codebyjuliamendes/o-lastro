@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/document_version.scanned.v1.schema.json",
+  "title": "document_version.scanned",
+  "description": "EVT-030: Varredura concluída. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README). Desvio registrado (PEND-V-77): operationId opcional.",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "document_version.scanned"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "versionId",
+        "scanStatus"
+      ],
+      "properties": {
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "scanStatus": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "clean",
+            "infected",
+            "error"
+          ]
+        },
+        "operationId": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Opcional (PEND-V-77): operação assíncrona (EP-AIX-001/EP-DOC-011) que originou o reprocessamento."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/portal_link.redeemed.v1.schema.json",
+  "title": "portal_link.redeemed",
+  "description": "EVT-068: Link do portal resgatado. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "portal_link.redeemed"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "linkId",
+        "clientId"
+      ],
+      "properties": {
+        "linkId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "clientId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

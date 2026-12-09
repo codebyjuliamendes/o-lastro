@@ -1,0 +1,450 @@
+# Modulo TSK - Tarefas (doc 05 secao 11/12). Gerado a partir do catalogo EP-TSK-nnn.
+/v1/tasks:
+  get:
+    operationId: EP-TSK-001
+    summary: Minhas tarefas
+    tags:
+    - TSK
+    description: 'Minhas tarefas; `task.read_all` amplia o escopo ao tenant dentro dos casos acessíveis
+
+
+      Catalogo EP-TSK-001 (doc 05). Papeis padrao: qualquer membro ativo.
+
+
+      LACUNA/VERIFICAR: Parametro para ampliar escopo com task.read_all nao definido.'
+    x-module: TSK
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: Parametro para ampliar escopo com task.read_all nao definido.
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TaskPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/tasks:
+  get:
+    operationId: EP-TSK-002
+    summary: Tarefas do caso
+    tags:
+    - TSK
+    description: 'Tarefas do caso
+
+
+      Catalogo EP-TSK-002 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: TSK
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TaskPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-TSK-003
+    summary: Cria tarefa (responsável, prazo interno, prioridade)
+    tags:
+    - TSK
+    description: 'Cria tarefa (responsável, prazo interno, prioridade)
+
+
+      Catalogo EP-TSK-003 (doc 05). Permissao: `task.write`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: TSK
+    x-permission: task.write
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TaskCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Task
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/tasks/{taskId}:
+  get:
+    operationId: EP-TSK-004
+    summary: Detalha tarefa (escopo do caso)
+    tags:
+    - TSK
+    description: 'Detalha tarefa (escopo do caso)
+
+
+      Catalogo EP-TSK-004 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: TSK
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_taskId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Task
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-TSK-005
+    summary: Atualiza tarefa
+    tags:
+    - TSK
+    description: 'Atualiza tarefa
+
+
+      Catalogo EP-TSK-005 (doc 05). Permissao: `task.write`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: TSK
+    x-permission: task.write
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_taskId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/TaskUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Task
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  delete:
+    operationId: EP-TSK-008
+    summary: Cancela tarefa (lógico)
+    tags:
+    - TSK
+    description: 'Cancela tarefa (lógico)
+
+
+      Catalogo EP-TSK-008 (doc 05). Permissao: `task.write`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: TSK
+    x-permission: task.write
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_taskId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/tasks/{taskId}/complete:
+  post:
+    operationId: EP-TSK-006
+    summary: Conclui tarefa
+    tags:
+    - TSK
+    description: 'Conclui tarefa
+
+
+      Catalogo EP-TSK-006 (doc 05). Permissao: `task.write`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: TSK
+    x-permission: task.write
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_taskId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Task
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/tasks/{taskId}/reopen:
+  post:
+    operationId: EP-TSK-007
+    summary: Reabre tarefa
+    tags:
+    - TSK
+    description: 'Reabre tarefa
+
+
+      Catalogo EP-TSK-007 (doc 05). Permissao: `task.write`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: TSK
+    x-permission: task.write
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_taskId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Task
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

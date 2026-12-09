@@ -1,0 +1,46 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/client.created.v1.schema.json",
+  "title": "client.created",
+  "description": "EVT-005: Cliente criado. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "client.created"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "clientId",
+        "kind"
+      ],
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "kind": {
+          "type": "string",
+          "enum": [
+            "person",
+            "company"
+          ],
+          "description": "Valores literais do doc 05 EVT-005; o doc 04 usa party_kind individual/company (conflito registrado no README)."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

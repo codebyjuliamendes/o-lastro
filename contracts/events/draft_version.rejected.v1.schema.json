@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/draft_version.rejected.v1.schema.json",
+  "title": "draft_version.rejected",
+  "description": "EVT-046: Advogado rejeita. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "draft_version.rejected"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "versionId",
+        "draftId",
+        "approvalId"
+      ],
+      "properties": {
+        "versionId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "draftId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "approvalId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

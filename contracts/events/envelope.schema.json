@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/envelope.schema.json",
+  "title": "DomainEventEnvelope",
+  "description": "Envelope comum dos eventos de dominio/outbox (doc 05 secao 14.1). Reaproveitado pelo webhook de saida (REQ-API-103/105). O doc 05 usa camelCase no JSON (eventId, tenantId, occurredAt, eventVersion); as colunas do outbox (04 ops.outbox_events) sao snake_case.",
+  "type": "object",
+  "required": [
+    "eventId",
+    "eventType",
+    "eventVersion",
+    "tenantId",
+    "occurredAt",
+    "aggregate",
+    "actor",
+    "correlationId",
+    "causationId",
+    "payload"
+  ],
+  "properties": {
+    "eventId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Estavel; consumidores deduplicam por (consumer, eventId) (REQ-API-111)."
+    },
+    "eventType": {
+      "type": "string",
+      "pattern": "^[a-z_]+(\\.[a-z_]+)+$",
+      "description": "CHECK do banco (REQ-API-110)."
+    },
+    "eventVersion": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Incrementa em mudanca incompativel de payload (REQ-API-112)."
+    },
+    "tenantId": {
+      "type": "string",
+      "format": "uuid",
+      "description": "Escritorio dono do evento (nunca vem de caminho/corpo de requisicao; REQ-API-007)."
+    },
+    "occurredAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "aggregate": {
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "version"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "description": "Tipo do agregado; catalogo de tipos por evento nao definido no doc 05 (lacuna). Exemplo: draft_version."
+        },
+        "id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "version": {
+          "type": "integer",
+          "description": "Ordenacao junto com occurredAt (REQ-API-107)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "actor": {
+      "type": "object",
+      "required": [
+        "type",
+        "id",
+        "kind"
+      ],
+      "properties": {
+        "type": {
+          "type": "string",
+          "enum": [
+            "user",
+            "client",
+            "system",
+            "ai",
+            "integration"
+          ],
+          "description": "Handlers de decisao so aceitam user (REQ-API-114)."
+        },
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "uuid"
+        },
+        "kind": {
+          "type": "string",
+          "description": "actor_kind: staff, client ou system (doc 05 secao 4.1); conjunto fechado nao listado (lacuna)."
+        }
+      },
+      "additionalProperties": false
+    },
+    "correlationId": {
+      "type": "string",
+      "description": "X-Request-Id da origem."
+    },
+    "causationId": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "format": "uuid",
+      "description": "eventId que causou este, ou null."
+    },
+    "payload": {
+      "type": "object",
+      "description": "Especifico do eventType; so IDs, enums, contadores e hashes; nunca PII nem texto de documento (REQ-API-113)."
+    }
+  },
+  "additionalProperties": false,
+  "$defs": {
+    "Sha256Hex": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "Decimal": {
+      "type": "string",
+      "pattern": "^-?\\d+(\\.\\d+)?$"
+    }
+  }
+}

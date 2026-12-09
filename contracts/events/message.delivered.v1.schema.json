@@ -1,0 +1,37 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/message.delivered.v1.schema.json",
+  "title": "message.delivered",
+  "description": "EVT-052: Entrega confirmada. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "message.delivered"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "messageId"
+      ],
+      "properties": {
+        "messageId": {
+          "type": "string",
+          "format": "uuid"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

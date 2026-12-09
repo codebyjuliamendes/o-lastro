@@ -1,0 +1,121 @@
+# Modulo OPS - Operações e saúde (doc 05 secao 11/12). Gerado a partir do catalogo EP-OPS-nnn.
+/v1/operations/{operationId}:
+  get:
+    operationId: EP-OPS-001
+    summary: Estado de operação assíncrona (seção 9)
+    tags:
+    - OPS
+    description: 'Estado de operação assíncrona (seção 9); escopo conforme o recurso raiz
+
+
+      Catalogo EP-OPS-001 (doc 05). Papeis padrao: qualquer membro ativo.'
+    x-module: OPS
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_operationId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Operation
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/health:
+  get:
+    operationId: EP-OPS-002
+    summary: Vivacidade
+    tags:
+    - OPS
+    description: 'Vivacidade; sem dados do tenant
+
+
+      Catalogo EP-OPS-002 (doc 05). Papeis padrao: sem sessão (assinatura/token).
+
+
+      LACUNA/VERIFICAR: Formato nao definido.'
+    x-module: OPS
+    x-roles: sem sessão (assinatura/token)
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato nao definido. DTO inferido/incompleto: Health.'
+    security: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Health
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/ready:
+  get:
+    operationId: EP-OPS-003
+    summary: Prontidão (dependências), apenas rede interna
+    tags:
+    - OPS
+    description: 'Prontidão (dependências), apenas rede interna
+
+
+      Catalogo EP-OPS-003 (doc 05). Papeis padrao: sem sessão (assinatura/token).
+
+
+      LACUNA/VERIFICAR: Formato nao definido; apenas rede interna.'
+    x-module: OPS
+    x-roles: sem sessão (assinatura/token)
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato nao definido; apenas rede interna. DTO inferido/incompleto: Health.'
+    security: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Health
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

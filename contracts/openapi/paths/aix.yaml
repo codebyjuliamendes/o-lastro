@@ -1,0 +1,693 @@
+# Modulo AIX - Extrações e análises de IA (doc 05 secao 11/12). Gerado a partir do catalogo EP-AIX-nnn.
+/v1/cases/{caseId}/extractions:
+  post:
+    operationId: EP-AIX-001
+    summary: Dispara extração de fatos, partes, datas e pedidos a partir dos documentos
+    tags:
+    - AIX
+    description: 'Dispara extração de fatos, partes, datas e pedidos a partir dos documentos
+
+
+      Catalogo EP-AIX-001 (doc 05). Permissao: `ai.run`. Papeis padrao: owner, admin, lawyer, paralegal.
+
+
+      LACUNA/VERIFICAR: Escopo da extracao (documentos) nao definido.'
+    x-module: AIX
+    x-permission: ai.run
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    - A
+    x-case-scope: true
+    x-idempotent: true
+    x-async: true
+    x-ri:
+    - RI-1
+    - RI-2
+    x-status: verificar
+    x-gap: 'Escopo da extracao (documentos) nao definido. DTO inferido/incompleto: ExtractionRequest.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ExtractionRequest
+    responses:
+      '202':
+        description: 'Aceito; Location: /v1/operations/{id} (secao 9). Estado por GET ou polling com Retry-After.'
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Operation
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/facts:
+  get:
+    operationId: EP-AIX-002
+    summary: Fatos extraídos, com citações e estado de revisão
+    tags:
+    - AIX
+    description: 'Fatos extraídos, com citações e estado de revisão
+
+
+      Catalogo EP-AIX-002 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: AIX
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    - RI-2
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FactPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/facts/{factId}:
+  get:
+    operationId: EP-AIX-003
+    summary: Fato com citações (documento, página, trecho)
+    tags:
+    - AIX
+    description: 'Fato com citações (documento, página, trecho)
+
+
+      Catalogo EP-AIX-003 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: AIX
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    - RI-2
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_factId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Fact
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-AIX-004
+    summary: Corrige valor do fato (gera revisão, preserva original)
+    tags:
+    - AIX
+    description: 'Corrige valor do fato (gera revisão, preserva original)
+
+
+      Catalogo EP-AIX-004 (doc 05). Permissao: `fact.review`. Papeis padrao: owner, lawyer.'
+    x-module: AIX
+    x-permission: fact.review
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-ri:
+    - RI-1
+    - RI-2
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_factId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/FactCorrection
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Fact
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/facts/{factId}/review:
+  post:
+    operationId: EP-AIX-005
+    summary: Advogado aceita ou rejeita o fato
+    tags:
+    - AIX
+    description: 'Advogado aceita ou rejeita o fato
+
+
+      Catalogo EP-AIX-005 (doc 05). Permissao: `fact.review`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: FactReviewRequest.'
+    x-module: AIX
+    x-permission: fact.review
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-2
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: FactReviewRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_factId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/FactReviewRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Fact
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/findings:
+  get:
+    operationId: EP-AIX-006
+    summary: Achados do revisor (inconsistências, lacunas)
+    tags:
+    - AIX
+    description: 'Achados do revisor (inconsistências, lacunas)
+
+
+      Catalogo EP-AIX-006 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: AIX
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    - RI-2
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FindingPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/reviews:
+  post:
+    operationId: EP-AIX-007
+    summary: Dispara revisão crítica de uma minuta ou do caso
+    tags:
+    - AIX
+    description: 'Dispara revisão crítica de uma minuta ou do caso
+
+
+      Catalogo EP-AIX-007 (doc 05). Permissao: `ai.run`. Papeis padrao: owner, admin, lawyer, paralegal.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: ReviewRequest.'
+    x-module: AIX
+    x-permission: ai.run
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    - A
+    x-case-scope: true
+    x-idempotent: true
+    x-async: true
+    x-ri:
+    - RI-1
+    - RI-2
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: ReviewRequest.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ReviewRequest
+    responses:
+      '202':
+        description: 'Aceito; Location: /v1/operations/{id} (secao 9). Estado por GET ou polling com Retry-After.'
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Operation
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/findings/{findingId}/resolve:
+  post:
+    operationId: EP-AIX-008
+    summary: Resolve ou dispensa achado com justificativa
+    tags:
+    - AIX
+    description: 'Resolve ou dispensa achado com justificativa
+
+
+      Catalogo EP-AIX-008 (doc 05). Permissao: `finding.resolve`. Papeis padrao: owner, admin, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: FindingResolveRequest.'
+    x-module: AIX
+    x-permission: finding.resolve
+    x-roles: owner, admin, lawyer
+    x-flags:
+    - S
+    - H
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-2
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: FindingResolveRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_findingId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/FindingResolveRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Finding
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/ai-runs/{runId}:
+  get:
+    operationId: EP-AIX-009
+    summary: 'Execução de IA: modelo, versão do prompt, consumo, estado (sem conteúdo bruto)'
+    tags:
+    - AIX
+    description: 'Execução de IA: modelo, versão do prompt, consumo, estado (sem conteúdo bruto)
+
+
+      Catalogo EP-AIX-009 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: AIX
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_runId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AiRun
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/ai-runs:
+  get:
+    operationId: EP-AIX-010
+    summary: Execuções de IA do caso
+    tags:
+    - AIX
+    description: 'Execuções de IA do caso
+
+
+      Catalogo EP-AIX-010 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: AIX
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AiRunPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/readiness-recompute:
+  get:
+    operationId: EP-AIX-011
+    summary: Recalcula e devolve o índice sem persistir (pré-visualização)
+    tags:
+    - AIX
+    description: 'Recalcula e devolve o índice sem persistir (pré-visualização)
+
+
+      Catalogo EP-AIX-011 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.
+
+
+      LACUNA/VERIFICAR: Formato inferido; GET com efeito de calculo sem persistir.'
+    x-module: AIX
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    - RI-6
+    x-status: verificar
+    x-gap: 'Formato inferido; GET com efeito de calculo sem persistir. DTO inferido/incompleto: ReadinessPreview.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ReadinessPreview
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

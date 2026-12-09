@@ -1,0 +1,576 @@
+# Modulo INT - Integrações: chaves de API e webhooks de saída (doc 05 secao 11/12). Gerado a partir do catalogo EP-INT-nnn.
+/v1/api-keys:
+  get:
+    operationId: EP-INT-001
+    summary: Lista chaves (sem segredo)
+    tags:
+    - INT
+    description: 'Lista chaves (sem segredo)
+
+
+      Catalogo EP-INT-001 (doc 05). Permissao: `apikey.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: apikey.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ApiKeyPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-INT-002
+    summary: Cria chave com escopos e expiração
+    tags:
+    - INT
+    description: 'Cria chave com escopos e expiração; segredo exibido uma vez
+
+
+      Catalogo EP-INT-002 (doc 05). Permissao: `apikey.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: apikey.manage
+    x-roles: owner, admin
+    x-flags:
+    - H
+    - I
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ApiKeyCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ApiKeyCreated
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/api-keys/{keyId}:
+  delete:
+    operationId: EP-INT-003
+    summary: Revoga chave
+    tags:
+    - INT
+    description: 'Revoga chave
+
+
+      Catalogo EP-INT-003 (doc 05). Permissao: `apikey.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: apikey.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_keyId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/webhook-endpoints:
+  get:
+    operationId: EP-INT-004
+    summary: Endpoints de webhook de saída
+    tags:
+    - INT
+    description: 'Endpoints de webhook de saída
+
+
+      Catalogo EP-INT-004 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WebhookEndpointPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-INT-005
+    summary: Cadastra endpoint, tipos de evento e segredo de assinatura
+    tags:
+    - INT
+    description: 'Cadastra endpoint, tipos de evento e segredo de assinatura
+
+
+      Catalogo EP-INT-005 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/WebhookEndpointCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WebhookEndpointCreated
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/webhook-endpoints/{id}:
+  patch:
+    operationId: EP-INT-006
+    summary: Atualiza endpoint
+    tags:
+    - INT
+    description: 'Atualiza endpoint
+
+
+      Catalogo EP-INT-006 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/WebhookEndpointUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WebhookEndpoint
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  delete:
+    operationId: EP-INT-007
+    summary: Remove endpoint
+    tags:
+    - INT
+    description: 'Remove endpoint
+
+
+      Catalogo EP-INT-007 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/webhook-endpoints/{id}/rotate-secret:
+  post:
+    operationId: EP-INT-008
+    summary: Rotaciona segredo (janela de convivência dos dois segredos)
+    tags:
+    - INT
+    description: 'Rotaciona segredo (janela de convivência dos dois segredos)
+
+
+      Catalogo EP-INT-008 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WebhookSecretRotated
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/webhook-endpoints/{id}/test:
+  post:
+    operationId: EP-INT-009
+    summary: Envia evento de teste
+    tags:
+    - INT
+    description: 'Envia evento de teste
+
+
+      Catalogo EP-INT-009 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Resultado do teste nao definido.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Resultado do teste nao definido. DTO inferido/incompleto: WebhookTestResult.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WebhookTestResult
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/webhook-endpoints/{id}/deliveries:
+  get:
+    operationId: EP-INT-010
+    summary: Entregas e tentativas
+    tags:
+    - INT
+    description: 'Entregas e tentativas
+
+
+      Catalogo EP-INT-010 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WebhookDeliveryPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/webhook-deliveries/{deliveryId}/redeliver:
+  post:
+    operationId: EP-INT-011
+    summary: Reenvia entrega
+    tags:
+    - INT
+    description: 'Reenvia entrega
+
+
+      Catalogo EP-INT-011 (doc 05). Permissao: `webhook.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: RedeliverRequest.'
+    x-module: INT
+    x-permission: webhook.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: RedeliverRequest.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_deliveryId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/RedeliverRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WebhookDelivery
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

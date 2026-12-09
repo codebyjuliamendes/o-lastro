@@ -1,0 +1,307 @@
+# Modulo TEN - Escritório (tenant) e configuração (doc 05 secao 11/12). Gerado a partir do catalogo EP-TEN-nnn.
+/v1/tenant:
+  get:
+    operationId: EP-TEN-001
+    summary: Dados do escritório e configurações
+    tags:
+    - TEN
+    description: 'Dados do escritório e configurações
+
+
+      Catalogo EP-TEN-001 (doc 05). Papeis padrao: qualquer membro ativo.'
+    x-module: TEN
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Tenant
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-TEN-002
+    summary: Atualiza nome, fuso, política de horário silencioso, janela de step-up, reten...
+    tags:
+    - TEN
+    description: 'Atualiza nome, fuso, política de horário silencioso, janela de step-up, retenção configurável
+
+
+      Catalogo EP-TEN-002 (doc 05). Permissao: `tenant.manage`. Papeis padrao: owner, admin.'
+    x-module: TEN
+    x-permission: tenant.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/TenantUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Tenant
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/tenant/settings:
+  get:
+    operationId: EP-TEN-003
+    summary: Configurações avançadas (políticas de achados críticos, canal padrão)
+    tags:
+    - TEN
+    description: 'Configurações avançadas (políticas de achados críticos, canal padrão)
+
+
+      Catalogo EP-TEN-003 (doc 05). Permissao: `tenant.manage`. Papeis padrao: owner, admin.'
+    x-module: TEN
+    x-permission: tenant.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TenantSettings
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-TEN-004
+    summary: Altera configurações
+    tags:
+    - TEN
+    description: 'Altera configurações; mudança gera auditoria
+
+
+      Catalogo EP-TEN-004 (doc 05). Permissao: `tenant.manage`. Papeis padrao: owner, admin.'
+    x-module: TEN
+    x-permission: tenant.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/TenantSettingsUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TenantSettings
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/permissions:
+  get:
+    operationId: EP-TEN-005
+    summary: Catálogo de permissões e matriz efetiva por papel
+    tags:
+    - TEN
+    description: 'Catálogo de permissões e matriz efetiva por papel
+
+
+      Catalogo EP-TEN-005 (doc 05). Permissao: `permission.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Formato da matriz efetiva inferido; doc 05 so descreve em prosa.'
+    x-module: TEN
+    x-permission: permission.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato da matriz efetiva inferido; doc 05 so descreve em prosa. DTO inferido/incompleto: PermissionMatrix.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PermissionMatrix
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/permissions/roles/{role}:
+  put:
+    operationId: EP-TEN-006
+    summary: Substitui a matriz de um papel (piso técnico validado, ERR-028)
+    tags:
+    - TEN
+    description: 'Substitui a matriz de um papel (piso técnico validado, ERR-028)
+
+
+      Catalogo EP-TEN-006 (doc 05). Permissao: `permission.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Corpo e resposta inferidos; doc 05 so diz "substitui a matriz de um papel".'
+    x-module: TEN
+    x-permission: permission.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Corpo e resposta inferidos; doc 05 so diz "substitui a matriz de um papel". DTO inferido/incompleto:
+      RolePermissionsReplace, PermissionMatrix.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_role
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/RolePermissionsReplace
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PermissionMatrix
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

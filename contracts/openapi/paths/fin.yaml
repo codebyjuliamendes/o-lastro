@@ -1,0 +1,562 @@
+# Modulo FIN - Financeiro e honorários (doc 05 secao 11/12). Gerado a partir do catalogo EP-FIN-nnn.
+/v1/cases/{caseId}/fee-agreements:
+  get:
+    operationId: EP-FIN-001
+    summary: Contratos de honorários do caso
+    tags:
+    - FIN
+    description: 'Contratos de honorários do caso
+
+
+      Catalogo EP-FIN-001 (doc 05). Permissao: `finance.read`. Papeis padrao: owner, admin, finance.'
+    x-module: FIN
+    x-permission: finance.read
+    x-roles: owner, admin, finance
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FeeAgreementPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-FIN-002
+    summary: Cria contrato de honorários (valores como string decimal)
+    tags:
+    - FIN
+    description: 'Cria contrato de honorários (valores como string decimal)
+
+
+      Catalogo EP-FIN-002 (doc 05). Permissao: `finance.write`. Papeis padrao: owner, admin, finance.'
+    x-module: FIN
+    x-permission: finance.write
+    x-roles: owner, admin, finance
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/FeeAgreementCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FeeAgreement
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/fee-agreements/{id}:
+  patch:
+    operationId: EP-FIN-003
+    summary: Atualiza contrato
+    tags:
+    - FIN
+    description: 'Atualiza contrato
+
+
+      Catalogo EP-FIN-003 (doc 05). Permissao: `finance.write`. Papeis padrao: owner, admin, finance.'
+    x-module: FIN
+    x-permission: finance.write
+    x-roles: owner, admin, finance
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/FeeAgreementUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FeeAgreement
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/installments:
+  get:
+    operationId: EP-FIN-004
+    summary: Parcelas
+    tags:
+    - FIN
+    description: 'Parcelas
+
+
+      Catalogo EP-FIN-004 (doc 05). Permissao: `finance.read`. Papeis padrao: owner, admin, finance.'
+    x-module: FIN
+    x-permission: finance.read
+    x-roles: owner, admin, finance
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/InstallmentPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/fee-agreements/{id}/installments:
+  post:
+    operationId: EP-FIN-005
+    summary: Gera parcelas
+    tags:
+    - FIN
+    description: 'Gera parcelas
+
+
+      Catalogo EP-FIN-005 (doc 05). Permissao: `finance.write`. Papeis padrao: owner, admin, finance.
+
+
+      LACUNA/VERIFICAR: Parametros de geracao e formato de resposta (lista de parcelas) nao definidos.'
+    x-module: FIN
+    x-permission: finance.write
+    x-roles: owner, admin, finance
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Parametros de geracao e formato de resposta (lista de parcelas) nao definidos. DTO inferido/incompleto:
+      InstallmentsGenerateRequest.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/InstallmentsGenerateRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/InstallmentPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/installments/{id}/payments:
+  post:
+    operationId: EP-FIN-006
+    summary: Registra pagamento recebido (lançamento imutável
+    tags:
+    - FIN
+    description: 'Registra pagamento recebido (lançamento imutável; estorno por novo lançamento)
+
+
+      Catalogo EP-FIN-006 (doc 05). Permissao: `finance.write`. Papeis padrao: owner, admin, finance.'
+    x-module: FIN
+    x-permission: finance.write
+    x-roles: owner, admin, finance
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/PaymentCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Payment
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/finance/receivables:
+  get:
+    operationId: EP-FIN-007
+    summary: 'Contas a receber (filtros: vencimento, cliente, situação)'
+    tags:
+    - FIN
+    description: 'Contas a receber (filtros: vencimento, cliente, situação)
+
+
+      Catalogo EP-FIN-007 (doc 05). Permissao: `finance.read`. Papeis padrao: owner, admin, finance.
+
+
+      LACUNA/VERIFICAR: Nomes dos filtros de vencimento inferidos.'
+    x-module: FIN
+    x-permission: finance.read
+    x-roles: owner, admin, finance
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: Nomes dos filtros de vencimento inferidos.
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - name: filter[dueFrom]
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+    - name: filter[dueTo]
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+    - name: filter[clientId]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[status]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas.yaml#/ReceivableStatus
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/InstallmentPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/finance/summary:
+  get:
+    operationId: EP-FIN-008
+    summary: Totais por período
+    tags:
+    - FIN
+    description: 'Totais por período
+
+
+      Catalogo EP-FIN-008 (doc 05). Permissao: `finance.read`. Papeis padrao: owner, admin, finance.
+
+
+      LACUNA/VERIFICAR: Parametros de periodo e formato nao definidos.'
+    x-module: FIN
+    x-permission: finance.read
+    x-roles: owner, admin, finance
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Parametros de periodo e formato nao definidos. DTO inferido/incompleto: FinanceSummary.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FinanceSummary
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/finance/entries:
+  post:
+    operationId: EP-FIN-009
+    summary: Lançamento financeiro avulso (despesa, custas)
+    tags:
+    - FIN
+    description: 'Lançamento financeiro avulso (despesa, custas)
+
+
+      Catalogo EP-FIN-009 (doc 05). Permissao: `finance.write`. Papeis padrao: owner, admin, finance.'
+    x-module: FIN
+    x-permission: finance.write
+    x-roles: owner, admin, finance
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/FinanceEntryCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FinanceEntry
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

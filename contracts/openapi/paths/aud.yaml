@@ -1,0 +1,413 @@
+# Modulo AUD - Auditoria (doc 05 secao 11/12). Gerado a partir do catalogo EP-AUD-nnn.
+/v1/audit/events:
+  get:
+    operationId: EP-AUD-001
+    summary: Eventos por janela de tempo obrigatória
+    tags:
+    - AUD
+    description: 'Eventos por janela de tempo obrigatória; filtros por ator, recurso, ação
+
+
+      Catalogo EP-AUD-001 (doc 05). Permissao: `audit.read`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Nomes dos filtros de ator/recurso/acao inferidos da descricao.'
+    x-module: AUD
+    x-permission: audit.read
+    x-roles: owner, admin
+    x-flags: []
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: Nomes dos filtros de ator/recurso/acao inferidos da descricao.
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - name: filter[from]
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+        Janela obrigatoria (REQ-API-056).
+    - name: filter[to]
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+        Janela obrigatoria (REQ-API-056).
+    - name: filter[actorId]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[entityType]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[entityId]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[action]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AuditEventPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/audit/events/{eventId}:
+  get:
+    operationId: EP-AUD-002
+    summary: Evento com linha e hash
+    tags:
+    - AUD
+    description: 'Evento com linha e hash
+
+
+      Catalogo EP-AUD-002 (doc 05). Permissao: `audit.read`. Papeis padrao: owner, admin.'
+    x-module: AUD
+    x-permission: audit.read
+    x-roles: owner, admin
+    x-flags: []
+    x-ri:
+    - RI-5
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_eventId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AuditEvent
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/audit/seals:
+  get:
+    operationId: EP-AUD-003
+    summary: Selos encadeados
+    tags:
+    - AUD
+    description: 'Selos encadeados
+
+
+      Catalogo EP-AUD-003 (doc 05). Permissao: `audit.read`. Papeis padrao: owner, admin.'
+    x-module: AUD
+    x-permission: audit.read
+    x-roles: owner, admin
+    x-flags: []
+    x-ri:
+    - RI-5
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AuditSealPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/audit/verify:
+  post:
+    operationId: EP-AUD-004
+    summary: Verifica a cadeia do tenant (`audit
+    tags:
+    - AUD
+    description: 'Verifica a cadeia do tenant (`audit.verify_tenant`); devolve operação
+
+
+      Catalogo EP-AUD-004 (doc 05). Permissao: `audit.read`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Parametros e formato do resultado nao definidos.'
+    x-module: AUD
+    x-permission: audit.read
+    x-roles: owner, admin
+    x-flags:
+    - A
+    - I
+    x-idempotent: true
+    x-async: true
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: 'Parametros e formato do resultado nao definidos. DTO inferido/incompleto: AuditVerifyRequest.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/AuditVerifyRequest
+    responses:
+      '202':
+        description: 'Aceito; Location: /v1/operations/{id} (secao 9). Estado por GET ou polling com Retry-After.'
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Operation
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/audit/exports:
+  post:
+    operationId: EP-AUD-005
+    summary: Gera relatório de auditoria para o escritório
+    tags:
+    - AUD
+    description: 'Gera relatório de auditoria para o escritório
+
+
+      Catalogo EP-AUD-005 (doc 05). Permissao: `audit.read`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Parametros e formato do relatorio nao definidos.'
+    x-module: AUD
+    x-permission: audit.read
+    x-roles: owner, admin
+    x-flags:
+    - A
+    - I
+    x-idempotent: true
+    x-async: true
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: 'Parametros e formato do relatorio nao definidos. DTO inferido/incompleto: AuditExportRequest.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/AuditExportRequest
+    responses:
+      '202':
+        description: 'Aceito; Location: /v1/operations/{id} (secao 9). Estado por GET ou polling com Retry-After.'
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Operation
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/audit:
+  get:
+    operationId: EP-AUD-006
+    summary: Trilha de um caso
+    tags:
+    - AUD
+    description: 'Trilha de um caso
+
+
+      Catalogo EP-AUD-006 (doc 05). Permissao: `audit.read`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Janela obrigatoria (REQ-API-056) aplicada por analogia ao caso; doc 05 nao confirma.'
+    x-module: AUD
+    x-permission: audit.read
+    x-roles: owner, admin
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: Janela obrigatoria (REQ-API-056) aplicada por analogia ao caso; doc 05 nao confirma.
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - name: filter[from]
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+        Janela obrigatoria (REQ-API-056).
+    - name: filter[to]
+      in: query
+      required: true
+      schema:
+        type: string
+        format: date-time
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+        Janela obrigatoria (REQ-API-056).
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AuditEventPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

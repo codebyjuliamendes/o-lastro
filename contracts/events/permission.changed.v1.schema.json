@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/permission.changed.v1.schema.json",
+  "title": "permission.changed",
+  "description": "EVT-004: Matriz de permissões muda. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "permission.changed"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "role",
+        "added",
+        "removed"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "enum": [
+            "owner",
+            "admin",
+            "lawyer",
+            "paralegal",
+            "finance",
+            "viewer"
+          ]
+        },
+        "added": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Tipo/valores nao definidos no doc 05 (lacuna)."
+          }
+        },
+        "removed": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Tipo/valores nao definidos no doc 05 (lacuna)."
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

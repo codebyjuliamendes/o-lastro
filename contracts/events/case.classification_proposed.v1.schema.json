@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/case.classification_proposed.v1.schema.json",
+  "title": "case.classification_proposed",
+  "description": "EVT-011: Classificação proposta (IA ou pessoa). Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "case.classification_proposed"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "caseId",
+        "classificationId",
+        "proposedBy"
+      ],
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "classificationId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "proposedBy": {
+          "type": "string",
+          "description": "Tipo/valores nao definidos no doc 05 (lacuna)."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

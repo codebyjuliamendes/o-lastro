@@ -1,0 +1,270 @@
+# Modulo SUP - Suporte da plataforma (doc 05 secao 11/12). Gerado a partir do catalogo EP-SUP-nnn.
+/v1/support/grants:
+  get:
+    operationId: EP-SUP-001
+    summary: Concessões de acesso de suporte
+    tags:
+    - SUP
+    description: 'Concessões de acesso de suporte
+
+
+      Catalogo EP-SUP-001 (doc 05). Permissao: `support.grant`. Papeis padrao: owner, admin.'
+    x-module: SUP
+    x-permission: support.grant
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SupportGrantPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-SUP-002
+    summary: Concede acesso temporário e escopo ao suporte
+    tags:
+    - SUP
+    description: 'Concede acesso temporário e escopo ao suporte
+
+
+      Catalogo EP-SUP-002 (doc 05). Permissao: `support.grant`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Escopo da concessao nao definido.'
+    x-module: SUP
+    x-permission: support.grant
+    x-roles: owner, admin
+    x-flags:
+    - H
+    - I
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: Escopo da concessao nao definido.
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SupportGrantCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SupportGrant
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/support/grants/{grantId}:
+  delete:
+    operationId: EP-SUP-003
+    summary: Revoga concessão
+    tags:
+    - SUP
+    description: 'Revoga concessão
+
+
+      Catalogo EP-SUP-003 (doc 05). Permissao: `support.grant`. Papeis padrao: owner, admin.'
+    x-module: SUP
+    x-permission: support.grant
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_grantId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/internal/v1/tenants/{tenantId}/diagnostics:
+  get:
+    operationId: EP-SUP-004
+    summary: Diagnóstico sem conteúdo de caso
+    tags:
+    - SUP
+    description: 'Diagnóstico sem conteúdo de caso; exige concessão ativa; auditado
+
+
+      Catalogo EP-SUP-004 (doc 05). Papeis padrao: equipe da plataforma.
+
+
+      LACUNA/VERIFICAR: tenantId no caminho contraria REQ-API-007 (tenant derivado do token); autenticacao da equipe
+      da plataforma nao definida.'
+    x-module: SUP
+    x-roles: equipe da plataforma
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'tenantId no caminho contraria REQ-API-007 (tenant derivado do token); autenticacao da equipe da plataforma
+      nao definida. DTO inferido/incompleto: Diagnostics.'
+    security:
+    - platformStaff: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_tenantId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Diagnostics
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/internal/v1/tenants/{tenantId}/suspend:
+  post:
+    operationId: EP-SUP-005
+    summary: Suspende tenant (operação de cobrança ou segurança)
+    tags:
+    - SUP
+    description: 'Suspende tenant (operação de cobrança ou segurança)
+
+
+      Catalogo EP-SUP-005 (doc 05). Papeis padrao: equipe da plataforma.
+
+
+      LACUNA/VERIFICAR: tenantId no caminho contraria REQ-API-007; autenticacao da equipe da plataforma e corpo
+      nao definidos.'
+    x-module: SUP
+    x-roles: equipe da plataforma
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'tenantId no caminho contraria REQ-API-007; autenticacao da equipe da plataforma e corpo nao definidos.
+      DTO inferido/incompleto: SuspendRequest.'
+    security:
+    - platformStaff: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_tenantId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SuspendRequest
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

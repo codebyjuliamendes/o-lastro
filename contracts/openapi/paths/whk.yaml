@@ -1,0 +1,70 @@
+# Modulo WHK - Webhooks do WhatsApp (entrada) (doc 05 secao 11/12). Gerado a partir do catalogo EP-WHK-nnn.
+/v1/webhooks/whatsapp:
+  get:
+    operationId: EP-WHK-001
+    summary: 'Verificação de assinatura de inscrição: responde ao desafio com `hub'
+    tags:
+    - WHK
+    description: 'Verificação de assinatura de inscrição: responde ao desafio com `hub.mode`, `hub.verify_token`
+      e `hub.challenge` (VERIFICAR nomes e comportamento exatos)
+
+
+      Catalogo EP-WHK-001 (doc 05).
+
+
+      LACUNA/VERIFICAR: Contrato da Meta VERIFICAR (OPEN-API-010).'
+    x-module: WHK
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: Contrato da Meta VERIFICAR (OPEN-API-010).
+    security: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          text/plain:
+            schema:
+              $ref: ../components/schemas.yaml#/WhatsappVerifyChallenge
+      '403':
+        description: Verificacao recusada; codigo exato VERIFICAR (OPEN-API-010).
+  post:
+    operationId: EP-WHK-002
+    summary: Recebe notificações de mensagens e de status
+    tags:
+    - WHK
+    description: 'Recebe notificações de mensagens e de status
+
+
+      Catalogo EP-WHK-002 (doc 05).
+
+
+      LACUNA/VERIFICAR: Contrato da Meta VERIFICAR (OPEN-API-010).'
+    x-module: WHK
+    x-flags: []
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'Contrato da Meta VERIFICAR (OPEN-API-010). DTO inferido/incompleto: WhatsappInboundNotification.'
+    security:
+    - metaWebhookSignature: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/WhatsappInboundNotification
+    responses:
+      '200':
+        description: Gravado em ops.webhook_inbox; processamento assincrono (REQ-API-091). Numero desconhecido tambem
+          200 (REQ-API-092).
+      '401':
+        description: 'Assinatura invalida: sem corpo; registra webhook.signature_invalid (REQ-API-090).'

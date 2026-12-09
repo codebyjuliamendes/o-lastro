@@ -1,0 +1,479 @@
+# Modulo APR - Aprovações e exportação (doc 05 secao 11/12). Gerado a partir do catalogo EP-APR-nnn.
+/v1/draft-versions/{versionId}/approve:
+  post:
+    operationId: EP-APR-001
+    summary: Aprova a versão selada
+    tags:
+    - APR
+    description: 'Aprova a versão selada; exige OAB na membership, achados críticos tratados, hash conferido
+
+
+      Catalogo EP-APR-001 (doc 05). Permissao: `draft.approve`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: ApprovalDecisionRequest.'
+    x-module: APR
+    x-permission: draft.approve
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - U
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-3
+    - RI-5
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: ApprovalDecisionRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ApprovalDecisionRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Approval
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/draft-versions/{versionId}/reject:
+  post:
+    operationId: EP-APR-002
+    summary: Rejeita com motivo
+    tags:
+    - APR
+    description: 'Rejeita com motivo
+
+
+      Catalogo EP-APR-002 (doc 05). Permissao: `draft.approve`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: ApprovalDecisionRequest.'
+    x-module: APR
+    x-permission: draft.approve
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - U
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-3
+    - RI-5
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: ApprovalDecisionRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ApprovalDecisionRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Approval
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/draft-versions/{versionId}/request-changes:
+  post:
+    operationId: EP-APR-003
+    summary: Solicita alterações, devolvendo o rascunho
+    tags:
+    - APR
+    description: 'Solicita alterações, devolvendo o rascunho
+
+
+      Catalogo EP-APR-003 (doc 05). Permissao: `draft.approve`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: ApprovalDecisionRequest.'
+    x-module: APR
+    x-permission: draft.approve
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-3
+    - RI-5
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: ApprovalDecisionRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ApprovalDecisionRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Approval
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/draft-versions/{versionId}/approvals:
+  get:
+    operationId: EP-APR-004
+    summary: Histórico de decisões (somente leitura)
+    tags:
+    - APR
+    description: 'Histórico de decisões (somente leitura)
+
+
+      Catalogo EP-APR-004 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: APR
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    - RI-3
+    - RI-5
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ApprovalPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/drafts/{draftId}/exports:
+  post:
+    operationId: EP-APR-005
+    summary: Exporta a última versão aprovada, com hash idêntico ao aprovado (ERR-017, ERR...
+    tags:
+    - APR
+    description: 'Exporta a última versão aprovada, com hash idêntico ao aprovado (ERR-017, ERR-025)
+
+
+      Catalogo EP-APR-005 (doc 05). Permissao: `export.create`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: Sincrono (201) x assincrono nao definido; modelado 201 (flag A ausente).'
+    x-module: APR
+    x-permission: export.create
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - U
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-3
+    x-status: verificar
+    x-gap: Sincrono (201) x assincrono nao definido; modelado 201 (flag A ausente).
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_draftId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ExportCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Export
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  get:
+    operationId: EP-APR-006
+    summary: Exportações realizadas
+    tags:
+    - APR
+    description: 'Exportações realizadas
+
+
+      Catalogo EP-APR-006 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: APR
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-1
+    - RI-3
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_draftId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ExportPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/exports/{exportId}/download-url:
+  post:
+    operationId: EP-APR-007
+    summary: URL assinada do artefato exportado
+    tags:
+    - APR
+    description: 'URL assinada do artefato exportado; auditada
+
+
+      Catalogo EP-APR-007 (doc 05). Permissao: `export.create`. Papeis padrao: owner, lawyer.'
+    x-module: APR
+    x-permission: export.create
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-3
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_exportId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DownloadUrl
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

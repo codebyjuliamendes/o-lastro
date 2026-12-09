@@ -1,0 +1,6029 @@
+# Schemas reutilizaveis. Enums = enums do banco (ADR-API-002). DTOs de recurso derivados de doc 04 (x-dto-source).
+Decimal:
+  type: string
+  pattern: ^-?\d+(\.\d+)?$
+  description: Decimal como string (REQ-API-006); nunca ponto flutuante.
+  examples:
+  - '50.00'
+Money:
+  type: string
+  pattern: ^-?\d+(\.\d{1,6})?$
+  description: 'Valor monetario como string decimal (REQ-API-006). Moeda: ver campo de moeda do recurso, quando
+    existir.'
+  examples:
+  - '12500.00'
+Sha256Hex:
+  type: string
+  pattern: ^[0-9a-f]{64}$
+  description: SHA-256 em hexadecimal minusculo (a coluna do banco e bytea).
+ProblemCode:
+  type: string
+  description: 'Identificador estavel snake_case (doc 05 secao 8.2, ERR-001..036). `precondition_required` (428)
+    consta de REQ-API-008 mas nao do catalogo ERR: lacuna.'
+  enum:
+  - invalid_request
+  - invalid_cursor
+  - invalid_filter
+  - idempotency_key_required
+  - unauthenticated
+  - step_up_required
+  - permission_denied
+  - actor_not_allowed
+  - tenant_suspended
+  - approval_requires_oab
+  - not_found
+  - link_invalid
+  - conflict
+  - invalid_state
+  - immutable_resource
+  - idempotency_in_progress
+  - not_latest_approved
+  - legal_hold
+  - precondition_failed
+  - payload_too_large
+  - unsupported_media_type
+  - validation_failed
+  - idempotency_key_reused
+  - citation_required
+  - approval_hash_mismatch
+  - unfilled_variables
+  - critical_findings_open
+  - permission_floor_violation
+  - messaging_blocked
+  - upload_invalid
+  - classification_unconfirmed
+  - quota_exceeded
+  - rate_limited
+  - internal_error
+  - ai_unavailable
+  - service_unavailable
+  - precondition_required
+  - not_implemented
+  - idempotency_replay_expired
+ProblemError:
+  type: object
+  required:
+  - pointer
+  - code
+  properties:
+    pointer:
+      type: string
+      description: JSON Pointer (RFC 6901).
+      examples:
+      - /title
+    code:
+      type: string
+      examples:
+      - required
+    message:
+      type: string
+Problem:
+  type: object
+  required:
+  - type
+  - title
+  - status
+  - code
+  - requestId
+  - retryable
+  properties:
+    type:
+      type: string
+      format: uri
+      description: URI estavel por code.
+    title:
+      type: string
+    status:
+      type: integer
+    code:
+      $ref: '#/ProblemCode'
+    detail:
+      type: string
+    instance:
+      type: string
+    requestId:
+      type: string
+      description: Igual a X-Request-Id.
+    retryable:
+      type: boolean
+    errors:
+      type: array
+      items:
+        $ref: '#/ProblemError'
+      description: So em validacao.
+    reason:
+      type: string
+      description: 'Somente em messaging_blocked (ERR-029): no_consent, opted_out, quiet_hours, frequency_cap, template_not_approved,
+        account_not_connected, no_channel.'
+    metric:
+      type: string
+      description: Somente em quota_exceeded (ERR-032).
+    resetAt:
+      type: string
+      format: date-time
+      description: Somente em quota_exceeded (ERR-032).
+  description: RFC 9457, application/problem+json (doc 05 secao 8.1).
+Page:
+  type: object
+  required:
+  - nextCursor
+  - hasMore
+  properties:
+    nextCursor:
+      type:
+      - string
+      - 'null'
+      description: Cursor opaco (REQ-API-050/051).
+    hasMore:
+      type: boolean
+ResourceRef:
+  type: object
+  required:
+  - type
+  - id
+  properties:
+    type:
+      type: string
+    id:
+      type: string
+      format: uuid
+Operation:
+  type: object
+  description: Operacao assincrona (doc 05 secao 9); derivada de document_processing_jobs, ai_runs e draft_version_events
+    (REQ-API-070).
+  required:
+  - id
+  - type
+  - status
+  properties:
+    id:
+      type: string
+      format: uuid
+    type:
+      type: string
+      description: 'Ex.: extraction. Conjunto de valores nao catalogado no doc 05 (lacuna).'
+    status:
+      type: string
+      enum:
+      - queued
+      - running
+      - succeeded
+      - failed
+      - canceled
+    progress:
+      type: object
+      description: Formato do exemplo de doc 05 secao 9.
+      properties:
+        stage:
+          type: string
+        done:
+          type: integer
+        total:
+          type: integer
+    resource:
+      $ref: '#/ResourceRef'
+    result:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+      description: Aponta recursos criados; formato nao detalhado (lacuna).
+    error:
+      oneOf:
+      - $ref: '#/Problem'
+      - type: 'null'
+    links:
+      type: object
+      properties:
+        events:
+          type: string
+          description: Canal Realtime (VERIFICAR, OPEN-API-006).
+MemberRole:
+  type: string
+  enum:
+  - owner
+  - admin
+  - lawyer
+  - paralegal
+  - finance
+  - viewer
+  x-dto-source: doc 04 app.member_role
+MemberStatus:
+  type: string
+  enum:
+  - invited
+  - active
+  - suspended
+  - removed
+  x-dto-source: doc 04 app.member_status
+ActorType:
+  type: string
+  enum:
+  - user
+  - client
+  - system
+  - ai
+  - integration
+  x-dto-source: doc 04 app.actor_type
+TenantStatus:
+  type: string
+  enum:
+  - onboarding
+  - active
+  - suspended
+  - canceled
+  x-dto-source: doc 04 app.tenant_status
+CaseVisibility:
+  type: string
+  enum:
+  - team
+  - restricted
+  x-dto-source: doc 04 app.case_visibility
+CaseStatus:
+  type: string
+  enum:
+  - active
+  - on_hold
+  - closed
+  - archived
+  x-dto-source: doc 04 app.case_status
+CaseStage:
+  type: string
+  enum:
+  - intake
+  - awaiting_documents
+  - document_analysis
+  - legal_analysis
+  - drafting
+  - professional_review
+  - ready_to_file
+  - filed
+  - monitoring
+  - closed
+  x-dto-source: doc 04 app.case_stage
+PartyKind:
+  type: string
+  enum:
+  - individual
+  - company
+  x-dto-source: doc 04 app.party_kind
+DocumentIdKind:
+  type: string
+  enum:
+  - cpf
+  - cnpj
+  - other
+  x-dto-source: doc 04 app.document_id_kind
+CasePartyRole:
+  type: string
+  enum:
+  - client
+  - plaintiff
+  - defendant
+  - third_party
+  - witness
+  - expert
+  - representative
+  - opposing_counsel
+  - other
+  x-dto-source: doc 04 app.case_party_role
+CaseAccessLevel:
+  type: string
+  enum:
+  - owner
+  - collaborator
+  - viewer
+  x-dto-source: doc 04 app.case_access_level
+StepStatus:
+  type: string
+  enum:
+  - not_started
+  - in_progress
+  - completed
+  - skipped
+  x-dto-source: doc 04 app.step_status
+TaskStatus:
+  type: string
+  enum:
+  - todo
+  - in_progress
+  - blocked
+  - done
+  - canceled
+  x-dto-source: doc 04 app.task_status
+TaskPriority:
+  type: string
+  enum:
+  - low
+  - normal
+  - high
+  - urgent
+  x-dto-source: doc 04 app.task_priority
+TaskOrigin:
+  type: string
+  enum:
+  - manual
+  - automation
+  - ai_suggested
+  x-dto-source: doc 04 app.task_origin
+TaskKind:
+  type: string
+  enum:
+  - general
+  - review_document
+  - review_draft
+  - request_documents
+  - follow_up
+  - confirm_deadline
+  x-dto-source: doc 04 app.task_kind
+InternalDeadlineStatus:
+  type: string
+  enum:
+  - open
+  - done
+  - missed
+  - canceled
+  x-dto-source: doc 04 app.internal_deadline_status
+ProceduralDeadlineStatus:
+  type: string
+  enum:
+  - pending_confirmation
+  - confirmed
+  - fulfilled
+  - missed
+  - canceled
+  - dismissed
+  x-dto-source: doc 04 app.procedural_deadline_status
+DocumentOrigin:
+  type: string
+  enum:
+  - client_portal
+  - client_whatsapp
+  - staff_upload
+  - system_generated
+  - import
+  x-dto-source: doc 04 app.document_origin
+ScanStatus:
+  type: string
+  enum:
+  - pending
+  - clean
+  - infected
+  - error
+  x-dto-source: doc 04 app.scan_status
+ValidationStatus:
+  type: string
+  enum:
+  - pending
+  - under_review
+  - approved
+  - rejected
+  - resubmission_requested
+  x-dto-source: doc 04 app.validation_status
+TextSource:
+  type: string
+  enum:
+  - native_pdf
+  - ocr
+  - manual_correction
+  x-dto-source: doc 04 app.text_source
+RequestStatus:
+  type: string
+  enum:
+  - draft
+  - sent
+  - partial
+  - complete
+  - overdue
+  - canceled
+  x-dto-source: doc 04 app.request_status
+RequestItemStatus:
+  type: string
+  enum:
+  - pending
+  - received
+  - under_review
+  - approved
+  - rejected
+  - waived
+  x-dto-source: doc 04 app.request_item_status
+AiPurpose:
+  type: string
+  enum:
+  - classification
+  - extraction
+  - summary
+  - draft_generation
+  - draft_adjustment
+  - review
+  - client_message
+  - quality_check
+  x-dto-source: doc 04 app.ai_purpose
+AiRunStatus:
+  type: string
+  enum:
+  - queued
+  - running
+  - succeeded
+  - failed
+  - canceled
+  x-dto-source: doc 04 app.ai_run_status
+FactType:
+  type: string
+  enum:
+  - date
+  - amount
+  - party_qualification
+  - identifier
+  - address
+  - event
+  - clause
+  - claim
+  - other
+  x-dto-source: doc 04 app.fact_type
+FactStatus:
+  type: string
+  enum:
+  - proposed
+  - confirmed
+  - corrected
+  - rejected
+  x-dto-source: doc 04 app.fact_status
+TemplateStatus:
+  type: string
+  enum:
+  - draft
+  - homologated
+  - retired
+  x-dto-source: doc 04 app.template_status
+FieldSource:
+  type: string
+  enum:
+  - human
+  - extracted_fact
+  - ai_generated
+  - default
+  - computed
+  x-dto-source: doc 04 app.field_source
+ReviewState:
+  type: string
+  enum:
+  - sealed
+  - rendering
+  - render_failed
+  - in_review
+  - approved
+  - rejected
+  - superseded
+  x-dto-source: doc 04 app.review_state
+FindingCategory:
+  type: string
+  enum:
+  - contradiction
+  - document_divergence
+  - unfilled_variable
+  - missing_document
+  - unsourced_reference
+  - structural
+  x-dto-source: doc 04 app.finding_category
+FindingSeverity:
+  type: string
+  enum:
+  - info
+  - warning
+  - critical
+  x-dto-source: doc 04 app.finding_severity
+FindingStatus:
+  type: string
+  enum:
+  - open
+  - acknowledged
+  - resolved
+  - dismissed
+  x-dto-source: doc 04 app.finding_status
+ApprovalDecision:
+  type: string
+  enum:
+  - approved
+  - rejected
+  - changes_requested
+  x-dto-source: doc 04 app.approval_decision
+ExportFormat:
+  type: string
+  enum:
+  - docx
+  - pdf
+  x-dto-source: doc 04 app.export_format
+ConsentPurpose:
+  type: string
+  enum:
+  - whatsapp_notifications
+  - data_processing
+  - ai_use_disclosure
+  - portal_terms
+  x-dto-source: doc 04 app.consent_purpose
+ConsentEventKind:
+  type: string
+  enum:
+  - granted
+  - revoked
+  x-dto-source: doc 04 app.consent_event_kind
+MessageStatus:
+  type: string
+  enum:
+  - queued
+  - suppressed
+  - sending
+  - sent
+  - delivered
+  - read
+  - failed
+  - canceled
+  x-dto-source: doc 04 app.message_status
+WaTemplateCategory:
+  type: string
+  enum:
+  - utility
+  - marketing
+  - authentication
+  x-dto-source: doc 04 app.wa_template_category
+WaTemplateStatus:
+  type: string
+  enum:
+  - draft
+  - pending
+  - approved
+  - rejected
+  - paused
+  - disabled
+  x-dto-source: doc 04 app.wa_template_status
+FeeKind:
+  type: string
+  enum:
+  - fixed
+  - hourly
+  - contingency
+  - retainer
+  - mixed
+  x-dto-source: doc 04 app.fee_kind
+ReceivableStatus:
+  type: string
+  enum:
+  - open
+  - partially_paid
+  - paid
+  - overdue
+  - canceled
+  - written_off
+  x-dto-source: doc 04 app.receivable_status
+PaymentMethod:
+  type: string
+  enum:
+  - pix
+  - boleto
+  - card
+  - transfer
+  - cash
+  - other
+  x-dto-source: doc 04 app.payment_method
+SubscriptionStatus:
+  type: string
+  enum:
+  - trialing
+  - active
+  - past_due
+  - suspended
+  - canceled
+  x-dto-source: doc 04 billing.subscription_status
+UsageMetric:
+  type: string
+  enum:
+  - ocr_pages
+  - ai_runs
+  - whatsapp_messages
+  - storage_bytes
+  x-dto-source: doc 04 billing.usage_metric
+InvoiceStatus:
+  type: string
+  enum:
+  - draft
+  - open
+  - paid
+  - void
+  - uncollectible
+  x-dto-source: doc 04 billing.invoice_status
+Session:
+  type: object
+  description: 'EP-AUTH-001: usuario, tenant, papel, permissoes efetivas, plano. Formato inferido da descricao (lacuna).'
+  required:
+  - user
+  - tenant
+  - role
+  - permissions
+  properties:
+    user:
+      $ref: '#/UserProfile'
+    tenant:
+      type: object
+      required:
+      - id
+      properties:
+        id:
+          type: string
+          format: uuid
+        displayName:
+          type: string
+    membership:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        role:
+          $ref: '#/MemberRole'
+        oabNumber:
+          type:
+          - string
+          - 'null'
+        oabUf:
+          type:
+          - string
+          - 'null'
+    role:
+      $ref: '#/MemberRole'
+    permissions:
+      type: array
+      items:
+        type: string
+        description: Codigo recurso.acao (doc 05 secao 5.3).
+    plan:
+      type: object
+      description: Resumo do plano; campos nao detalhados no doc 05.
+      properties:
+        key:
+          type: string
+        name:
+          type: string
+  x-status: verificar
+SwitchTenantRequest:
+  type: object
+  description: 'Alvo da troca. REQ-API-007 proibe tenant em corpo; o doc 05 nao define como indicar o destino (lacuna).
+    Proposta: membership de destino do proprio usuario.'
+  required:
+  - membershipId
+  properties:
+    membershipId:
+      type: string
+      format: uuid
+  x-status: verificar
+SwitchTenantResponse:
+  type: object
+  additionalProperties: true
+  description: Instrucao de renovar o token com o novo tenant (doc 05 secao 4.2); formato nao definido.
+  x-status: verificar
+StepUpRequest:
+  type: object
+  additionalProperties: true
+  description: Mecanismo de reautenticacao recente e VERIFICAR (OPEN-API-004).
+  x-status: verificar
+PortalRedeemRequest:
+  type: object
+  required:
+  - token
+  properties:
+    token:
+      type: string
+      description: Token de uso limitado do link do portal (segredo; nunca em URL).
+PortalSession:
+  type: object
+  additionalProperties: true
+  required:
+  - sessionToken
+  - tokenType
+  - expiresAt
+  properties:
+    sessionToken:
+      type: string
+      description: 'Token opaco (pst_...); segredo, nunca em URL/log. Enviar como Bearer em /v1/portal/*.'
+    tokenType:
+      type: string
+      enum:
+      - opaque
+    expiresAt:
+      type: string
+      format: date-time
+  description: 'Sessao do contato do portal (PEND-V-77, formato definido pela implementacao; mecanismo OPEN-API-003 segue VERIFICAR).'
+  x-status: verificar
+Tenant:
+  type: object
+  x-dto-source: doc 04 app.tenants
+  description: Dados do escritorio (EP-TEN-001). Projecao de app.tenants; slug/cnpj ficam fora ate decisao (lacuna).
+  required:
+  - id
+  - legalName
+  - displayName
+  - status
+  - timezone
+  - defaultCaseVisibility
+  - msgQuietStart
+  - msgQuietEnd
+  - msgMaxPerContactDay
+  - approvalBlocksOnCriticalFindings
+  - branding
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    legalName:
+      type: string
+    displayName:
+      type: string
+    status:
+      $ref: '#/TenantStatus'
+    timezone:
+      type: string
+    defaultCaseVisibility:
+      $ref: '#/CaseVisibility'
+    msgQuietStart:
+      type: string
+      format: time
+    msgQuietEnd:
+      type: string
+      format: time
+    msgMaxPerContactDay:
+      type: integer
+    approvalBlocksOnCriticalFindings:
+      type: boolean
+    branding:
+      type: object
+      additionalProperties: true
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+TenantUpdate:
+  type: object
+  x-dto-source: doc 04 app.tenants (campos graváveis a confirmar)
+  description: Merge Patch. Janela de step-up e retencao configuravel citadas no doc 05 nao tem coluna dedicada
+    no 04 (lacuna).
+  properties:
+    displayName:
+      type:
+      - string
+      - 'null'
+    timezone:
+      type:
+      - string
+      - 'null'
+    msgQuietStart:
+      type:
+      - string
+      - 'null'
+      format: time
+    msgQuietEnd:
+      type:
+      - string
+      - 'null'
+      format: time
+    msgMaxPerContactDay:
+      type:
+      - integer
+      - 'null'
+TenantSettings:
+  type: object
+  x-dto-source: doc 04 app.tenants
+  description: Configuracoes avancadas (EP-TEN-003). Politica de canal padrao citada no doc 05 nao tem coluna dedicada
+    (lacuna).
+  required:
+  - defaultCaseVisibility
+  - approvalBlocksOnCriticalFindings
+  - branding
+  - settings
+  - rowVersion
+  properties:
+    defaultCaseVisibility:
+      $ref: '#/CaseVisibility'
+    approvalBlocksOnCriticalFindings:
+      type: boolean
+    branding:
+      type: object
+      additionalProperties: true
+    settings:
+      type: object
+      additionalProperties: true
+    rowVersion:
+      type: integer
+TenantSettingsUpdate:
+  type: object
+  x-dto-source: doc 04 app.tenants (campos graváveis a confirmar)
+  properties:
+    defaultCaseVisibility:
+      oneOf:
+      - $ref: '#/CaseVisibility'
+      - type: 'null'
+    approvalBlocksOnCriticalFindings:
+      type:
+      - boolean
+      - 'null'
+    settings:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    branding:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+UserProfile:
+  type: object
+  x-dto-source: doc 04 app.user_profiles
+  description: Perfil do usuario (EP-MEM-007).
+  required:
+  - id
+  - email
+  - fullName
+  - locale
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    email:
+      type: string
+    fullName:
+      type: string
+    phoneE164:
+      type:
+      - string
+      - 'null'
+    locale:
+      type: string
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+UserProfileUpdate:
+  type: object
+  x-dto-source: doc 04 app.user_profiles (campos graváveis a confirmar)
+  properties:
+    fullName:
+      type:
+      - string
+      - 'null'
+    phoneE164:
+      type:
+      - string
+      - 'null'
+    locale:
+      type:
+      - string
+      - 'null'
+Member:
+  type: object
+  x-dto-source: doc 04 app.memberships
+  description: Membro = app.memberships + app.user_profiles (email, nome).
+  required:
+  - id
+  - userId
+  - role
+  - status
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    userId:
+      type: string
+      format: uuid
+    role:
+      $ref: '#/MemberRole'
+    status:
+      $ref: '#/MemberStatus'
+    oabNumber:
+      type:
+      - string
+      - 'null'
+    oabUf:
+      type:
+      - string
+      - 'null'
+      maxLength: 2
+    joinedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    email:
+      type: string
+      format: email
+    fullName:
+      type: string
+MemberInvite:
+  type: object
+  description: Convite. Campos inferidos (email nao e coluna de memberships); lacuna.
+  required:
+  - email
+  - role
+  properties:
+    email:
+      type: string
+      format: email
+    role:
+      $ref: '#/MemberRole'
+    oabNumber:
+      type:
+      - string
+      - 'null'
+    oabUf:
+      type:
+      - string
+      - 'null'
+  x-status: verificar
+MemberUpdate:
+  type: object
+  x-dto-source: doc 04 app.memberships (campos graváveis a confirmar)
+  properties:
+    role:
+      oneOf:
+      - $ref: '#/MemberRole'
+      - type: 'null'
+    status:
+      oneOf:
+      - $ref: '#/MemberStatus'
+      - type: 'null'
+    oabNumber:
+      type:
+      - string
+      - 'null'
+    oabUf:
+      type:
+      - string
+      - 'null'
+      maxLength: 2
+MemberInvitationAccept:
+  type: object
+  additionalProperties: true
+  description: Corpo do aceite de convite nao definido no doc 05. Token do convite viaja no caminho (risco de vazamento
+    em logs de acesso; lacuna).
+  x-status: verificar
+Permission:
+  type: object
+  x-dto-source: doc 04 app.permissions
+  description: Catalogo de permissoes (doc 05 secao 5.3).
+  required:
+  - code
+  - description
+  - isSensitive
+  properties:
+    code:
+      type: string
+    description:
+      type: string
+    isSensitive:
+      type: boolean
+PermissionMatrix:
+  type: object
+  description: Catalogo e matriz efetiva por papel (EP-TEN-005). Formato inferido (lacuna).
+  required:
+  - permissions
+  - roles
+  properties:
+    permissions:
+      type: array
+      items:
+        $ref: '#/Permission'
+    roles:
+      type: object
+      additionalProperties:
+        type: array
+        items:
+          type: string
+      description: Mapa papel -> codigos de permissao efetivos.
+  x-status: verificar
+RolePermissionsReplace:
+  type: object
+  description: 'Substitui a matriz de um papel (EP-TEN-006). Piso tecnico: ERR-028.'
+  required:
+  - permissions
+  properties:
+    permissions:
+      type: array
+      items:
+        type: string
+  x-status: verificar
+Client:
+  type: object
+  x-dto-source: doc 04 app.clients
+  description: 'Cliente. Documento (CPF/CNPJ) nunca em claro na coluna; so documentLast4 e exposto (lacuna: forma
+    de devolver o documento completo, se houver).'
+  required:
+  - id
+  - kind
+  - name
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    kind:
+      $ref: '#/PartyKind'
+    name:
+      type: string
+    legalName:
+      type:
+      - string
+      - 'null'
+    documentKind:
+      oneOf:
+      - $ref: '#/DocumentIdKind'
+      - type: 'null'
+    documentLast4:
+      type:
+      - string
+      - 'null'
+    birthDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    address:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    notes:
+      type:
+      - string
+      - 'null'
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    archivedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+ClientCreate:
+  type: object
+  x-dto-source: doc 04 app.clients (campos graváveis a confirmar)
+  required:
+  - kind
+  - name
+  properties:
+    kind:
+      $ref: '#/PartyKind'
+    name:
+      type: string
+    legalName:
+      type:
+      - string
+      - 'null'
+    documentKind:
+      oneOf:
+      - $ref: '#/DocumentIdKind'
+      - type: 'null'
+    birthDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    address:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    notes:
+      type:
+      - string
+      - 'null'
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    document:
+      type: string
+      writeOnly: true
+      description: CPF/CNPJ completo; apenas em corpo (REQ-API-013). Nome do campo nao definido no doc 05 (lacuna).
+      x-status: verificar
+ClientUpdate:
+  type: object
+  x-dto-source: doc 04 app.clients (campos graváveis a confirmar)
+  properties:
+    kind:
+      oneOf:
+      - $ref: '#/PartyKind'
+      - type: 'null'
+    name:
+      type:
+      - string
+      - 'null'
+    legalName:
+      type:
+      - string
+      - 'null'
+    documentKind:
+      oneOf:
+      - $ref: '#/DocumentIdKind'
+      - type: 'null'
+    birthDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    address:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    notes:
+      type:
+      - string
+      - 'null'
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    document:
+      type:
+      - string
+      - 'null'
+      writeOnly: true
+      x-status: verificar
+ClientSearchRequest:
+  type: object
+  description: Busca por CPF/CNPJ/e-mail/telefone no corpo (REQ-API-013). Nomes dos campos inferidos (lacuna).
+  properties:
+    document:
+      type: string
+    email:
+      type: string
+    phone:
+      type: string
+  x-status: verificar
+ClientContact:
+  type: object
+  x-dto-source: doc 04 app.client_contacts
+  required:
+  - id
+  - clientId
+  - name
+  - isPrimary
+  - isActive
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    clientId:
+      type: string
+      format: uuid
+    name:
+      type: string
+    roleLabel:
+      type:
+      - string
+      - 'null'
+    email:
+      type:
+      - string
+      - 'null'
+    phoneE164:
+      type:
+      - string
+      - 'null'
+    isPrimary:
+      type: boolean
+    isActive:
+      type: boolean
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+ClientContactCreate:
+  type: object
+  x-dto-source: doc 04 app.client_contacts (campos graváveis a confirmar)
+  required:
+  - name
+  properties:
+    name:
+      type: string
+    roleLabel:
+      type:
+      - string
+      - 'null'
+    email:
+      type:
+      - string
+      - 'null'
+    phoneE164:
+      type:
+      - string
+      - 'null'
+    isPrimary:
+      type: boolean
+ClientContactUpdate:
+  type: object
+  x-dto-source: doc 04 app.client_contacts (campos graváveis a confirmar)
+  properties:
+    name:
+      type:
+      - string
+      - 'null'
+    roleLabel:
+      type:
+      - string
+      - 'null'
+    email:
+      type:
+      - string
+      - 'null'
+    phoneE164:
+      type:
+      - string
+      - 'null'
+    isPrimary:
+      type:
+      - boolean
+      - 'null'
+    isActive:
+      type:
+      - boolean
+      - 'null'
+ConsentEvent:
+  type: object
+  x-dto-source: doc 04 app.consent_events
+  description: Somente acrescimo (REQ-API-081).
+  required:
+  - id
+  - contactId
+  - purpose
+  - kind
+  - textVersion
+  - evidence
+  - occurredAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    contactId:
+      type: string
+      format: uuid
+    purpose:
+      $ref: '#/ConsentPurpose'
+    kind:
+      $ref: '#/ConsentEventKind'
+    textVersion:
+      type: string
+    evidence:
+      type: object
+      additionalProperties: true
+    recordedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    occurredAt:
+      type: string
+      format: date-time
+ConsentCreate:
+  type: object
+  x-dto-source: doc 04 app.consent_events (campos graváveis a confirmar)
+  description: Registra consentimento (kind=granted) ou revogacao (kind=revoked); nunca altera registro anterior.
+  required:
+  - contactId
+  - purpose
+  - kind
+  - textVersion
+  properties:
+    contactId:
+      type: string
+      format: uuid
+    purpose:
+      $ref: '#/ConsentPurpose'
+    kind:
+      $ref: '#/ConsentEventKind'
+    textVersion:
+      type: string
+PortalConsentCreate:
+  type: object
+  x-dto-source: doc 04 app.consent_events (campos graváveis a confirmar)
+  description: Contato derivado da sessao do portal.
+  required:
+  - purpose
+  - kind
+  - textVersion
+  properties:
+    purpose:
+      $ref: '#/ConsentPurpose'
+    kind:
+      $ref: '#/ConsentEventKind'
+    textVersion:
+      type: string
+MessagingStatus:
+  type: object
+  description: Estado de consentimento, opt-out e janela de atendimento (EP-WPP-011). Formato inferido (lacuna);
+    janela de 24 h e VERIFICAR (OPEN-API-011).
+  properties:
+    clientId:
+      type: string
+      format: uuid
+    consents:
+      type: array
+      items:
+        $ref: '#/ConsentEvent'
+    optedOut:
+      type: boolean
+    serviceWindowOpen:
+      type: boolean
+  x-status: verificar
+Readiness:
+  type: object
+  description: 'Indice de Preparacao Processual (RI-6): calculo deterministico, sem IA.'
+  required:
+  - pct
+  - formulaVersion
+  properties:
+    pct:
+      $ref: '#/Decimal'
+    formulaVersion:
+      type: integer
+Case:
+  type: object
+  x-dto-source: doc 04 app.cases
+  description: Caso. Doc 05 usa `area` em filtros/eventos; no 04 a coluna e specialty_id (lacuna).
+  required:
+  - id
+  - clientId
+  - code
+  - title
+  - status
+  - stage
+  - visibility
+  - openedAt
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    clientId:
+      type: string
+      format: uuid
+    code:
+      type: string
+    title:
+      type: string
+    specialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    subspecialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    demandType:
+      type:
+      - string
+      - 'null'
+    status:
+      $ref: '#/CaseStatus'
+    stage:
+      $ref: '#/CaseStage'
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    visibility:
+      $ref: '#/CaseVisibility'
+    claimValue:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    openedAt:
+      type: string
+      format: date-time
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    readiness:
+      $ref: '#/Readiness'
+    classificationConfirmedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    filedMarkedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+CaseDetail:
+  allOf:
+  - $ref: '#/Case'
+  x-status: verificar
+  description: Detalha caso, classificacao, indice de preparacao e pendencias (EP-CAS-003). Pendencias e classificacao
+    nao tem formato definido no doc 05.
+  properties:
+    aiClassification:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+      description: Sugestao (nao confirmada) da classificacao; nunca vira oficial sem advogado (RI-1).
+    classificationConfirmedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    pendingItems:
+      type: array
+      items:
+        type: object
+        additionalProperties: true
+CaseCreate:
+  type: object
+  x-dto-source: doc 04 app.cases (campos graváveis a confirmar)
+  required:
+  - clientId
+  - title
+  properties:
+    clientId:
+      type: string
+      format: uuid
+    title:
+      type: string
+    specialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    subspecialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    demandType:
+      type:
+      - string
+      - 'null'
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    visibility:
+      $ref: '#/CaseVisibility'
+    claimValue:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+CaseUpdate:
+  type: object
+  x-dto-source: doc 04 app.cases (campos graváveis a confirmar)
+  description: Merge Patch. Campos graveis alem destes (status on_hold/closed etc.) nao definidos (lacuna).
+  properties:
+    title:
+      type:
+      - string
+      - 'null'
+    demandType:
+      type:
+      - string
+      - 'null'
+    claimValue:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+StageTransitionRequest:
+  type: object
+  description: Transicao de etapa (EP-CAS-005); regras em workflow; algumas exigem decisao humana.
+  required:
+  - toStage
+  properties:
+    toStage:
+      $ref: '#/CaseStage'
+ClassificationPut:
+  type: object
+  description: Propoe/altera classificacao (tipo de acao, area). Permanece nao confirmada.
+  properties:
+    specialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    subspecialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    demandType:
+      type:
+      - string
+      - 'null'
+  x-status: verificar
+ClassificationConfirmRequest:
+  type: object
+  additionalProperties: true
+  description: Corpo da confirmacao nao definido no doc 05 (pode ser vazio).
+  x-status: verificar
+MarkFiledRequest:
+  type: object
+  description: Registra protocolo feito pelo advogado fora da plataforma (EVT-014 filedOn). Nao protocola (RI-1,
+    REQ-API-082).
+  required:
+  - filedOn
+  properties:
+    filedOn:
+      type: string
+      format: date
+CaseMember:
+  type: object
+  x-dto-source: doc 04 app.case_members
+  description: Equipe do caso (case_members).
+  required:
+  - id
+  - caseId
+  - membershipId
+  - access
+  - grantedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    membershipId:
+      type: string
+      format: uuid
+    access:
+      $ref: '#/CaseAccessLevel'
+    grantedAt:
+      type: string
+      format: date-time
+CaseMemberPut:
+  type: object
+  required:
+  - access
+  properties:
+    access:
+      $ref: '#/CaseAccessLevel'
+    responsible:
+      type: boolean
+      description: Marca como responsavel. Inferido da descricao (lacuna).
+  x-status: verificar
+CaseVisibilityPatch:
+  type: object
+  required:
+  - visibility
+  properties:
+    visibility:
+      $ref: '#/CaseVisibility'
+ReadinessReport:
+  type: object
+  description: Indice com formula versionada e itens que faltam (EP-CAS-013).
+  required:
+  - pct
+  - formulaVersion
+  properties:
+    caseId:
+      type: string
+      format: uuid
+    pct:
+      $ref: '#/Decimal'
+    formulaVersion:
+      type: integer
+    stepsCounted:
+      type: integer
+    stepsCompleted:
+      type: integer
+    computedAt:
+      type: string
+      format: date-time
+    missingItems:
+      type: array
+      items:
+        type: object
+        additionalProperties: true
+        description: Formato nao definido (lacuna).
+  x-status: verificar
+TimelineEntry:
+  type: object
+  additionalProperties: true
+  description: Evento de negocio da linha do tempo, sem PII bruta (EP-CAS-014). Formato nao definido; 04 tem case_stage_events,
+    case_updates, case_responsible_history.
+  x-status: verificar
+CaseSummaryPanel:
+  type: object
+  additionalProperties: true
+  description: 'Painel do caso: pendencias, prazos, documentos, minutas (EP-CAS-015). Formato nao definido.'
+  x-status: verificar
+PurgeRequest:
+  type: object
+  description: Confirmacao, motivo e referencia de autorizacao (REQ-API-034). Nomes dos campos inferidos (lacuna).
+  required:
+  - confirmation
+  - reason
+  - authorizationRef
+  properties:
+    confirmation:
+      type: string
+    reason:
+      type: string
+    authorizationRef:
+      type: string
+  x-status: verificar
+LegalHoldRequest:
+  type: object
+  description: Aplica ou retira guarda legal (EP-CAS-017). Nomes inferidos (lacuna).
+  required:
+  - legalHold
+  properties:
+    legalHold:
+      type: boolean
+      description: true aplica, false retira.
+    reason:
+      type: string
+  x-status: verificar
+ReasonRequest:
+  type: object
+  required:
+  - reason
+  properties:
+    reason:
+      type: string
+      description: Motivo/justificativa. Nome do campo nao fixado no doc 05 (lacuna).
+  x-status: verificar
+Party:
+  type: object
+  x-dto-source: doc 04 app.parties
+  description: 'Parte do caso = parties + case_parties. Ambiguidade: partyId do caminho e parties.id ou case_parties.id
+    (lacuna).'
+  required:
+  - id
+  - kind
+  - name
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    kind:
+      $ref: '#/PartyKind'
+    name:
+      type: string
+    documentKind:
+      oneOf:
+      - $ref: '#/DocumentIdKind'
+      - type: 'null'
+    documentLast4:
+      type:
+      - string
+      - 'null'
+    linkedClientId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    role:
+      $ref: '#/CasePartyRole'
+    qualificationNote:
+      type:
+      - string
+      - 'null'
+PartyCreate:
+  type: object
+  x-dto-source: doc 04 app.parties (campos graváveis a confirmar)
+  required:
+  - kind
+  - name
+  properties:
+    kind:
+      $ref: '#/PartyKind'
+    name:
+      type: string
+    documentKind:
+      oneOf:
+      - $ref: '#/DocumentIdKind'
+      - type: 'null'
+    linkedClientId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    role:
+      $ref: '#/CasePartyRole'
+    qualificationNote:
+      type:
+      - string
+      - 'null'
+    document:
+      type: string
+      writeOnly: true
+      x-status: verificar
+PartyUpdate:
+  type: object
+  x-dto-source: doc 04 app.parties (campos graváveis a confirmar)
+  properties:
+    kind:
+      oneOf:
+      - $ref: '#/PartyKind'
+      - type: 'null'
+    name:
+      type:
+      - string
+      - 'null'
+    documentKind:
+      oneOf:
+      - $ref: '#/DocumentIdKind'
+      - type: 'null'
+    linkedClientId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    role:
+      $ref: '#/CasePartyRole'
+    qualificationNote:
+      type:
+      - string
+      - 'null'
+WorkflowStep:
+  type: object
+  x-dto-source: doc 04 app.workflow_template_steps
+  required:
+  - id
+  - templateId
+  - position
+  - key
+  - name
+  - requiresApproval
+  - countsForReadiness
+  - weight
+  properties:
+    id:
+      type: string
+      format: uuid
+    templateId:
+      type: string
+      format: uuid
+    position:
+      type: integer
+    key:
+      type: string
+    name:
+      type: string
+    description:
+      type:
+      - string
+      - 'null'
+    requiresApproval:
+      type: boolean
+    countsForReadiness:
+      type: boolean
+    weight:
+      type: integer
+    defaultAssigneeRole:
+      oneOf:
+      - $ref: '#/MemberRole'
+      - type: 'null'
+    linkedTemplateFamilyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    internalDueOffset:
+      type:
+      - string
+      - 'null'
+      format: duration
+Workflow:
+  type: object
+  x-dto-source: doc 04 app.workflow_templates
+  description: Definicao de fluxo (workflow_templates + steps).
+  required:
+  - id
+  - name
+  - version
+  - isActive
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    specialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    name:
+      type: string
+    version:
+      type: integer
+    isActive:
+      type: boolean
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    steps:
+      type: array
+      items:
+        $ref: '#/WorkflowStep'
+WorkflowCreate:
+  type: object
+  description: Etapas e regras de transicao (EP-WFL-002). Regras de transicao nao tem formato no doc 05 (lacuna).
+  required:
+  - name
+  - steps
+  properties:
+    name:
+      type: string
+    specialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    steps:
+      type: array
+      items:
+        type: object
+        required:
+        - key
+        - name
+        properties:
+          key:
+            type: string
+          name:
+            type: string
+          description:
+            type:
+            - string
+            - 'null'
+          requiresApproval:
+            type: boolean
+          countsForReadiness:
+            type: boolean
+          weight:
+            type: integer
+          defaultAssigneeRole:
+            $ref: '#/MemberRole'
+  x-status: verificar
+WorkflowUpdate:
+  type: object
+  additionalProperties: true
+  description: Atualiza definicao e gera nova versao (EP-WFL-003). Formato nao definido; reaproveitar WorkflowCreate
+    (lacuna).
+  x-status: verificar
+CaseWorkflowStep:
+  type: object
+  x-dto-source: doc 04 app.case_workflow_steps
+  required:
+  - id
+  - caseId
+  - position
+  - key
+  - name
+  - status
+  - requiresApproval
+  - countsForReadiness
+  - weight
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    position:
+      type: integer
+    key:
+      type: string
+    name:
+      type: string
+    status:
+      $ref: '#/StepStatus'
+    requiresApproval:
+      type: boolean
+    countsForReadiness:
+      type: boolean
+    weight:
+      type: integer
+    assigneeId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    internalDueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    startedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    completedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    approvalId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+CaseWorkflow:
+  type: object
+  description: Estado do fluxo no caso (EP-WFL-005).
+  required:
+  - steps
+  properties:
+    caseId:
+      type: string
+      format: uuid
+    steps:
+      type: array
+      items:
+        $ref: '#/CaseWorkflowStep'
+Task:
+  type: object
+  x-dto-source: doc 04 app.tasks
+  required:
+  - id
+  - title
+  - kind
+  - status
+  - priority
+  - origin
+  - createdByActor
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    title:
+      type: string
+    description:
+      type:
+      - string
+      - 'null'
+    kind:
+      $ref: '#/TaskKind'
+    status:
+      $ref: '#/TaskStatus'
+    priority:
+      $ref: '#/TaskPriority'
+    origin:
+      $ref: '#/TaskOrigin'
+    assigneeId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    caseWorkflowStepId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    draftId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentRequestId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdByActor:
+      $ref: '#/ActorType'
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    startedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    completedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+TaskCreate:
+  type: object
+  x-dto-source: doc 04 app.tasks (campos graváveis a confirmar)
+  required:
+  - title
+  properties:
+    title:
+      type: string
+    description:
+      type:
+      - string
+      - 'null'
+    kind:
+      $ref: '#/TaskKind'
+    priority:
+      $ref: '#/TaskPriority'
+    assigneeId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    caseWorkflowStepId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    draftId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentRequestId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+TaskUpdate:
+  type: object
+  x-dto-source: doc 04 app.tasks (campos graváveis a confirmar)
+  properties:
+    title:
+      type:
+      - string
+      - 'null'
+    description:
+      type:
+      - string
+      - 'null'
+    kind:
+      oneOf:
+      - $ref: '#/TaskKind'
+      - type: 'null'
+    status:
+      oneOf:
+      - $ref: '#/TaskStatus'
+      - type: 'null'
+    priority:
+      oneOf:
+      - $ref: '#/TaskPriority'
+      - type: 'null'
+    assigneeId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+InternalDeadline:
+  type: object
+  x-dto-source: doc 04 app.internal_deadlines
+  description: Prazo INTERNO; distinto do processual (RI-4).
+  required:
+  - id
+  - caseId
+  - kind
+  - title
+  - dueAt
+  - status
+  - source
+  - createdByActor
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    kind:
+      type: string
+    title:
+      type: string
+    dueAt:
+      type: string
+      format: date-time
+    status:
+      $ref: '#/InternalDeadlineStatus'
+    source:
+      type: string
+    workflowStepId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentRequestId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    taskId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdByActor:
+      $ref: '#/ActorType'
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    reminderOffsets:
+      type: array
+      items:
+        type: string
+        format: duration
+InternalDeadlineCreate:
+  type: object
+  x-dto-source: doc 04 app.internal_deadlines (campos graváveis a confirmar)
+  required:
+  - kind
+  - title
+  - dueAt
+  properties:
+    kind:
+      type: string
+    title:
+      type: string
+    dueAt:
+      type: string
+      format: date-time
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    workflowStepId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentRequestId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    taskId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+InternalDeadlineUpdate:
+  type: object
+  x-dto-source: doc 04 app.internal_deadlines (campos graváveis a confirmar)
+  properties:
+    kind:
+      type:
+      - string
+      - 'null'
+    title:
+      type:
+      - string
+      - 'null'
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    status:
+      oneOf:
+      - $ref: '#/InternalDeadlineStatus'
+      - type: 'null'
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+ProceduralDeadline:
+  type: object
+  x-dto-source: doc 04 app.procedural_deadlines
+  description: Prazo PROCESSUAL. Criado por humano ou a partir de sugestao; so vira confirmed por advogado (RI-4).
+  required:
+  - id
+  - caseId
+  - title
+  - dueDate
+  - isFatal
+  - countingNotes
+  - status
+  - responsibleId
+  - confirmedBy
+  - confirmedAt
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    proceedingId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    title:
+      type: string
+    actType:
+      type:
+      - string
+      - 'null'
+    triggerEventDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    dueDate:
+      type: string
+      format: date
+    isFatal:
+      type: boolean
+    countingNotes:
+      type: string
+    legalBasis:
+      type:
+      - string
+      - 'null'
+    status:
+      $ref: '#/ProceduralDeadlineStatus'
+    suggestionId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    responsibleId:
+      type: string
+      format: uuid
+    confirmedBy:
+      type: string
+      format: uuid
+    confirmedAt:
+      type: string
+      format: date-time
+    fulfilledAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    reminderOffsets:
+      type: array
+      items:
+        type: string
+        format: duration
+ProceduralDeadlineCreate:
+  type: object
+  x-dto-source: doc 04 app.procedural_deadlines (campos graváveis a confirmar)
+  required:
+  - title
+  - dueDate
+  - countingNotes
+  - responsibleId
+  properties:
+    proceedingId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    title:
+      type: string
+    actType:
+      type:
+      - string
+      - 'null'
+    triggerEventDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    dueDate:
+      type: string
+      format: date
+    isFatal:
+      type: boolean
+    countingNotes:
+      type: string
+    legalBasis:
+      type:
+      - string
+      - 'null'
+    responsibleId:
+      type: string
+      format: uuid
+ProceduralDeadlineUpdate:
+  type: object
+  x-dto-source: doc 04 app.procedural_deadlines (campos graváveis a confirmar)
+  properties:
+    proceedingId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    title:
+      type:
+      - string
+      - 'null'
+    actType:
+      type:
+      - string
+      - 'null'
+    triggerEventDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    dueDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    isFatal:
+      type:
+      - boolean
+      - 'null'
+    countingNotes:
+      type:
+      - string
+      - 'null'
+    legalBasis:
+      type:
+      - string
+      - 'null'
+    responsibleId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+ProceduralDeadlineSuggestion:
+  type: object
+  x-dto-source: doc 04 app.procedural_deadline_suggestions
+  description: 'Sugestao de IA com citacao documento+pagina (RI-2). status e text no 04 (valores nao enumerados:
+    lacuna).'
+  required:
+  - id
+  - caseId
+  - factId
+  - hintText
+  - status
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    factId:
+      type: string
+      format: uuid
+    hintText:
+      type: string
+    aiRunId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    status:
+      type: string
+    decidedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    decidedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    citationIds:
+      type: array
+      items:
+        type: string
+        format: uuid
+SuggestionAcceptRequest:
+  type: object
+  description: 'Aceita sugestao (EP-DLN-009; PEND-V-81): a pessoa informa data e contagem e o prazo nasce confirmado por ela (RI-4); title opcional (padrao: texto da sugestao).'
+  required:
+  - dueDate
+  - countingNotes
+  - responsibleId
+  properties:
+    proceedingId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    title:
+      type: string
+    actType:
+      type:
+      - string
+      - 'null'
+    triggerEventDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    dueDate:
+      type: string
+      format: date
+    isFatal:
+      type: boolean
+    countingNotes:
+      type: string
+    legalBasis:
+      type:
+      - string
+      - 'null'
+    responsibleId:
+      type: string
+      format: uuid
+SuggestionDismissRequest:
+  type: object
+  description: Descarta sugestao com motivo (EP-DLN-010).
+  required:
+  - reason
+  properties:
+    reason:
+      type: string
+  x-status: verificar
+UpcomingDeadline:
+  type: object
+  additionalProperties: true
+  description: 'Agenda de prazos dos casos acessiveis (EP-DLN-011): mistura prazos internos e processuais; formato
+    e janela nao definidos (lacuna). Prazo nao confirmado deve ser sinalizado (AUT-011).'
+  x-status: verificar
+Document:
+  type: object
+  x-dto-source: doc 04 app.documents
+  required:
+  - id
+  - caseId
+  - title
+  - origin
+  - visibleToClient
+  - legalHold
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    title:
+      type: string
+    docType:
+      type:
+      - string
+      - 'null'
+    origin:
+      $ref: '#/DocumentOrigin'
+    receivedFromContactId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    requestItemId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    currentVersionId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    visibleToClient:
+      type: boolean
+    legalHold:
+      type: boolean
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+DocumentVersion:
+  type: object
+  x-dto-source: doc 04 app.document_versions
+  description: Versao de documento. Caminho de storage nao e exposto (download so por URL assinada, ADR-API-010).
+    sha256 e imutavel.
+  required:
+  - id
+  - documentId
+  - caseId
+  - versionNo
+  - sha256
+  - sizeBytes
+  - mimeType
+  - scanStatus
+  - validationStatus
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    documentId:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    versionNo:
+      type: integer
+    sha256:
+      $ref: '#/Sha256Hex'
+    sizeBytes:
+      type: integer
+      format: int64
+    mimeType:
+      type: string
+    originalFilename:
+      type:
+      - string
+      - 'null'
+    pageCount:
+      type:
+      - integer
+      - 'null'
+    scanStatus:
+      $ref: '#/ScanStatus'
+    validationStatus:
+      $ref: '#/ValidationStatus'
+    rejectionReason:
+      type:
+      - string
+      - 'null'
+    createdAt:
+      type: string
+      format: date-time
+DocumentDetail:
+  allOf:
+  - $ref: '#/Document'
+  properties:
+    versions:
+      type: array
+      items:
+        $ref: '#/DocumentVersion'
+  description: Documento e versoes (EP-DOC-004).
+DocumentUpdate:
+  type: object
+  description: Metadados (tipo documental, rotulos). Rotulos nao tem coluna no 04 (lacuna).
+  properties:
+    title:
+      type: string
+    docType:
+      type: string
+    visibleToClient:
+      type: boolean
+  x-status: verificar
+UploadInitRequest:
+  type: object
+  description: Fase 1 do upload (doc 05 secao 10.1).
+  required:
+  - fileName
+  - mimeType
+  - sizeBytes
+  - sha256
+  properties:
+    fileName:
+      type: string
+    mimeType:
+      type: string
+    sizeBytes:
+      type: integer
+      format: int64
+    sha256:
+      $ref: '#/Sha256Hex'
+    requestItemId:
+      type: string
+      format: uuid
+UploadInitResponse:
+  type: object
+  description: URL assinada de upload; recurso do Storage e VERIFICAR (OPEN-API-007).
+  required:
+  - uploadId
+  - signedUploadUrl
+  - expiresAt
+  properties:
+    uploadId:
+      type: string
+      format: uuid
+    signedUploadUrl:
+      type: string
+      format: uri
+    expiresAt:
+      type: string
+      format: date-time
+DownloadUrl:
+  type: object
+  description: URL assinada de curta duracao; auditada (document.download).
+  required:
+  - url
+  - expiresAt
+  properties:
+    url:
+      type: string
+      format: uri
+    expiresAt:
+      type: string
+      format: date-time
+DocumentPage:
+  type: object
+  description: Pagina de Document (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Document'
+    page:
+      $ref: '#/Page'
+DocumentPageText:
+  type: object
+  x-dto-source: doc 04 app.document_page_texts
+  description: Texto da pagina com confianca do OCR; base das citacoes (RI-2).
+  required:
+  - id
+  - documentVersionId
+  - caseId
+  - pageNo
+  - revision
+  - source
+  - text
+  - isCurrent
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    documentVersionId:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    pageNo:
+      type: integer
+    revision:
+      type: integer
+    source:
+      $ref: '#/TextSource'
+    engine:
+      type:
+      - string
+      - 'null'
+    engineVersion:
+      type:
+      - string
+      - 'null'
+    confidence:
+      oneOf:
+      - $ref: '#/Decimal'
+      - type: 'null'
+    language:
+      type:
+      - string
+      - 'null'
+    text:
+      type: string
+    isCurrent:
+      type: boolean
+    createdAt:
+      type: string
+      format: date-time
+DocumentSearchHit:
+  type: object
+  additionalProperties: true
+  description: Resultado de busca textual e semantica (EP-DOC-014); dimensao/indice vetorial VERIFICAR (OPEN-API-020).
+    Formato nao definido.
+  x-status: verificar
+DocumentValidateRequest:
+  type: object
+  additionalProperties: true
+  description: Corpo da validacao nao definido (pode ser vazio). Decisao humana (RI-1).
+  x-status: verificar
+DocumentRequestItem:
+  type: object
+  x-dto-source: doc 04 app.document_request_items
+  required:
+  - id
+  - docType
+  - name
+  - isRequired
+  - status
+  - position
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    docType:
+      type: string
+    name:
+      type: string
+    instructions:
+      type:
+      - string
+      - 'null'
+    isRequired:
+      type: boolean
+    status:
+      $ref: '#/RequestItemStatus'
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    lastDocumentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    rejectionReason:
+      type:
+      - string
+      - 'null'
+    position:
+      type: integer
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+DocumentRequest:
+  type: object
+  x-dto-source: doc 04 app.document_requests
+  required:
+  - id
+  - caseId
+  - contactId
+  - title
+  - status
+  - instructionSource
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    contactId:
+      type: string
+      format: uuid
+    title:
+      type: string
+    status:
+      $ref: '#/RequestStatus'
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    instructionText:
+      type:
+      - string
+      - 'null'
+    instructionSource:
+      type: string
+    sentAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    completedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    items:
+      type: array
+      items:
+        $ref: '#/DocumentRequestItem'
+DocumentRequestItemCreate:
+  type: object
+  x-dto-source: doc 04 app.document_request_items (campos graváveis a confirmar)
+  required:
+  - docType
+  - name
+  properties:
+    docType:
+      type: string
+    name:
+      type: string
+    instructions:
+      type:
+      - string
+      - 'null'
+    isRequired:
+      type: boolean
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    position:
+      type: integer
+DocumentRequestItemUpdate:
+  type: object
+  x-dto-source: doc 04 app.document_request_items (campos graváveis a confirmar)
+  properties:
+    docType:
+      type:
+      - string
+      - 'null'
+    name:
+      type:
+      - string
+      - 'null'
+    instructions:
+      type:
+      - string
+      - 'null'
+    isRequired:
+      type:
+      - boolean
+      - 'null'
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    status:
+      oneOf:
+      - $ref: '#/RequestItemStatus'
+      - type: 'null'
+DocumentRequestCreate:
+  type: object
+  x-dto-source: doc 04 app.document_requests (campos graváveis a confirmar)
+  required:
+  - contactId
+  - title
+  properties:
+    contactId:
+      type: string
+      format: uuid
+    title:
+      type: string
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    instructionText:
+      type:
+      - string
+      - 'null'
+    items:
+      type: array
+      items:
+        $ref: '#/DocumentRequestItemCreate'
+DocumentRequestUpdate:
+  type: object
+  x-dto-source: doc 04 app.document_requests (campos graváveis a confirmar)
+  properties:
+    title:
+      type:
+      - string
+      - 'null'
+    dueAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    instructionText:
+      type:
+      - string
+      - 'null'
+LinkDocumentRequest:
+  type: object
+  description: Vincula documento recebido ao item (EP-REQ-007). Campo inferido (lacuna).
+  required:
+  - documentId
+  properties:
+    documentId:
+      type: string
+      format: uuid
+  x-status: verificar
+RequestTemplate:
+  type: object
+  additionalProperties: true
+  required:
+  - id
+  - demandType
+  - name
+  - items
+  properties:
+    id:
+      type: string
+    demandType:
+      type: string
+    name:
+      type: string
+    items:
+      type: array
+      items:
+        type: object
+        required:
+        - docType
+        - name
+        - isRequired
+        properties:
+          docType:
+            type: string
+          name:
+            type: string
+          isRequired:
+            type: boolean
+          instructions:
+            type:
+            - string
+            - 'null'
+  description: 'Modelo de solicitacao (EP-REQ-009), catalogo estatico e generico, sem tabela no 04 (PEND-V-77).'
+  x-status: verificar
+PortalCase:
+  type: object
+  description: Resumo permitido ao cliente; sem anotacoes internas (EP-POR-002). Campos expostos ao cliente nao
+    definidos (lacuna); `pendingRequests` e proposta.
+  required:
+  - id
+  - title
+  - stage
+  properties:
+    id:
+      type: string
+      format: uuid
+    code:
+      type: string
+    title:
+      type: string
+    stage:
+      $ref: '#/CaseStage'
+    pendingRequests:
+      type: integer
+  x-status: verificar
+PortalMessage:
+  type: object
+  additionalProperties: true
+  description: 'Mensagem visivel ao cliente (EP-POR-007); formato nao definido (04: case_updates.visible_to_client,
+    outbound_messages).'
+  x-status: verificar
+Citation:
+  type: object
+  x-dto-source: doc 04 app.citations
+  description: Citacao documento+pagina+trecho (RI-2).
+  required:
+  - id
+  - caseId
+  - documentVersionId
+  - pageNo
+  - quote
+  - charStart
+  - charEnd
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    factId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentVersionId:
+      type: string
+      format: uuid
+    pageNo:
+      type: integer
+    quote:
+      type: string
+    charStart:
+      type: integer
+    charEnd:
+      type: integer
+    bbox:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    createdAt:
+      type: string
+      format: date-time
+    references:
+      type:
+      - string
+      - 'null'
+Fact:
+  type: object
+  x-dto-source: doc 04 app.extracted_facts
+  description: Fato extraido com citacoes (RI-2). Sem citacao nao persiste como fato.
+  required:
+  - id
+  - caseId
+  - factType
+  - label
+  - status
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    factType:
+      $ref: '#/FactType'
+    label:
+      type: string
+    valueText:
+      type:
+      - string
+      - 'null'
+    valueNumeric:
+      oneOf:
+      - $ref: '#/Decimal'
+      - type: 'null'
+    valueDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    valueJson:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    unit:
+      type:
+      - string
+      - 'null'
+    confidence:
+      oneOf:
+      - $ref: '#/Decimal'
+      - type: 'null'
+    status:
+      $ref: '#/FactStatus'
+    reviewedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    reviewedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    citations:
+      type: array
+      items:
+        $ref: '#/Citation'
+FactCorrection:
+  type: object
+  description: Corrige valor do fato; gera revisao e preserva original (EP-AIX-004). Citacao de pagina obrigatoria
+    (ERR-024).
+  properties:
+    valueText:
+      type:
+      - string
+      - 'null'
+    valueNumeric:
+      oneOf:
+      - $ref: '#/Decimal'
+      - type: 'null'
+    valueDate:
+      type:
+      - string
+      - 'null'
+      format: date
+    valueJson:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    unit:
+      type:
+      - string
+      - 'null'
+FactReviewRequest:
+  type: object
+  description: Advogado aceita ou rejeita o fato. Valores de decision inferidos de fact_status (EVT-036 nao os lista;
+    lacuna).
+  required:
+  - decision
+  properties:
+    decision:
+      type: string
+      enum:
+      - confirmed
+      - rejected
+    reason:
+      type: string
+  x-status: verificar
+Finding:
+  type: object
+  x-dto-source: doc 04 app.review_findings
+  required:
+  - id
+  - draftVersionId
+  - caseId
+  - category
+  - severity
+  - status
+  - message
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    draftVersionId:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    category:
+      $ref: '#/FindingCategory'
+    severity:
+      $ref: '#/FindingSeverity'
+    status:
+      $ref: '#/FindingStatus'
+    message:
+      type: string
+    anchor:
+      type:
+      - string
+      - 'null'
+    resolvedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    resolvedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    resolutionNote:
+      type:
+      - string
+      - 'null'
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+FindingResolveRequest:
+  type: object
+  description: Resolve ou dispensa achado com justificativa (EP-AIX-008). Nomes inferidos de finding_status/resolution_note
+    (lacuna).
+  required:
+  - resolution
+  - note
+  properties:
+    resolution:
+      type: string
+      enum:
+      - resolved
+      - dismissed
+    note:
+      type: string
+  x-status: verificar
+ExtractionRequest:
+  type: object
+  additionalProperties: true
+  properties:
+    documentVersionIds:
+      type: array
+      maxItems: 200
+      items:
+        type: string
+        format: uuid
+      description: Opcional; vazio = todas as versoes limpas do caso ainda sem paginas.
+  description: 'Dispara extracao (EP-AIX-001). Consumo de franquia (metering) NAO implementado (Fase 5).'
+  x-status: verificar
+ReviewRequest:
+  type: object
+  description: Revisao critica de uma minuta ou do caso (EP-AIX-007). Campo inferido (lacuna).
+  properties:
+    draftVersionId:
+      type: string
+      format: uuid
+      description: Se ausente, revisao do caso.
+  x-status: verificar
+AiRun:
+  type: object
+  x-dto-source: doc 04 app.ai_runs
+  description: 'Execucao de IA: modelo, versao do prompt, consumo, estado; sem conteudo bruto (EP-AIX-009).'
+  required:
+  - id
+  - purpose
+  - status
+  - provider
+  - model
+  - promptTemplate
+  - promptVersion
+  - zdrAttested
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    purpose:
+      $ref: '#/AiPurpose'
+    status:
+      $ref: '#/AiRunStatus'
+    provider:
+      type: string
+    model:
+      type: string
+    promptTemplate:
+      type: string
+    promptVersion:
+      type: string
+    tokensIn:
+      type:
+      - integer
+      - 'null'
+    tokensOut:
+      type:
+      - integer
+      - 'null'
+    costAmount:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    costCurrency:
+      type:
+      - string
+      - 'null'
+      maxLength: 2
+    latencyMs:
+      type:
+      - integer
+      - 'null'
+    zdrAttested:
+      type: boolean
+    errorCode:
+      type:
+      - string
+      - 'null'
+    createdAt:
+      type: string
+      format: date-time
+    finishedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+ReadinessPreview:
+  type: object
+  description: Recalcula sem persistir (EP-AIX-011). Formato inferido (lacuna).
+  required:
+  - pct
+  - formulaVersion
+  properties:
+    pct:
+      $ref: '#/Decimal'
+    formulaVersion:
+      type: integer
+    missingItems:
+      type: array
+      items:
+        type: object
+        additionalProperties: true
+  x-status: verificar
+Template:
+  type: object
+  x-dto-source: doc 04 app.template_families
+  description: Template (family) do tenant ou da biblioteca. Biblioteca global nao tem tabela no 04 (lacuna).
+  required:
+  - id
+  - name
+  - docKind
+  - isActive
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    docKind:
+      type: string
+    specialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    demandType:
+      type:
+      - string
+      - 'null'
+    isActive:
+      type: boolean
+    currentVersionId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+    versions:
+      type: array
+      items:
+        $ref: '#/TemplateVersion'
+TemplateVersion:
+  type: object
+  x-dto-source: doc 04 app.template_versions
+  description: Versao de template; imutavel apos selada.
+  required:
+  - id
+  - familyId
+  - versionNo
+  - status
+  - sha256
+  - sizeBytes
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    familyId:
+      type: string
+      format: uuid
+    versionNo:
+      type: integer
+    status:
+      $ref: '#/TemplateStatus'
+    sha256:
+      $ref: '#/Sha256Hex'
+    sizeBytes:
+      type: integer
+      format: int64
+    homologatedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    homologatedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+TemplateCreate:
+  type: object
+  x-dto-source: doc 04 app.template_families (campos graváveis a confirmar)
+  required:
+  - name
+  - docKind
+  properties:
+    name:
+      type: string
+    docKind:
+      type: string
+    specialtyId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    demandType:
+      type:
+      - string
+      - 'null'
+TemplateVersionCreate:
+  type: object
+  additionalProperties: true
+  description: 'Nova versao do template (EP-TPL-004): origem do arquivo (upload em duas fases?) nao definida.'
+  x-status: verificar
+Clause:
+  type: object
+  additionalProperties: true
+  description: 'Clausula da biblioteca (EP-TPL-007..009): sem tabela no 04 nem DTO no doc 05.'
+  x-status: verificar
+ClauseWrite:
+  type: object
+  additionalProperties: true
+  description: Corpo de clausula nao definido.
+  x-status: verificar
+Draft:
+  type: object
+  x-dto-source: doc 04 app.drafts
+  description: Minuta (container de versoes).
+  required:
+  - id
+  - caseId
+  - templateVersionId
+  - title
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    templateVersionId:
+      type: string
+      format: uuid
+    title:
+      type: string
+    currentApprovedVersionId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+DraftCreate:
+  type: object
+  x-dto-source: doc 04 app.drafts (campos graváveis a confirmar)
+  description: A partir de template ou em branco (template_version_id opcional).
+  required:
+  - title
+  - templateVersionId
+  properties:
+    title:
+      type: string
+    templateVersionId:
+      type: string
+      format: uuid
+DraftDetail:
+  allOf:
+  - $ref: '#/Draft'
+  properties:
+    versions:
+      type: array
+      items:
+        $ref: '#/DraftVersion'
+  description: Minuta e versoes (EP-DRF-003).
+DraftVersion:
+  type: object
+  x-dto-source: doc 04 app.draft_versions
+  description: 'Versao selada e imutavel (RI-3/RI-5); versao gerada por IA nasce ai_draft (valor ausente de review_state
+    no 04: lacuna).'
+  required:
+  - id
+  - draftId
+  - caseId
+  - versionNo
+  - templateVersionId
+  - content
+  - contentHash
+  - unfilledVariables
+  - createdByActor
+  - reviewState
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    draftId:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    rowVersion:
+      type: integer
+      description: 'ETag da versao imutavel = versionNo (If-Match W/"<versionNo>")'
+    versionNo:
+      type: integer
+    parentVersionId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    templateVersionId:
+      type: string
+      format: uuid
+    content:
+      type: object
+      additionalProperties: true
+    contentHash:
+      $ref: '#/Sha256Hex'
+    unfilledVariables:
+      type: integer
+    createdByActor:
+      $ref: '#/ActorType'
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    aiRunId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    reviewState:
+      $ref: '#/ReviewState'
+    createdAt:
+      type: string
+      format: date-time
+DraftGenerateRequest:
+  type: object
+  description: 'Gera versao por IA (EP-DRF-004). Campos inferidos (04: generation_directives); lacuna.'
+  properties:
+    templateVersionId:
+      type: string
+      format: uuid
+    directives:
+      type: object
+      additionalProperties: true
+  x-status: verificar
+DraftVersionCreate:
+  type: object
+  description: 'Nova versao humana (EP-DRF-007). `parentVersionId` obrigatorio (S5): id da versao mais recente; null so na primeira versao da minuta; pai que nao e a mais recente = 409. Campos inferidos (lacuna).'
+  required:
+  - parentVersionId
+  - content
+  properties:
+    parentVersionId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    content:
+      type: object
+      additionalProperties: true
+  x-status: verificar
+DraftVersionPatch:
+  type: object
+  description: 'Edita versao ainda nao selada (EP-DRF-008). Ambiguidade: no 04 o rascunho editavel e draft_working_copies
+    (por minuta), nao por versao (lacuna).'
+  properties:
+    content:
+      type: object
+      additionalProperties: true
+    fieldValues:
+      type: object
+      additionalProperties: true
+  x-status: verificar
+DraftVersionDiff:
+  type: object
+  additionalProperties: true
+  description: Comparacao entre versoes (EP-DRF-009); formato nao definido.
+  x-status: verificar
+DraftSealRequest:
+  type: object
+  additionalProperties: true
+  description: Corpo do selo nao definido (pode ser vazio). Congela conteudo, renderiza docx/pdf e grava hashes.
+  x-status: verificar
+DraftVariable:
+  type: object
+  x-dto-source: doc 04 app.draft_version_fields
+  description: Variavel e preenchimento.
+  required:
+  - id
+  - name
+  - source
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    value:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    source:
+      $ref: '#/FieldSource'
+    factId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+DraftVariableValue:
+  type: object
+  description: Preenche variavel (valor humano) (EP-DRF-014). `value` e jsonb no 04.
+  required:
+  - value
+  properties:
+    value: {}
+    source:
+      $ref: '#/FieldSource'
+  x-status: verificar
+SubmitReviewRequest:
+  type: object
+  additionalProperties: true
+  description: Corpo nao definido (pode ser vazio).
+  x-status: verificar
+ApprovalDecisionRequest:
+  type: object
+  description: Decisao humana (RI-1, RI-3). Campos derivados de approvals (content_sha256, artifact_hashes, acknowledged_findings,
+    reason); o doc 05 so diz "hash conferido" (lacuna).
+  properties:
+    contentHash:
+      $ref: '#/Sha256Hex'
+    artifactHashes:
+      type: object
+      additionalProperties:
+        $ref: '#/Sha256Hex'
+    acknowledgedFindings:
+      type: array
+      items:
+        type: string
+        format: uuid
+    reason:
+      type: string
+  x-status: verificar
+Approval:
+  type: object
+  x-dto-source: doc 04 app.approvals
+  description: Registro append-only (RI-5). auth_context/ip/user-agent ficam fora ate decisao (lacuna).
+  required:
+  - id
+  - caseId
+  - decision
+  - decidedBy
+  - decidedAt
+  - acknowledgedFindings
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    draftVersionId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    decision:
+      $ref: '#/ApprovalDecision'
+    decidedBy:
+      type: string
+      format: uuid
+    decidedAt:
+      type: string
+      format: date-time
+    reason:
+      type:
+      - string
+      - 'null'
+    contentHash:
+      oneOf:
+      - $ref: '#/Sha256Hex'
+      - type: 'null'
+    artifactHashes:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    acknowledgedFindings:
+      type: array
+      items:
+        type: string
+        format: uuid
+ExportCreate:
+  type: object
+  required:
+  - format
+  properties:
+    format:
+      $ref: '#/ExportFormat'
+Export:
+  type: object
+  x-dto-source: doc 04 app.exports
+  description: Exportacao so da ultima versao aprovada, hash identico ao aprovado (RI-3).
+  required:
+  - id
+  - caseId
+  - draftVersionId
+  - approvalId
+  - format
+  - artifactHash
+  - exportedBy
+  - exportedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type: string
+      format: uuid
+    draftVersionId:
+      type: string
+      format: uuid
+    approvalId:
+      type: string
+      format: uuid
+    format:
+      $ref: '#/ExportFormat'
+    artifactHash:
+      $ref: '#/Sha256Hex'
+    exportedBy:
+      type: string
+      format: uuid
+    exportedAt:
+      type: string
+      format: date-time
+AuditEvent:
+  type: object
+  description: 'Evento de auditoria imutavel (RI-5). before/after, IP e user-agent do 04 nao sao expostos por padrao
+    (lacuna: EP-AUD-002 diz "evento com linha e hash").'
+  required:
+  - id
+  - occurredAt
+  - actorType
+  - action
+  - entityType
+  - rowHash
+  properties:
+    id:
+      type: integer
+      format: int64
+    occurredAt:
+      type: string
+      format: date-time
+    actorType:
+      $ref: '#/ActorType'
+    actorUserId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    actorMembershipId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    actorContactId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    aiRunId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    supportGrantId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    action:
+      type: string
+    entityType:
+      type: string
+    entityId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    changedFields:
+      type:
+      - array
+      - 'null'
+      items:
+        type: string
+    metadata:
+      type:
+      - object
+      - 'null'
+      additionalProperties: true
+    requestId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    rowHash:
+      $ref: '#/Sha256Hex'
+  x-dto-source: doc 04 audit.events
+AuditSeal:
+  type: object
+  required:
+  - sealNo
+  - rowsCount
+  - rowsHash
+  - chainHash
+  - sealedAt
+  properties:
+    sealNo:
+      type: integer
+      format: int64
+    rowsCount:
+      type: integer
+      format: int64
+    rowsHash:
+      $ref: '#/Sha256Hex'
+    chainHash:
+      $ref: '#/Sha256Hex'
+    sealedAt:
+      type: string
+      format: date-time
+    anchoredAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    anchorRef:
+      type:
+      - string
+      - 'null'
+  x-dto-source: doc 04 audit.seals
+AuditExportRequest:
+  type: object
+  additionalProperties: true
+  description: Parametros do relatorio de auditoria (janela, filtros) nao definidos (EP-AUD-005); formato de saida
+    nao definido.
+  x-status: verificar
+AuditVerifyRequest:
+  type: object
+  additionalProperties: true
+  description: Verifica a cadeia do tenant (audit.verify_tenant); parametros nao definidos (EP-AUD-004).
+  x-status: verificar
+Notification:
+  type: object
+  x-dto-source: doc 04 app.notifications
+  description: 'Notificacao do usuario. kind/severity sao text no 04 (valores nao enumerados: lacuna).'
+  required:
+  - id
+  - kind
+  - severity
+  - title
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    kind:
+      type: string
+    severity:
+      type: string
+    title:
+      type: string
+    body:
+      type:
+      - string
+      - 'null'
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    linkPath:
+      type:
+      - string
+      - 'null'
+    readAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+NotificationPreferences:
+  type: object
+  additionalProperties: true
+  description: 'Preferencias por tipo e canal (EP-NOT-004/005): sem tabela no 04 nem DTO no doc 05.'
+  x-status: verificar
+WhatsappAccount:
+  type: object
+  x-dto-source: doc 04 app.whatsapp_accounts
+  description: Credenciais nunca devolvidas (cofre de segredos, REQ-API-099). status e text no 04.
+  required:
+  - id
+  - wabaId
+  - phoneNumberId
+  - status
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    wabaId:
+      type: string
+    phoneNumberId:
+      type: string
+    displayPhone:
+      type:
+      - string
+      - 'null'
+    status:
+      type: string
+    qualityRating:
+      type:
+      - string
+      - 'null'
+    connectedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+WhatsappAccountCreate:
+  type: object
+  description: Registra conta (EP-WPP-002). Onboarding e credenciais sao VERIFICAR (OPEN-API-010); segredo nunca
+    em log.
+  required:
+  - wabaId
+  - phoneNumberId
+  properties:
+    wabaId:
+      type: string
+    phoneNumberId:
+      type: string
+    displayPhone:
+      type: string
+  x-status: verificar
+MessageTemplate:
+  type: object
+  x-dto-source: doc 04 app.whatsapp_templates
+  description: Template de mensagem e estado de aprovacao; categorias/aprovacao VERIFICAR (OPEN-API-011).
+  required:
+  - id
+  - accountId
+  - name
+  - language
+  - category
+  - status
+  - purpose
+  - components
+  - variableMap
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    accountId:
+      type: string
+      format: uuid
+    name:
+      type: string
+    language:
+      type: string
+    category:
+      $ref: '#/WaTemplateCategory'
+    status:
+      $ref: '#/WaTemplateStatus'
+    purpose:
+      type: string
+    components:
+      type: object
+      additionalProperties: true
+    variableMap:
+      type: object
+      additionalProperties: true
+    rejectionReason:
+      type:
+      - string
+      - 'null'
+    lastSyncedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+MessageTemplateCreate:
+  type: object
+  x-dto-source: doc 04 app.whatsapp_templates (campos graváveis a confirmar)
+  description: Cria e submete a aprovacao do provedor (VERIFICAR, OPEN-API-011).
+  required:
+  - accountId
+  - name
+  - category
+  - purpose
+  - components
+  properties:
+    accountId:
+      type: string
+      format: uuid
+    name:
+      type: string
+    language:
+      type: string
+    category:
+      $ref: '#/WaTemplateCategory'
+    purpose:
+      type: string
+    components:
+      type: object
+      additionalProperties: true
+    variableMap:
+      type: object
+      additionalProperties: true
+MessageStatusEvent:
+  type: object
+  x-dto-source: doc 04 app.message_status_events
+  description: 'Status do provedor: conjunto de valores VERIFICAR (OPEN-API-011).'
+  required:
+  - id
+  - providerStatus
+  - receivedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    providerStatus:
+      type: string
+    providerTimestamp:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    receivedAt:
+      type: string
+      format: date-time
+Message:
+  type: object
+  x-dto-source: doc 04 app.outbound_messages
+  description: Mensagem de saida (portao de mensageria) com linha do tempo de status.
+  required:
+  - id
+  - contactId
+  - variables
+  - status
+  - scheduledFor
+  - attempts
+  - createdAt
+  - updatedAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    contactId:
+      type: string
+      format: uuid
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    documentRequestId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    variables:
+      type: object
+      additionalProperties: true
+    status:
+      $ref: '#/MessageStatus'
+    scheduledFor:
+      type: string
+      format: date-time
+    sentAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    suppressionReason:
+      type:
+      - string
+      - 'null'
+    errorCode:
+      type:
+      - string
+      - 'null'
+    attempts:
+      type: integer
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    templateId:
+      type: string
+      format: uuid
+    statusTimeline:
+      type: array
+      items:
+        $ref: '#/MessageStatusEvent'
+MessageSendRequest:
+  type: object
+  description: Envia mensagem de template; portao aplica regras (ERR-029). Campos de outbound_messages; IA nunca
+    envia resposta automatica (REQ-API-097).
+  required:
+  - contactId
+  - templateId
+  properties:
+    contactId:
+      type: string
+      format: uuid
+    templateId:
+      type: string
+      format: uuid
+    variables:
+      type: object
+      additionalProperties: true
+    documentRequestId:
+      type: string
+      format: uuid
+MessageAccepted:
+  type: object
+  description: Resposta 202 de EP-WPP-008.
+  required:
+  - messageId
+  properties:
+    messageId:
+      type: string
+      format: uuid
+MessageRetryRequest:
+  type: object
+  additionalProperties: true
+  description: Corpo nao definido (pode ser vazio).
+  x-status: verificar
+SyncRequest:
+  type: object
+  additionalProperties: true
+  description: Corpo nao definido (pode ser vazio).
+  x-status: verificar
+FeeAgreement:
+  type: object
+  x-dto-source: doc 04 app.fee_agreements
+  description: 'Preco fixo por plano; sem cobranca por resultado (cautela OAB-RJ 616/2026): fee_kind contingency
+    conflita com a cautela (lacuna, OPEN-DAT).'
+  required:
+  - id
+  - clientId
+  - kind
+  - startsOn
+  - status
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    clientId:
+      type: string
+      format: uuid
+    kind:
+      $ref: '#/FeeKind'
+    description:
+      type:
+      - string
+      - 'null'
+    totalAmount:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    hourlyRate:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    contingencyPct:
+      oneOf:
+      - $ref: '#/Decimal'
+      - type: 'null'
+    retainerAmount:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    billingDay:
+      type:
+      - integer
+      - 'null'
+    startsOn:
+      type: string
+      format: date
+    endsOn:
+      type:
+      - string
+      - 'null'
+      format: date
+    status:
+      type: string
+    termsDocumentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+FeeAgreementCreate:
+  type: object
+  x-dto-source: doc 04 app.fee_agreements (campos graváveis a confirmar)
+  required:
+  - clientId
+  - kind
+  properties:
+    clientId:
+      type: string
+      format: uuid
+    kind:
+      $ref: '#/FeeKind'
+    description:
+      type:
+      - string
+      - 'null'
+    totalAmount:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    hourlyRate:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    contingencyPct:
+      oneOf:
+      - $ref: '#/Decimal'
+      - type: 'null'
+    retainerAmount:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    billingDay:
+      type:
+      - integer
+      - 'null'
+    startsOn:
+      type: string
+      format: date
+    endsOn:
+      type:
+      - string
+      - 'null'
+      format: date
+    termsDocumentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+FeeAgreementUpdate:
+  type: object
+  x-dto-source: doc 04 app.fee_agreements (campos graváveis a confirmar)
+  properties:
+    kind:
+      oneOf:
+      - $ref: '#/FeeKind'
+      - type: 'null'
+    description:
+      type:
+      - string
+      - 'null'
+    totalAmount:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    hourlyRate:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    contingencyPct:
+      oneOf:
+      - $ref: '#/Decimal'
+      - type: 'null'
+    retainerAmount:
+      oneOf:
+      - $ref: '#/Money'
+      - type: 'null'
+    billingDay:
+      type:
+      - integer
+      - 'null'
+    startsOn:
+      type:
+      - string
+      - 'null'
+      format: date
+    endsOn:
+      type:
+      - string
+      - 'null'
+      format: date
+    status:
+      type:
+      - string
+      - 'null'
+    termsDocumentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+Installment:
+  type: object
+  x-dto-source: doc 04 app.receivables
+  description: Parcela/recebivel.
+  required:
+  - id
+  - clientId
+  - description
+  - issuedOn
+  - dueOn
+  - amount
+  - status
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    agreementId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    clientId:
+      type: string
+      format: uuid
+    description:
+      type: string
+    installmentNo:
+      type:
+      - integer
+      - 'null'
+    issuedOn:
+      type: string
+      format: date
+    dueOn:
+      type: string
+      format: date
+    amount:
+      $ref: '#/Money'
+    status:
+      $ref: '#/ReceivableStatus'
+    externalProvider:
+      type:
+      - string
+      - 'null'
+    externalRef:
+      type:
+      - string
+      - 'null'
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+InstallmentsGenerateRequest:
+  type: object
+  additionalProperties: true
+  description: 'Gera parcelas (EP-FIN-005): parametros (numero, vencimento inicial, periodicidade) nao definidos.'
+  x-status: verificar
+Payment:
+  type: object
+  x-dto-source: doc 04 app.payments
+  description: Lancamento imutavel; estorno por novo lancamento (reversesPaymentId).
+  required:
+  - id
+  - receivableId
+  - amount
+  - paidOn
+  - method
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    receivableId:
+      type: string
+      format: uuid
+    amount:
+      $ref: '#/Money'
+    paidOn:
+      type: string
+      format: date
+    method:
+      $ref: '#/PaymentMethod'
+    reference:
+      type:
+      - string
+      - 'null'
+    reversesPaymentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    recordedBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+PaymentCreate:
+  type: object
+  x-dto-source: doc 04 app.payments (campos graváveis a confirmar)
+  required:
+  - amount
+  - paidOn
+  - method
+  properties:
+    amount:
+      $ref: '#/Money'
+    paidOn:
+      type: string
+      format: date
+    method:
+      $ref: '#/PaymentMethod'
+    reference:
+      type:
+      - string
+      - 'null'
+    reversesPaymentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+FinanceEntry:
+  type: object
+  x-dto-source: doc 04 app.expenses
+  description: 'Lancamento avulso (despesa, custas): modelado em app.expenses (lacuna: outros tipos de lancamento).'
+  required:
+  - id
+  - description
+  - category
+  - amount
+  - incurredOn
+  - reimbursable
+  - createdAt
+  - updatedAt
+  - rowVersion
+  properties:
+    id:
+      type: string
+      format: uuid
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    clientId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    description:
+      type: string
+    category:
+      type: string
+    amount:
+      $ref: '#/Money'
+    incurredOn:
+      type: string
+      format: date
+    reimbursable:
+      type: boolean
+    receivableId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    receiptDocumentId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+    updatedAt:
+      type: string
+      format: date-time
+    rowVersion:
+      type: integer
+FinanceEntryCreate:
+  type: object
+  x-dto-source: doc 04 app.expenses (campos graváveis a confirmar)
+  required:
+  - description
+  - category
+  - amount
+  - incurredOn
+  properties:
+    caseId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    clientId:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    description:
+      type: string
+    category:
+      type: string
+    amount:
+      $ref: '#/Money'
+    incurredOn:
+      type: string
+      format: date
+    reimbursable:
+      type: boolean
+FinanceSummary:
+  type: object
+  additionalProperties: true
+  description: Totais por periodo (EP-FIN-008); formato e parametros nao definidos.
+  x-status: verificar
+IndicatorCatalogItem:
+  type: object
+  additionalProperties: true
+  description: Catalogo de indicadores (EP-IND-001); calculados de visoes sem PII (04 secao 15). Formato nao definido.
+  x-status: verificar
+IndicatorSeries:
+  type: object
+  additionalProperties: true
+  description: Serie do indicador por janela e granularidade (EP-IND-002); formato nao definido.
+  x-status: verificar
+Dashboard:
+  type: object
+  additionalProperties: true
+  description: Painel (EP-IND-003/004); formato nao definido. Produtividade por membro so para owner/admin/lawyer.
+  x-status: verificar
+BillingPlan:
+  type: object
+  description: Plano e assinatura vigentes. Provedor de cobranca VERIFICAR (OPEN-API-012).
+  required:
+  - plan
+  - subscription
+  properties:
+    plan:
+      type: object
+      x-dto-source: doc 04 billing.plans
+      required:
+      - id
+      - key
+      - name
+      - features
+      - createdAt
+      properties:
+        id:
+          type: string
+          format: uuid
+        key:
+          type: string
+        name:
+          type: string
+        maxUsers:
+          type:
+          - integer
+          - 'null'
+        maxActiveCases:
+          type:
+          - integer
+          - 'null'
+        maxTemplates:
+          type:
+          - integer
+          - 'null'
+        ocrPagesPerMonth:
+          type:
+          - integer
+          - 'null'
+        whatsappMessagesPerMonth:
+          type:
+          - integer
+          - 'null'
+        aiRunsPerMonth:
+          type:
+          - integer
+          - 'null'
+        features:
+          type: object
+          additionalProperties: true
+        createdAt:
+          type: string
+          format: date-time
+    subscription:
+      type: object
+      x-dto-source: doc 04 billing.subscriptions
+      required:
+      - id
+      - status
+      - currentPeriodStart
+      - currentPeriodEnd
+      - priceMonthly
+      - discountPct
+      - createdAt
+      - updatedAt
+      - rowVersion
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          $ref: '#/SubscriptionStatus'
+        currentPeriodStart:
+          type: string
+          format: date
+        currentPeriodEnd:
+          type: string
+          format: date
+        trialEndsAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        priceMonthly:
+          $ref: '#/Money'
+        discountPct:
+          $ref: '#/Decimal'
+        canceledAt:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        rowVersion:
+          type: integer
+  x-status: verificar
+BillingUsage:
+  type: object
+  description: Consumo da franquia por metrica (billing.quota_for). `limit` e proposta (vem do plano).
+  required:
+  - metric
+  - used
+  - periodStart
+  properties:
+    metric:
+      $ref: '#/UsageMetric'
+    used:
+      type: integer
+      format: int64
+    periodStart:
+      type: string
+      format: date
+    limit:
+      type:
+      - integer
+      - 'null'
+      format: int64
+  x-status: verificar
+Invoice:
+  type: object
+  x-dto-source: doc 04 billing.invoices
+  required:
+  - id
+  - number
+  - periodStart
+  - periodEnd
+  - status
+  - subtotal
+  - total
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    number:
+      type: string
+    periodStart:
+      type: string
+      format: date
+    periodEnd:
+      type: string
+      format: date
+    status:
+      $ref: '#/InvoiceStatus'
+    subtotal:
+      $ref: '#/Money'
+    total:
+      $ref: '#/Money'
+    dueOn:
+      type:
+      - string
+      - 'null'
+      format: date
+    paidAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+PlanChangeRequest:
+  type: object
+  description: Solicita mudanca de plano (EP-BIL-004). Campo inferido; provedor VERIFICAR (OPEN-API-012).
+  required:
+  - planKey
+  properties:
+    planKey:
+      type: string
+  x-status: verificar
+AddonPurchaseRequest:
+  type: object
+  description: Compra de pacote adicional (EP-BIL-005); campos de subscription_addons.
+  required:
+  - metric
+  - quantity
+  properties:
+    metric:
+      $ref: '#/UsageMetric'
+    quantity:
+      type: integer
+      format: int64
+  x-status: verificar
+BillingChangeResult:
+  type: object
+  additionalProperties: true
+  description: 'Resultado da mudanca de plano/compra: formato nao definido (provedor de cobranca VERIFICAR).'
+  x-status: verificar
+ApiKey:
+  type: object
+  x-dto-source: doc 04 app.api_keys
+  description: Chave sem segredo (so key_prefix).
+  required:
+  - id
+  - name
+  - keyPrefix
+  - scopes
+  - createdBy
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    name:
+      type: string
+    keyPrefix:
+      type: string
+    scopes:
+      type: array
+      items:
+        type: string
+    createdBy:
+      type: string
+      format: uuid
+    lastUsedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    expiresAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    revokedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+ApiKeyCreate:
+  type: object
+  x-dto-source: doc 04 app.api_keys (campos graváveis a confirmar)
+  description: Escopos de chave nao catalogados (lacuna).
+  required:
+  - name
+  - scopes
+  properties:
+    name:
+      type: string
+    scopes:
+      type: array
+      items:
+        type: string
+    expiresAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+ApiKeyCreated:
+  allOf:
+  - $ref: '#/ApiKey'
+  required:
+  - secret
+  properties:
+    secret:
+      type: string
+      description: Segredo exibido uma unica vez.
+WebhookEndpoint:
+  type: object
+  x-dto-source: doc 04 app.webhook_endpoints
+  required:
+  - id
+  - url
+  - eventTypes
+  - isActive
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    url:
+      type: string
+    eventTypes:
+      type: array
+      items:
+        type: string
+    isActive:
+      type: boolean
+    createdBy:
+      type:
+      - string
+      - 'null'
+      format: uuid
+    createdAt:
+      type: string
+      format: date-time
+WebhookEndpointCreate:
+  type: object
+  x-dto-source: doc 04 app.webhook_endpoints (campos graváveis a confirmar)
+  required:
+  - url
+  - eventTypes
+  properties:
+    url:
+      type: string
+    eventTypes:
+      type: array
+      items:
+        type: string
+WebhookEndpointUpdate:
+  type: object
+  x-dto-source: doc 04 app.webhook_endpoints (campos graváveis a confirmar)
+  properties:
+    url:
+      type:
+      - string
+      - 'null'
+    eventTypes:
+      type:
+      - array
+      - 'null'
+      items:
+        type: string
+    isActive:
+      type:
+      - boolean
+      - 'null'
+WebhookEndpointCreated:
+  allOf:
+  - $ref: '#/WebhookEndpoint'
+  required:
+  - secret
+  properties:
+    secret:
+      type: string
+      description: Segredo de assinatura (REQ-API-100/101).
+WebhookSecretRotated:
+  type: object
+  required:
+  - secret
+  properties:
+    secret:
+      type: string
+      description: Novo segredo, devolvido uma unica vez (REQ-API-101).
+WebhookTestResult:
+  type: object
+  additionalProperties: true
+  description: 'Resultado do evento de teste (EP-INT-009): formato nao definido.'
+  x-status: verificar
+WebhookDelivery:
+  type: object
+  x-dto-source: doc 04 app.webhook_deliveries
+  description: Entrega e tentativas; status e text no 04 (lacuna).
+  required:
+  - id
+  - eventId
+  - status
+  - attempts
+  - nextAttemptAt
+  - createdAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    eventId:
+      type: string
+      format: uuid
+    status:
+      type: string
+    attempts:
+      type: integer
+    nextAttemptAt:
+      type: string
+      format: date-time
+    lastStatusCode:
+      type:
+      - integer
+      - 'null'
+    lastError:
+      type:
+      - string
+      - 'null'
+    deliveredAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    createdAt:
+      type: string
+      format: date-time
+RedeliverRequest:
+  type: object
+  additionalProperties: true
+  description: Corpo nao definido (pode ser vazio).
+  x-status: verificar
+SupportGrant:
+  type: object
+  x-dto-source: doc 04 app.support_access_grants
+  description: Concessao de acesso de suporte.
+  required:
+  - id
+  - reason
+  - grantedBy
+  - grantedAt
+  - expiresAt
+  properties:
+    id:
+      type: string
+      format: uuid
+    reason:
+      type: string
+    grantedBy:
+      type: string
+      format: uuid
+    grantedAt:
+      type: string
+      format: date-time
+    expiresAt:
+      type: string
+      format: date-time
+    revokedAt:
+      type:
+      - string
+      - 'null'
+      format: date-time
+SupportGrantCreate:
+  type: object
+  x-dto-source: doc 04 app.support_access_grants (campos graváveis a confirmar)
+  description: Escopo da concessao citado no doc 05 nao tem coluna no 04 (lacuna).
+  required:
+  - reason
+  - expiresAt
+  properties:
+    reason:
+      type: string
+    expiresAt:
+      type: string
+      format: date-time
+Health:
+  type: object
+  description: Vivacidade; sem dados do tenant.
+  required:
+  - status
+  properties:
+    status:
+      type: string
+      examples:
+      - ok
+  x-status: verificar
+Diagnostics:
+  type: object
+  additionalProperties: true
+  description: Diagnostico sem conteudo de caso (EP-SUP-004); formato nao definido.
+  x-status: verificar
+SuspendRequest:
+  type: object
+  description: Suspende tenant (EP-SUP-005); corpo nao definido.
+  properties:
+    reason:
+      type: string
+  x-status: verificar
+WhatsappVerifyChallenge:
+  type: string
+  description: Eco de hub.challenge (VERIFICAR contrato da Meta, OPEN-API-010).
+WhatsappInboundNotification:
+  type: object
+  additionalProperties: true
+  description: 'Payload bruto da Meta: formato VERIFICAR (OPEN-API-010). Assinatura sobre o corpo bruto antes de
+    qualquer parse (REQ-API-090).'
+  x-status: verificar
+MemberPage:
+  type: object
+  description: Pagina de Member (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Member'
+    page:
+      $ref: '#/Page'
+ClientPage:
+  type: object
+  description: Pagina de Client (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Client'
+    page:
+      $ref: '#/Page'
+ClientContactPage:
+  type: object
+  description: Pagina de ClientContact (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/ClientContact'
+    page:
+      $ref: '#/Page'
+ConsentEventPage:
+  type: object
+  description: Pagina de ConsentEvent (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/ConsentEvent'
+    page:
+      $ref: '#/Page'
+CasePage:
+  type: object
+  description: Pagina de Case (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Case'
+    page:
+      $ref: '#/Page'
+CaseMemberPage:
+  type: object
+  description: Pagina de CaseMember (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/CaseMember'
+    page:
+      $ref: '#/Page'
+PartyPage:
+  type: object
+  description: Pagina de Party (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Party'
+    page:
+      $ref: '#/Page'
+WorkflowPage:
+  type: object
+  description: Pagina de Workflow (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Workflow'
+    page:
+      $ref: '#/Page'
+TaskPage:
+  type: object
+  description: Pagina de Task (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Task'
+    page:
+      $ref: '#/Page'
+InternalDeadlinePage:
+  type: object
+  description: Pagina de InternalDeadline (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/InternalDeadline'
+    page:
+      $ref: '#/Page'
+ProceduralDeadlinePage:
+  type: object
+  description: Pagina de ProceduralDeadline (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/ProceduralDeadline'
+    page:
+      $ref: '#/Page'
+ProceduralDeadlineSuggestionPage:
+  type: object
+  description: Pagina de ProceduralDeadlineSuggestion (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/ProceduralDeadlineSuggestion'
+    page:
+      $ref: '#/Page'
+UpcomingDeadlinePage:
+  type: object
+  description: Pagina de UpcomingDeadline (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/UpcomingDeadline'
+    page:
+      $ref: '#/Page'
+DocumentPagePage:
+  type: object
+  description: Pagina de DocumentPage (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/DocumentPage'
+    page:
+      $ref: '#/Page'
+DocumentSearchHitPage:
+  type: object
+  description: Pagina de DocumentSearchHit (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/DocumentSearchHit'
+    page:
+      $ref: '#/Page'
+DocumentRequestPage:
+  type: object
+  description: Pagina de DocumentRequest (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/DocumentRequest'
+    page:
+      $ref: '#/Page'
+RequestTemplatePage:
+  type: object
+  description: Pagina de RequestTemplate (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/RequestTemplate'
+    page:
+      $ref: '#/Page'
+PortalCasePage:
+  type: object
+  description: Pagina de PortalCase (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/PortalCase'
+    page:
+      $ref: '#/Page'
+PortalMessagePage:
+  type: object
+  description: Pagina de PortalMessage (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/PortalMessage'
+    page:
+      $ref: '#/Page'
+FactPage:
+  type: object
+  description: Pagina de Fact (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Fact'
+    page:
+      $ref: '#/Page'
+FindingPage:
+  type: object
+  description: Pagina de Finding (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Finding'
+    page:
+      $ref: '#/Page'
+AiRunPage:
+  type: object
+  description: Pagina de AiRun (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/AiRun'
+    page:
+      $ref: '#/Page'
+TemplatePage:
+  type: object
+  description: Pagina de Template (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Template'
+    page:
+      $ref: '#/Page'
+ClausePage:
+  type: object
+  description: Pagina de Clause (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Clause'
+    page:
+      $ref: '#/Page'
+DraftPage:
+  type: object
+  description: Pagina de Draft (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Draft'
+    page:
+      $ref: '#/Page'
+DraftVersionPage:
+  type: object
+  description: Pagina de DraftVersion (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/DraftVersion'
+    page:
+      $ref: '#/Page'
+CitationPage:
+  type: object
+  description: Pagina de Citation (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Citation'
+    page:
+      $ref: '#/Page'
+DraftVariablePage:
+  type: object
+  description: Pagina de DraftVariable (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/DraftVariable'
+    page:
+      $ref: '#/Page'
+ApprovalPage:
+  type: object
+  description: Pagina de Approval (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Approval'
+    page:
+      $ref: '#/Page'
+ExportPage:
+  type: object
+  description: Pagina de Export (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Export'
+    page:
+      $ref: '#/Page'
+AuditEventPage:
+  type: object
+  description: Pagina de AuditEvent (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/AuditEvent'
+    page:
+      $ref: '#/Page'
+AuditSealPage:
+  type: object
+  description: Pagina de AuditSeal (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/AuditSeal'
+    page:
+      $ref: '#/Page'
+NotificationPage:
+  type: object
+  description: Pagina de Notification (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Notification'
+    page:
+      $ref: '#/Page'
+WhatsappAccountPage:
+  type: object
+  description: Pagina de WhatsappAccount (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/WhatsappAccount'
+    page:
+      $ref: '#/Page'
+MessageTemplatePage:
+  type: object
+  description: Pagina de MessageTemplate (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/MessageTemplate'
+    page:
+      $ref: '#/Page'
+MessagePage:
+  type: object
+  description: Pagina de Message (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Message'
+    page:
+      $ref: '#/Page'
+FeeAgreementPage:
+  type: object
+  description: Pagina de FeeAgreement (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/FeeAgreement'
+    page:
+      $ref: '#/Page'
+InstallmentPage:
+  type: object
+  description: Pagina de Installment (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Installment'
+    page:
+      $ref: '#/Page'
+IndicatorCatalogItemPage:
+  type: object
+  description: Pagina de IndicatorCatalogItem (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/IndicatorCatalogItem'
+    page:
+      $ref: '#/Page'
+InvoicePage:
+  type: object
+  description: Pagina de Invoice (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/Invoice'
+    page:
+      $ref: '#/Page'
+BillingUsagePage:
+  type: object
+  description: Pagina de BillingUsage (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/BillingUsage'
+    page:
+      $ref: '#/Page'
+ApiKeyPage:
+  type: object
+  description: Pagina de ApiKey (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/ApiKey'
+    page:
+      $ref: '#/Page'
+WebhookEndpointPage:
+  type: object
+  description: Pagina de WebhookEndpoint (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/WebhookEndpoint'
+    page:
+      $ref: '#/Page'
+WebhookDeliveryPage:
+  type: object
+  description: Pagina de WebhookDelivery (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/WebhookDelivery'
+    page:
+      $ref: '#/Page'
+SupportGrantPage:
+  type: object
+  description: Pagina de SupportGrant (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/SupportGrant'
+    page:
+      $ref: '#/Page'
+TimelineEntryPage:
+  type: object
+  description: Pagina de TimelineEntry (REQ-API-051).
+  required:
+  - data
+  - page
+  properties:
+    data:
+      type: array
+      items:
+        $ref: '#/TimelineEntry'
+    page:
+      $ref: '#/Page'
+DataSubjectRequest:
+  type: object
+  description: Solicitação de titular (LGPD art. 18). Documento do titular NUNCA em claro (só últimos 4).
+  required: [id, kind, status, subjectName, channel, receivedAt, dueAt, overdue, createdBy, createdAt, updatedAt, rowVersion, pendingItems]
+  properties:
+    id: {type: string, format: uuid}
+    kind: {type: string, enum: [confirmation, access, correction, anonymization, portability, erasure, consent_revocation, sharing_info, objection]}
+    status: {type: string, enum: [received, in_analysis, answered, rejected]}
+    subjectName: {type: string}
+    subjectDocumentKind: {type: [string, 'null']}
+    subjectDocumentLast4: {type: [string, 'null']}
+    channel: {type: string, enum: [email, phone, in_person, portal, whatsapp, letter, other]}
+    receivedAt: {type: string, format: date-time}
+    dueAt: {type: string, format: date-time}
+    overdue: {type: boolean}
+    identityVerifiedBy: {type: [string, 'null'], format: uuid}
+    identityVerifiedAt: {type: [string, 'null'], format: date-time}
+    identityMethod: {type: [string, 'null'], enum: [document_check, video_call, in_person, authenticated_channel, other, null]}
+    outcome: {type: [string, 'null'], enum: [fulfilled, partially_fulfilled, denied_retention, denied_other, forwarded_to_controller, null]}
+    responseSummary: {type: [string, 'null']}
+    answeredBy: {type: [string, 'null'], format: uuid}
+    answeredAt: {type: [string, 'null'], format: date-time}
+    createdBy: {type: string, format: uuid}
+    createdAt: {type: string, format: date-time}
+    updatedAt: {type: string, format: date-time}
+    rowVersion: {type: integer}
+    pendingItems: {type: integer}
+DataSubjectRequestPage:
+  type: object
+  description: Pagina de DataSubjectRequest (REQ-API-051).
+  required: [data, page]
+  properties:
+    data: {type: array, items: {$ref: '#/DataSubjectRequest'}}
+    page: {$ref: '#/Page'}
+DataSubjectRequestCreate:
+  type: object
+  required: [kind, subjectName, channel]
+  properties:
+    kind: {type: string, enum: [confirmation, access, correction, anonymization, portability, erasure, consent_revocation, sharing_info, objection]}
+    subjectName: {type: string, minLength: 1, maxLength: 200}
+    documentKind: {type: string, enum: [cpf, cnpj, other]}
+    document: {type: string, description: Validado e selado no servidor; nunca persistido em claro. Junto com documentKind.}
+    channel: {type: string, enum: [email, phone, in_person, portal, whatsapp, letter, other]}
+DataSubjectRequestItem:
+  type: object
+  description: Referência a um dado do titular (sem cópia de dado pessoal). retentionImpediments inclui active_case e legal_hold.
+  required: [id, requestId, entityType, entityId, matchBasis, retentionImpediments, disposition, rowVersion]
+  properties:
+    id: {type: string, format: uuid}
+    requestId: {type: string, format: uuid}
+    entityType: {type: string, enum: [client, party, client_contact, case, document]}
+    entityId: {type: string, format: uuid}
+    caseId: {type: [string, 'null'], format: uuid}
+    matchBasis: {type: string, enum: [document, name, linked]}
+    retentionImpediments: {type: array, items: {type: string, enum: [active_case, legal_hold]}}
+    disposition: {type: string, enum: [pending, included_in_response, excluded_not_subject, retained, correction_applied, eligible_for_erasure]}
+    justification: {type: [string, 'null']}
+    decidedBy: {type: [string, 'null'], format: uuid}
+    decidedAt: {type: [string, 'null'], format: date-time}
+    rowVersion: {type: integer}
+DataSubjectRequestItemDecision:
+  type: object
+  required: [disposition]
+  properties:
+    disposition: {type: string, enum: [included_in_response, excluded_not_subject, retained, correction_applied, eligible_for_erasure]}
+    justification: {type: string, maxLength: 2000}
+DataSubjectRequestAnswer:
+  type: object
+  required: [outcome, responseSummary]
+  properties:
+    outcome: {type: string, enum: [fulfilled, partially_fulfilled, denied_retention, denied_other, forwarded_to_controller]}
+    responseSummary: {type: string, minLength: 1, maxLength: 4000}
+DataSubjectRequestDetail:
+  allOf:
+  - $ref: '#/DataSubjectRequest'
+  - type: object
+    required: [items, events, retentionNotes, completeness]
+    properties:
+      items: {type: array, items: {$ref: '#/DataSubjectRequestItem'}}
+      events:
+        type: array
+        items:
+          type: object
+          required: [id, eventType, actorMembershipId, createdAt]
+          properties:
+            id: {type: string, format: uuid}
+            eventType: {type: string, enum: [created, located, identity_verified, item_decided, answered, rejected]}
+            actorMembershipId: {type: string, format: uuid}
+            detail: {type: object}
+            createdAt: {type: string, format: date-time}
+      retentionNotes:
+        type: array
+        items:
+          type: object
+          required: [code, message]
+          properties:
+            code: {type: string}
+            message: {type: string}
+      completeness: {type: string, enum: [visible_to_actor], description: A localização cobre só o que o ator enxerga (RLS de caso); não é relatório completo do tenant.}
+DataSubjectRequestVerifyIdentity:
+  type: object
+  additionalProperties: false
+  required: [method, evidenceRef]
+  properties:
+    method: {type: string, enum: [document_check, video_call, in_person, authenticated_channel, other]}
+    evidenceRef: {type: string, minLength: 3, maxLength: 200, description: 'Referência opaca da evidência; sem 11 dígitos consecutivos (CPF)'}

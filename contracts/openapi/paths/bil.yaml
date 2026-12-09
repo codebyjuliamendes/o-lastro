@@ -1,0 +1,271 @@
+# Modulo BIL - Plano, franquia e cobrança (doc 05 secao 11/12). Gerado a partir do catalogo EP-BIL-nnn.
+/v1/billing/plan:
+  get:
+    operationId: EP-BIL-001
+    summary: Plano vigente
+    tags:
+    - BIL
+    description: 'Plano vigente
+
+
+      Catalogo EP-BIL-001 (doc 05). Permissao: `billing.read`. Papeis padrao: owner, admin, finance.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: BillingPlan.'
+    x-module: BIL
+    x-permission: billing.read
+    x-roles: owner, admin, finance
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: BillingPlan.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/BillingPlan
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/billing/usage:
+  get:
+    operationId: EP-BIL-002
+    summary: Consumo da franquia por métrica (`billing
+    tags:
+    - BIL
+    description: 'Consumo da franquia por métrica (`billing.quota_for`)
+
+
+      Catalogo EP-BIL-002 (doc 05). Permissao: `billing.read`. Papeis padrao: owner, admin, finance.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: BillingUsage.'
+    x-module: BIL
+    x-permission: billing.read
+    x-roles: owner, admin, finance
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: BillingUsage.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/BillingUsagePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/billing/invoices:
+  get:
+    operationId: EP-BIL-003
+    summary: Faturas
+    tags:
+    - BIL
+    description: 'Faturas
+
+
+      Catalogo EP-BIL-003 (doc 05). Permissao: `billing.read`. Papeis padrao: owner, admin, finance.'
+    x-module: BIL
+    x-permission: billing.read
+    x-roles: owner, admin, finance
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/InvoicePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/billing/plan/change:
+  post:
+    operationId: EP-BIL-004
+    summary: Solicita mudança de plano (provedor de cobrança VERIFICAR, OPEN-API-012)
+    tags:
+    - BIL
+    description: 'Solicita mudança de plano (provedor de cobrança VERIFICAR, OPEN-API-012)
+
+
+      Catalogo EP-BIL-004 (doc 05). Permissao: `billing.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Provedor de cobranca VERIFICAR (OPEN-API-012); resposta nao definida.'
+    x-module: BIL
+    x-permission: billing.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Provedor de cobranca VERIFICAR (OPEN-API-012); resposta nao definida. DTO inferido/incompleto: PlanChangeRequest,
+      BillingChangeResult.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/PlanChangeRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/BillingChangeResult
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/billing/addons:
+  post:
+    operationId: EP-BIL-005
+    summary: Compra pacote adicional de franquia
+    tags:
+    - BIL
+    description: 'Compra pacote adicional de franquia
+
+
+      Catalogo EP-BIL-005 (doc 05). Permissao: `billing.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Provedor de cobranca VERIFICAR (OPEN-API-012); resposta nao definida.'
+    x-module: BIL
+    x-permission: billing.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Provedor de cobranca VERIFICAR (OPEN-API-012); resposta nao definida. DTO inferido/incompleto: AddonPurchaseRequest,
+      BillingChangeResult.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/AddonPurchaseRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/BillingChangeResult
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

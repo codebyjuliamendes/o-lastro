@@ -1,0 +1,1130 @@
+# Modulo CAS - Casos (doc 05 secao 11/12). Gerado a partir do catalogo EP-CAS-nnn.
+/v1/cases:
+  get:
+    operationId: EP-CAS-001
+    summary: 'Lista casos no escopo do usuário (filtros: etapa, status, responsável, área, ...'
+    tags:
+    - CAS
+    description: 'Lista casos no escopo do usuário (filtros: etapa, status, responsável, área, preparação)
+
+
+      Catalogo EP-CAS-001 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.
+
+
+      LACUNA/VERIFICAR: Filtro `area` do doc 05 nao tem coluna equivalente (04: specialty_id).'
+    x-module: CAS
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags: []
+    x-ri:
+    - RI-6
+    x-status: verificar
+    x-gap: 'Filtro `area` do doc 05 nao tem coluna equivalente (04: specialty_id).'
+    security:
+    - staffSession: []
+    - apiKey: []
+    x-sort: -openedAt,id
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - name: filter[stage]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas.yaml#/CaseStage
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[status]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas.yaml#/CaseStatus
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[responsibleId]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+          format: uuid
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[area]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[readinessMin]
+      in: query
+      required: false
+      schema:
+        type: integer
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CasePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-CAS-002
+    summary: Cria caso
+    tags:
+    - CAS
+    description: 'Cria caso; gera `case.created` (AUT-002); o criador entra como membro
+
+
+      Catalogo EP-CAS-002 (doc 05). Permissao: `case.create`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: CAS
+    x-permission: case.create
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/CaseCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Case
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}:
+  get:
+    operationId: EP-CAS-003
+    summary: Detalha caso, classificação, índice de preparação e pendências
+    tags:
+    - CAS
+    description: 'Detalha caso, classificação, índice de preparação e pendências
+
+
+      Catalogo EP-CAS-003 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: CaseDetail.'
+    x-module: CAS
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-6
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: CaseDetail.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseDetail
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-CAS-004
+    summary: Atualiza dados do caso
+    tags:
+    - CAS
+    description: 'Atualiza dados do caso
+
+
+      Catalogo EP-CAS-004 (doc 05). Permissao: `case.update`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: CAS
+    x-permission: case.update
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/CaseUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Case
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/stage-transitions:
+  post:
+    operationId: EP-CAS-005
+    summary: Transição de etapa do fluxo (regras em `workflow`)
+    tags:
+    - CAS
+    description: 'Transição de etapa do fluxo (regras em `workflow`); algumas exigem decisão humana
+
+
+      Catalogo EP-CAS-005 (doc 05). Permissao: `case.update`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: CAS
+    x-permission: case.update
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/StageTransitionRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Case
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/classification:
+  put:
+    operationId: EP-CAS-006
+    summary: Propõe ou altera classificação (tipo de ação, área)
+    tags:
+    - CAS
+    description: 'Propõe ou altera classificação (tipo de ação, área); permanece não confirmada
+
+
+      Catalogo EP-CAS-006 (doc 05). Permissao: `case.update`. Papeis padrao: owner, admin, lawyer, paralegal.
+
+
+      LACUNA/VERIFICAR: Corpo da classificacao inferido (tipo de acao, area).'
+    x-module: CAS
+    x-permission: case.update
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Corpo da classificacao inferido (tipo de acao, area). DTO inferido/incompleto: ClassificationPut, CaseDetail.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ClassificationPut
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseDetail
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/classification/confirm:
+  post:
+    operationId: EP-CAS-007
+    summary: Advogado confirma a classificação
+    tags:
+    - CAS
+    description: 'Advogado confirma a classificação
+
+
+      Catalogo EP-CAS-007 (doc 05). Permissao: `case.classification.confirm`. Papeis padrao: owner, lawyer.
+
+
+      Desvio registrado (PEND-V-75): If-Match obrigatorio (428/412).
+
+
+      LACUNA/VERIFICAR: Corpo da confirmacao nao definido.'
+    x-module: CAS
+    x-permission: case.classification.confirm
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'Corpo da confirmacao nao definido. DTO inferido/incompleto: ClassificationConfirmRequest, CaseDetail.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ClassificationConfirmRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseDetail
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/mark-filed:
+  post:
+    operationId: EP-CAS-008
+    summary: Registra que o advogado protocolou fora da plataforma (sem integração de prot...
+    tags:
+    - CAS
+    description: 'Registra que o advogado protocolou fora da plataforma (sem integração de protocolo, regra 1)
+
+
+      Catalogo EP-CAS-008 (doc 05). Permissao: `case.mark_filed`. Papeis padrao: owner, lawyer.'
+    x-module: CAS
+    x-permission: case.mark_filed
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - U
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/MarkFiledRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Case
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/members:
+  get:
+    operationId: EP-CAS-009
+    summary: Equipe do caso
+    tags:
+    - CAS
+    description: 'Equipe do caso
+
+
+      Catalogo EP-CAS-009 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: CAS
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseMemberPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/members/{memberId}:
+  put:
+    operationId: EP-CAS-010
+    summary: Inclui ou altera membro do caso e responsável
+    tags:
+    - CAS
+    description: 'Inclui ou altera membro do caso e responsável
+
+
+      Catalogo EP-CAS-010 (doc 05). Permissao: `case.assign`. Papeis padrao: owner, admin, lawyer.
+
+
+      LACUNA/VERIFICAR: Corpo inferido (acesso e marca de responsavel).'
+    x-module: CAS
+    x-permission: case.assign
+    x-roles: owner, admin, lawyer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Corpo inferido (acesso e marca de responsavel). DTO inferido/incompleto: CaseMemberPut.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/P_memberId
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/CaseMemberPut
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseMember
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  delete:
+    operationId: EP-CAS-011
+    summary: Remove membro do caso
+    tags:
+    - CAS
+    description: 'Remove membro do caso
+
+
+      Catalogo EP-CAS-011 (doc 05). Permissao: `case.assign`. Papeis padrao: owner, admin, lawyer.'
+    x-module: CAS
+    x-permission: case.assign
+    x-roles: owner, admin, lawyer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/P_memberId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/visibility:
+  patch:
+    operationId: EP-CAS-012
+    summary: Define visibilidade `team` ou `restricted`
+    tags:
+    - CAS
+    description: 'Define visibilidade `team` ou `restricted`
+
+
+      Catalogo EP-CAS-012 (doc 05). Permissao: `case.assign`. Papeis padrao: owner, admin, lawyer.'
+    x-module: CAS
+    x-permission: case.assign
+    x-roles: owner, admin, lawyer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/CaseVisibilityPatch
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Case
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/readiness:
+  get:
+    operationId: EP-CAS-013
+    summary: Índice de Preparação com a fórmula versionada e itens que faltam
+    tags:
+    - CAS
+    description: 'Índice de Preparação com a fórmula versionada e itens que faltam
+
+
+      Catalogo EP-CAS-013 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.
+
+
+      LACUNA/VERIFICAR: Formato dos itens que faltam nao definido.'
+    x-module: CAS
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-6
+    x-status: verificar
+    x-gap: 'Formato dos itens que faltam nao definido. DTO inferido/incompleto: ReadinessReport.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ReadinessReport
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/timeline:
+  get:
+    operationId: EP-CAS-014
+    summary: Linha do tempo do caso (eventos de negócio, sem PII bruta)
+    tags:
+    - CAS
+    description: 'Linha do tempo do caso (eventos de negócio, sem PII bruta)
+
+
+      Catalogo EP-CAS-014 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.
+
+
+      LACUNA/VERIFICAR: Formato da linha do tempo nao definido.'
+    x-module: CAS
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato da linha do tempo nao definido. DTO inferido/incompleto: TimelineEntry.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TimelineEntryPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/summary:
+  get:
+    operationId: EP-CAS-015
+    summary: 'Painel do caso: pendências, prazos, documentos, minutas'
+    tags:
+    - CAS
+    description: 'Painel do caso: pendências, prazos, documentos, minutas
+
+
+      Catalogo EP-CAS-015 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.
+
+
+      LACUNA/VERIFICAR: Formato do painel nao definido.'
+    x-module: CAS
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-6
+    x-status: verificar
+    x-gap: 'Formato do painel nao definido. DTO inferido/incompleto: CaseSummaryPanel.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseSummaryPanel
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/purge:
+  post:
+    operationId: EP-CAS-016
+    summary: Expurgo legal do caso (confirmação, motivo, referência)
+    tags:
+    - CAS
+    description: 'Expurgo legal do caso (confirmação, motivo, referência); bloqueado por `legal_hold`
+
+
+      Catalogo EP-CAS-016 (doc 05). Permissao: `case.purge`. Papeis padrao: owner.
+
+
+      LACUNA/VERIFICAR: Campos do corpo (confirmacao, motivo, referencia de autorizacao) inferidos; resposta (sincrona
+      204 x assincrona 202) nao definida: modelado 202.'
+    x-module: CAS
+    x-permission: case.purge
+    x-roles: owner
+    x-flags:
+    - S
+    - H
+    - U
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    - RI-5
+    x-status: verificar
+    x-gap: 'Campos do corpo (confirmacao, motivo, referencia de autorizacao) inferidos; resposta (sincrona 204 x
+      assincrona 202) nao definida: modelado 202. DTO inferido/incompleto: PurgeRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/PurgeRequest
+    responses:
+      '202':
+        description: 'Aceito; Location: /v1/operations/{id} (secao 9). Estado por GET ou polling com Retry-After.'
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Operation
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/legal-hold:
+  post:
+    operationId: EP-CAS-017
+    summary: Aplica ou retira guarda legal
+    tags:
+    - CAS
+    description: 'Aplica ou retira guarda legal
+
+
+      Catalogo EP-CAS-017 (doc 05). Permissao: `case.purge`. Papeis padrao: owner.
+
+
+      LACUNA/VERIFICAR: Corpo inferido ("aplica ou retira").'
+    x-module: CAS
+    x-permission: case.purge
+    x-roles: owner
+    x-flags:
+    - S
+    - H
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-ri:
+    - RI-1
+    - RI-5
+    x-status: verificar
+    x-gap: 'Corpo inferido ("aplica ou retira"). DTO inferido/incompleto: LegalHoldRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/LegalHoldRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Case
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

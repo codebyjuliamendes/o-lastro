@@ -1,0 +1,265 @@
+# Modulo AUTH - Sessão e autenticação (doc 05 secao 11/12). Gerado a partir do catalogo EP-AUTH-nnn.
+/v1/session:
+  get:
+    operationId: EP-AUTH-001
+    summary: 'Contexto da sessão: usuário, tenant, papel, permissões efetivas, plano'
+    tags:
+    - AUTH
+    description: 'Contexto da sessão: usuário, tenant, papel, permissões efetivas, plano
+
+
+      Catalogo EP-AUTH-001 (doc 05). Papeis padrao: qualquer membro ativo.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: Session.'
+    x-module: AUTH
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: Session.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Session
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/session/switch-tenant:
+  post:
+    operationId: EP-AUTH-002
+    summary: Troca de escritório para usuário com mais de uma membership
+    tags:
+    - AUTH
+    description: 'Troca de escritório para usuário com mais de uma membership; instrui a renovar o token
+
+
+      Catalogo EP-AUTH-002 (doc 05). Papeis padrao: qualquer membro ativo.
+
+
+      LACUNA/VERIFICAR: Alvo da troca nao definido: REQ-API-007 proibe tenant em corpo/caminho/cabecalho e o doc
+      05 nao diz como indicar o destino.'
+    x-module: AUTH
+    x-roles: qualquer membro ativo
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Alvo da troca nao definido: REQ-API-007 proibe tenant em corpo/caminho/cabecalho e o doc 05 nao diz
+      como indicar o destino. DTO inferido/incompleto: SwitchTenantRequest, SwitchTenantResponse.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SwitchTenantRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SwitchTenantResponse
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/session/step-up:
+  post:
+    operationId: EP-AUTH-003
+    summary: Registra reautenticação recente (mecanismo VERIFICAR, OPEN-API-004)
+    tags:
+    - AUTH
+    description: 'Registra reautenticação recente (mecanismo VERIFICAR, OPEN-API-004)
+
+
+      Catalogo EP-AUTH-003 (doc 05). Papeis padrao: qualquer membro ativo.
+
+
+      LACUNA/VERIFICAR: Mecanismo de reautenticacao recente VERIFICAR (OPEN-API-004); corpo e resposta nao definidos.'
+    x-module: AUTH
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Mecanismo de reautenticacao recente VERIFICAR (OPEN-API-004); corpo e resposta nao definidos. DTO inferido/incompleto:
+      StepUpRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/StepUpRequest
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/links/redeem:
+  post:
+    operationId: EP-AUTH-004
+    summary: Resgata o link temporário do portal e inicia a sessão do contato
+    tags:
+    - AUTH
+    description: 'Resgata o link temporário do portal e inicia a sessão do contato
+
+
+      Catalogo EP-AUTH-004 (doc 05). Papeis padrao: sem sessão (assinatura/token).
+
+
+      LACUNA/VERIFICAR: Criacao da sessao do contato a partir do link VERIFICAR (OPEN-API-003); formato da resposta
+      nao definido. Falha sempre 404 link_invalid.'
+    x-module: AUTH
+    x-roles: sem sessão (assinatura/token)
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Criacao da sessao do contato a partir do link VERIFICAR (OPEN-API-003); formato da resposta nao definido.
+      Falha sempre 404 link_invalid. DTO inferido/incompleto: PortalSession.'
+    security: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/PortalRedeemRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PortalSession
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '404':
+        $ref: ../components/responses.yaml#/LinkInvalid
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/session/logout:
+  post:
+    operationId: EP-AUTH-005
+    summary: Encerra a sessão do portal
+    tags:
+    - AUTH
+    description: 'Encerra a sessão do portal
+
+
+      Catalogo EP-AUTH-005 (doc 05). Papeis padrao: contato do portal.'
+    x-module: AUTH
+    x-roles: contato do portal
+    x-flags: []
+    x-actor-types:
+    - client
+    x-ri: []
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

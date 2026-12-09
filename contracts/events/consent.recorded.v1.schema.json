@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/consent.recorded.v1.schema.json",
+  "title": "consent.recorded",
+  "description": "EVT-007: Consentimento ou revogação registrado. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "consent.recorded"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "clientId",
+        "channel",
+        "purpose",
+        "granted"
+      ],
+      "properties": {
+        "clientId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "channel": {
+          "type": "string",
+          "enum": [
+            "whatsapp",
+            "email"
+          ]
+        },
+        "purpose": {
+          "type": "string",
+          "enum": [
+            "whatsapp_notifications",
+            "data_processing",
+            "ai_use_disclosure",
+            "portal_terms"
+          ]
+        },
+        "granted": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

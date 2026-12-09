@@ -1,0 +1,452 @@
+# Modulo WFL - Fluxos de trabalho (spec 4.1) (doc 05 secao 11/12). Gerado a partir do catalogo EP-WFL-nnn.
+/v1/workflows:
+  get:
+    operationId: EP-WFL-001
+    summary: Lista definições de fluxo do tenant
+    tags:
+    - WFL
+    description: 'Lista definições de fluxo do tenant
+
+
+      Catalogo EP-WFL-001 (doc 05). Papeis padrao: qualquer membro ativo.'
+    x-module: WFL
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/WorkflowPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-WFL-002
+    summary: Cria definição de fluxo (etapas, regras de transição)
+    tags:
+    - WFL
+    description: 'Cria definição de fluxo (etapas, regras de transição)
+
+
+      Catalogo EP-WFL-002 (doc 05). Permissao: `workflow.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Regras de transicao sem formato definido.'
+    x-module: WFL
+    x-permission: workflow.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Regras de transicao sem formato definido. DTO inferido/incompleto: WorkflowCreate.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/WorkflowCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Workflow
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/workflows/{workflowId}:
+  patch:
+    operationId: EP-WFL-003
+    summary: Atualiza definição (gera nova versão)
+    tags:
+    - WFL
+    description: 'Atualiza definição (gera nova versão)
+
+
+      Catalogo EP-WFL-003 (doc 05). Permissao: `workflow.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Corpo nao definido.'
+    x-module: WFL
+    x-permission: workflow.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Corpo nao definido. DTO inferido/incompleto: WorkflowUpdate.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_workflowId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/WorkflowUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Workflow
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/workflows/{workflowId}/publish:
+  post:
+    operationId: EP-WFL-004
+    summary: Publica versão da definição
+    tags:
+    - WFL
+    description: 'Publica versão da definição
+
+
+      Catalogo EP-WFL-004 (doc 05). Permissao: `workflow.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: SubmitReviewRequest.'
+    x-module: WFL
+    x-permission: workflow.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: SubmitReviewRequest.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_workflowId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SubmitReviewRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Workflow
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/workflow:
+  get:
+    operationId: EP-WFL-005
+    summary: Estado do fluxo no caso
+    tags:
+    - WFL
+    description: 'Estado do fluxo no caso
+
+
+      Catalogo EP-WFL-005 (doc 05). Permissao: `case.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: WFL
+    x-permission: case.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseWorkflow
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/workflow/steps/{stepId}/approve:
+  post:
+    operationId: EP-WFL-006
+    summary: Aprovação humana de etapa que exige validação do advogado
+    tags:
+    - WFL
+    description: 'Aprovação humana de etapa que exige validação do advogado
+
+
+      Catalogo EP-WFL-006 (doc 05). Permissao: `workflow.step.approve`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: SubmitReviewRequest.'
+    x-module: WFL
+    x-permission: workflow.step.approve
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - U
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: SubmitReviewRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/P_stepId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SubmitReviewRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseWorkflowStep
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/workflow/steps/{stepId}/reject:
+  post:
+    operationId: EP-WFL-007
+    summary: Rejeita etapa com motivo
+    tags:
+    - WFL
+    description: 'Rejeita etapa com motivo
+
+
+      Catalogo EP-WFL-007 (doc 05). Permissao: `workflow.step.approve`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: ReasonRequest.'
+    x-module: WFL
+    x-permission: workflow.step.approve
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: ReasonRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/P_stepId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ReasonRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CaseWorkflowStep
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

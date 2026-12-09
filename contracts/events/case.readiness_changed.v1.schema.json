@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/case.readiness_changed.v1.schema.json",
+  "title": "case.readiness_changed",
+  "description": "EVT-013: Índice de Preparação recalculado com mudança. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "case.readiness_changed"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "caseId",
+        "fromPct",
+        "toPct",
+        "formulaVersion"
+      ],
+      "properties": {
+        "caseId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "fromPct": {
+          "$ref": "envelope.schema.json#/$defs/Decimal"
+        },
+        "toPct": {
+          "$ref": "envelope.schema.json#/$defs/Decimal"
+        },
+        "formulaVersion": {
+          "type": "string",
+          "description": "Tipo/valores nao definidos no doc 05 (lacuna)."
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

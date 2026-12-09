@@ -1,0 +1,149 @@
+/* GERADO a partir das variáveis do Figma 0e8ntlr5hqQFG79Ka0Y81z (Color/Spacing/Radius/Size). Não editar à mão: regerar. DEC-DS-021. */
+:root, [data-theme="light"] {
+  --background: #f2f5f9;
+  --foreground: #0b1220;
+  --card: #ffffff;
+  --muted: #f4f6f8;
+  --muted-foreground: #364152;
+  --subtle-foreground: #4b5565;
+  --border: #6b7686;
+  --separator: #d5dae1;
+  --primary: #0b2545;
+  --primary-foreground: #ffffff;
+  --primary-hover: #1b3b63;
+  --primary-subtle: #e4ebf4;
+  --accent: #e9edf2;
+  --ring: #0b2545;
+  --disabled-foreground: #6b7686;
+  --success: #0b6b3a;
+  --success-bg: #e7f5ec;
+  --warning: #92400e;
+  --warning-bg: #fff3dc;
+  --destructive: #b3261e;
+  --destructive-bg: #fdecea;
+  --info: #0369a1;
+  --info-bg: #e2f1fa;
+  --ai: #7c3aed;
+  --ai-bg: #f3eeff;
+  --source-fill: #ffe08a;
+  --source-stroke: #7a4300;
+  --source-text: #1f1300;
+  --deadline-procedural-bg: #0b1220;
+  --deadline-procedural-foreground: #ffffff;
+  --input: #6b7686;
+  --human: #0b6b3a;
+  --rule: #364152;
+  --conf-high: #0369a1;
+  --conf-high-bg: #e2f1fa;
+  --conf-mid: #92400e;
+  --conf-mid-bg: #fff3dc;
+  --conf-low: #b3261e;
+  --conf-low-bg: #fdecea;
+  --conf-none: #364152;
+  --deadline-internal: #0369a1;
+  --overlay: #0b1220;
+  --accent-brand: #06b6d4;
+}
+
+[data-theme="dark"] {
+  --background: #0e141c;
+  --foreground: #f2f5f9;
+  --card: #151c27;
+  --muted: #1a2230;
+  --muted-foreground: #c3ccd9;
+  --subtle-foreground: #a9b4c4;
+  --border: #8793a6;
+  --separator: #2a3445;
+  --primary: #a9c1e6;
+  --primary-foreground: #0b1220;
+  --primary-hover: #c9d8f0;
+  --primary-subtle: #1b2b4d;
+  --accent: #243044;
+  --ring: #a9c1e6;
+  --disabled-foreground: #8793a6;
+  --success: #5fd39a;
+  --success-bg: #12301f;
+  --warning: #f5b95c;
+  --warning-bg: #33230a;
+  --destructive: #ff8a80;
+  --destructive-bg: #3a1512;
+  --info: #6fc3e6;
+  --info-bg: #0c2a38;
+  --ai: #c4a8ff;
+  --ai-bg: #271c42;
+  --source-fill: #ffe08a;
+  --source-stroke: #7a4300;
+  --source-text: #1f1300;
+  --deadline-procedural-bg: #f2f5f9;
+  --deadline-procedural-foreground: #0b1220;
+  --input: #8793a6;
+  --human: #5fd39a;
+  --rule: #c3ccd9;
+  --conf-high: #6fc3e6;
+  --conf-high-bg: #0c2a38;
+  --conf-mid: #f5b95c;
+  --conf-mid-bg: #33230a;
+  --conf-low: #ff8a80;
+  --conf-low-bg: #3a1512;
+  --conf-none: #c3ccd9;
+  --deadline-internal: #6fc3e6;
+  --overlay: #000000;
+  --accent-brand: #06b6d4;
+}
+
+[data-theme="hc"] {
+  --background: #ffffff;
+  --foreground: #000000;
+  --card: #ffffff;
+  --muted: #f4f6f8;
+  --muted-foreground: #1f2937;
+  --subtle-foreground: #364152;
+  --border: #3b4350;
+  --separator: #6b7686;
+  --primary: #051428;
+  --primary-foreground: #ffffff;
+  --primary-hover: #020a16;
+  --primary-subtle: #e8effc;
+  --accent: #e9edf2;
+  --ring: #051428;
+  --disabled-foreground: #4b5565;
+  --success: #064d29;
+  --success-bg: #e7f5ec;
+  --warning: #5a3000;
+  --warning-bg: #fff3dc;
+  --destructive: #8f1610;
+  --destructive-bg: #fdecea;
+  --info: #064560;
+  --info-bg: #e6f3f9;
+  --ai: #3a1d80;
+  --ai-bg: #ffffff;
+  --source-fill: #ffe08a;
+  --source-stroke: #3d2000;
+  --source-text: #1f1300;
+  --deadline-procedural-bg: #0b1220;
+  --deadline-procedural-foreground: #ffffff;
+  --input: #3b4350;
+  --human: #064d29;
+  --rule: #1f2937;
+  --conf-high: #064560;
+  --conf-high-bg: #e6f3f9;
+  --conf-mid: #5a3000;
+  --conf-mid-bg: #fff3dc;
+  --conf-low: #8f1610;
+  --conf-low-bg: #fdecea;
+  --conf-none: #1f2937;
+  --deadline-internal: #064560;
+  --overlay: #000000;
+  --accent-brand: #06b6d4;
+}
+
+:root {
+  --space-0: 0px; --space-0-5: 2px; --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px;
+  --space-5: 20px; --space-6: 24px; --space-8: 32px; --space-10: 40px; --space-12: 48px; --space-16: 64px;
+  --radius-sm: 4px; --radius: 6px; --radius-lg: 8px; --radius-xl: 12px; --radius-full: 9999px;
+  --size-control-height: 40px; --size-target-min: 32px; --size-cell-padding-y: 12px; --size-icon-md: 20px;
+  --size-sidebar: 240px; --size-source-panel: 480px;
+  --font-sans: "Inter", system-ui, sans-serif; /* TODO(PEND-V-07): família definitiva (DEC-DS-003) */
+}
+[data-density="compact"] { --size-control-height: 32px; --size-target-min: 24px; --size-cell-padding-y: 6px; --size-icon-md: 16px; }
+[data-density="portal"] { --size-control-height: 48px; --size-target-min: 44px; --size-cell-padding-y: 12px; --size-icon-md: 24px; }

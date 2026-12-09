@@ -1,0 +1,526 @@
+# Modulo TPL - Templates e cláusulas (doc 05 secao 11/12). Gerado a partir do catalogo EP-TPL-nnn.
+/v1/templates:
+  get:
+    operationId: EP-TPL-001
+    summary: Templates do tenant e da biblioteca
+    tags:
+    - TPL
+    description: 'Templates do tenant e da biblioteca; filtros por tipo e status
+
+
+      Catalogo EP-TPL-001 (doc 05). Papeis padrao: qualquer membro ativo.
+
+
+      LACUNA/VERIFICAR: Biblioteca global (templates fora do tenant) sem tabela/escopo definido no 04.'
+    x-module: TPL
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: Biblioteca global (templates fora do tenant) sem tabela/escopo definido no 04.
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - name: filter[type]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[status]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas.yaml#/TemplateStatus
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TemplatePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-TPL-002
+    summary: Cria template (rascunho)
+    tags:
+    - TPL
+    description: 'Cria template (rascunho)
+
+
+      Catalogo EP-TPL-002 (doc 05). Permissao: `template.manage`. Papeis padrao: owner, admin.'
+    x-module: TPL
+    x-permission: template.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TemplateCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Template
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/templates/{templateId}:
+  get:
+    operationId: EP-TPL-003
+    summary: Detalha template e versões
+    tags:
+    - TPL
+    description: 'Detalha template e versões
+
+
+      Catalogo EP-TPL-003 (doc 05). Papeis padrao: qualquer membro ativo.'
+    x-module: TPL
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_templateId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Template
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/templates/{templateId}/versions:
+  post:
+    operationId: EP-TPL-004
+    summary: Nova versão do template (imutável após selada)
+    tags:
+    - TPL
+    description: 'Nova versão do template (imutável após selada)
+
+
+      Catalogo EP-TPL-004 (doc 05). Permissao: `template.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Origem do arquivo da versao nao definida.'
+    x-module: TPL
+    x-permission: template.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: 'Origem do arquivo da versao nao definida. DTO inferido/incompleto: TemplateVersionCreate.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_templateId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TemplateVersionCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TemplateVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/template-versions/{versionId}/homologate:
+  post:
+    operationId: EP-TPL-005
+    summary: Homologa a versão para uso (decisão humana)
+    tags:
+    - TPL
+    description: 'Homologa a versão para uso (decisão humana)
+
+
+      Catalogo EP-TPL-005 (doc 05). Permissao: `template.homologate`. Papeis padrao: owner, admin.'
+    x-module: TPL
+    x-permission: template.homologate
+    x-roles: owner, admin
+    x-flags:
+    - H
+    - U
+    - I
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TemplateVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/template-versions/{versionId}/retire:
+  post:
+    operationId: EP-TPL-006
+    summary: Aposenta versão
+    tags:
+    - TPL
+    description: 'Aposenta versão
+
+
+      Catalogo EP-TPL-006 (doc 05). Permissao: `template.manage`. Papeis padrao: owner, admin.'
+    x-module: TPL
+    x-permission: template.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TemplateVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/clauses:
+  get:
+    operationId: EP-TPL-007
+    summary: Biblioteca de cláusulas
+    tags:
+    - TPL
+    description: 'Biblioteca de cláusulas
+
+
+      Catalogo EP-TPL-007 (doc 05). Papeis padrao: qualquer membro ativo.
+
+
+      LACUNA/VERIFICAR: Sem DTO no doc 05 nem tabela no 04.'
+    x-module: TPL
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Sem DTO no doc 05 nem tabela no 04. DTO inferido/incompleto: Clause.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ClausePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: EP-TPL-008
+    summary: Cria cláusula
+    tags:
+    - TPL
+    description: 'Cria cláusula
+
+
+      Catalogo EP-TPL-008 (doc 05). Permissao: `template.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Sem DTO no doc 05 nem tabela no 04.'
+    x-module: TPL
+    x-permission: template.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Sem DTO no doc 05 nem tabela no 04. DTO inferido/incompleto: ClauseWrite, Clause.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ClauseWrite
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Clause
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/clauses/{clauseId}:
+  patch:
+    operationId: EP-TPL-009
+    summary: Atualiza cláusula (gera nova versão)
+    tags:
+    - TPL
+    description: 'Atualiza cláusula (gera nova versão)
+
+
+      Catalogo EP-TPL-009 (doc 05). Permissao: `template.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Sem DTO no doc 05 nem tabela no 04.'
+    x-module: TPL
+    x-permission: template.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Sem DTO no doc 05 nem tabela no 04. DTO inferido/incompleto: ClauseWrite, Clause.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_clauseId
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/ClauseWrite
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Clause
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

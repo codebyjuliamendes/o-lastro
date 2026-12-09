@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contratos.exemplo.test/events/tenant.updated.v1.schema.json",
+  "title": "tenant.updated",
+  "description": "EVT-001: Configuração do escritório muda. Campos de payload alem do envelope (doc 05 secao 14.2). Tipos inferidos pelo nome do campo (ver README).",
+  "allOf": [
+    {
+      "$ref": "envelope.schema.json"
+    }
+  ],
+  "properties": {
+    "eventType": {
+      "const": "tenant.updated"
+    },
+    "eventVersion": {
+      "const": 1
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "changedKeys"
+      ],
+      "properties": {
+        "changedKeys": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Tipo/valores nao definidos no doc 05 (lacuna)."
+          }
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "eventType",
+    "eventVersion",
+    "payload"
+  ]
+}

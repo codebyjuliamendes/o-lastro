@@ -1,0 +1,852 @@
+# Modulo DOC - Documentos, versões e páginas (doc 05 secao 11/12). Gerado a partir do catalogo EP-DOC-nnn.
+/v1/cases/{caseId}/documents:
+  get:
+    operationId: EP-DOC-001
+    summary: Lista documentos do caso
+    tags:
+    - DOC
+    description: 'Lista documentos do caso
+
+
+      Catalogo EP-DOC-001 (doc 05). Permissao: `document.read`. Papeis padrao: owner, admin, lawyer, paralegal,
+      viewer.'
+    x-module: DOC
+    x-permission: document.read
+    x-roles: owner, admin, lawyer, paralegal, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/documents/uploads:
+  post:
+    operationId: EP-DOC-002
+    summary: 'Fase 1 do upload: URL assinada (seção 10)'
+    tags:
+    - DOC
+    description: 'Fase 1 do upload: URL assinada (seção 10)
+
+
+      Catalogo EP-DOC-002 (doc 05). Permissao: `document.upload`. Papeis padrao: owner, admin, lawyer, paralegal.
+
+
+      LACUNA/VERIFICAR: URL assinada de upload do Storage VERIFICAR (OPEN-API-007); limites de tipo/tamanho a definir.'
+    x-module: DOC
+    x-permission: document.upload
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: URL assinada de upload do Storage VERIFICAR (OPEN-API-007); limites de tipo/tamanho a definir.
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/UploadInitRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UploadInitResponse
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '413':
+        $ref: ../components/responses.yaml#/PayloadTooLarge
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/documents/uploads/{uploadId}/complete:
+  post:
+    operationId: EP-DOC-003
+    summary: 'Fase 2: confirma, cria documento e versão'
+    tags:
+    - DOC
+    description: 'Fase 2: confirma, cria documento e versão
+
+
+      Catalogo EP-DOC-003 (doc 05). Permissao: `document.upload`. Papeis padrao: owner, admin, lawyer, paralegal.
+
+
+      LACUNA/VERIFICAR: Corpo de resposta (documento e/ou versao) nao detalhado; modelado DocumentVersion.'
+    x-module: DOC
+    x-permission: document.upload
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: Corpo de resposta (documento e/ou versao) nao detalhado; modelado DocumentVersion.
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_uploadId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/documents/{documentId}:
+  get:
+    operationId: EP-DOC-004
+    summary: Detalha documento e versões
+    tags:
+    - DOC
+    description: 'Detalha documento e versões
+
+
+      Catalogo EP-DOC-004 (doc 05). Permissao: `document.read`. Papeis padrao: owner, admin, lawyer, paralegal,
+      viewer.'
+    x-module: DOC
+    x-permission: document.read
+    x-roles: owner, admin, lawyer, paralegal, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_documentId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentDetail
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-DOC-005
+    summary: Atualiza metadados (tipo documental, rótulos)
+    tags:
+    - DOC
+    description: 'Atualiza metadados (tipo documental, rótulos)
+
+
+      Catalogo EP-DOC-005 (doc 05). Permissao: `document.upload`. Papeis padrao: owner, admin, lawyer, paralegal.
+
+
+      LACUNA/VERIFICAR: Rotulos nao tem coluna no 04.'
+    x-module: DOC
+    x-permission: document.upload
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Rotulos nao tem coluna no 04. DTO inferido/incompleto: DocumentUpdate.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_documentId
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/DocumentUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Document
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/documents/{documentId}/versions/uploads:
+  post:
+    operationId: EP-DOC-006
+    summary: Nova versão de um documento existente (cria nova versão, nunca sobrescreve)
+    tags:
+    - DOC
+    description: 'Nova versão de um documento existente (cria nova versão, nunca sobrescreve)
+
+
+      Catalogo EP-DOC-006 (doc 05). Permissao: `document.upload`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: DOC
+    x-permission: document.upload
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri:
+    - RI-5
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_documentId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/UploadInitRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UploadInitResponse
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '413':
+        $ref: ../components/responses.yaml#/PayloadTooLarge
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/document-versions/{versionId}:
+  get:
+    operationId: EP-DOC-007
+    summary: Metadados da versão, hash, status de varredura e de OCR
+    tags:
+    - DOC
+    description: 'Metadados da versão, hash, status de varredura e de OCR
+
+
+      Catalogo EP-DOC-007 (doc 05). Permissao: `document.read`. Papeis padrao: owner, admin, lawyer, paralegal,
+      viewer.'
+    x-module: DOC
+    x-permission: document.read
+    x-roles: owner, admin, lawyer, paralegal, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/document-versions/{versionId}/download-url:
+  post:
+    operationId: EP-DOC-008
+    summary: URL assinada de curta duração
+    tags:
+    - DOC
+    description: 'URL assinada de curta duração; auditada
+
+
+      Catalogo EP-DOC-008 (doc 05). Permissao: `document.download`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: DOC
+    x-permission: document.download
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    x-case-scope: true
+    x-idempotent: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DownloadUrl
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/document-versions/{versionId}/pages:
+  get:
+    operationId: EP-DOC-009
+    summary: Páginas e estado de OCR (sem texto completo por padrão)
+    tags:
+    - DOC
+    description: 'Páginas e estado de OCR (sem texto completo por padrão)
+
+
+      Catalogo EP-DOC-009 (doc 05). Permissao: `document.read`. Papeis padrao: owner, admin, lawyer, paralegal,
+      viewer.'
+    x-module: DOC
+    x-permission: document.read
+    x-roles: owner, admin, lawyer, paralegal, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentPagePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/document-versions/{versionId}/pages/{pageNo}:
+  get:
+    operationId: EP-DOC-010
+    summary: Texto da página com confiança do OCR
+    tags:
+    - DOC
+    description: 'Texto da página com confiança do OCR; base das citações
+
+
+      Catalogo EP-DOC-010 (doc 05). Permissao: `document.read`. Papeis padrao: owner, admin, lawyer, paralegal,
+      viewer.'
+    x-module: DOC
+    x-permission: document.read
+    x-roles: owner, admin, lawyer, paralegal, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri:
+    - RI-2
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/P_pageNo
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentPageText
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/document-versions/{versionId}/reprocess:
+  post:
+    operationId: EP-DOC-011
+    summary: Reprocessa OCR e classificação
+    tags:
+    - DOC
+    description: 'Reprocessa OCR e classificação; consome franquia
+
+
+      Catalogo EP-DOC-011 (doc 05). Permissao: `ai.run`. Papeis padrao: owner, admin, lawyer, paralegal.'
+    x-module: DOC
+    x-permission: ai.run
+    x-roles: owner, admin, lawyer, paralegal
+    x-flags:
+    - S
+    - I
+    - A
+    x-case-scope: true
+    x-idempotent: true
+    x-async: true
+    x-ri:
+    - RI-1
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '202':
+        description: 'Aceito; Location: /v1/operations/{id} (secao 9). Estado por GET ou polling com Retry-After.'
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Operation
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/document-versions/{versionId}/validate:
+  post:
+    operationId: EP-DOC-012
+    summary: Advogado valida o documento (regra 1)
+    tags:
+    - DOC
+    description: 'Advogado valida o documento (regra 1)
+
+
+      Catalogo EP-DOC-012 (doc 05). Permissao: `document.validate`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: Corpo da validacao nao definido.'
+    x-module: DOC
+    x-permission: document.validate
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - U
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-step-up: true
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'Corpo da validacao nao definido. DTO inferido/incompleto: DocumentValidateRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: false
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DocumentValidateRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/StepUpRequired
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/document-versions/{versionId}/reject:
+  post:
+    operationId: EP-DOC-013
+    summary: Rejeita o documento com motivo
+    tags:
+    - DOC
+    description: 'Rejeita o documento com motivo; gera `document.rejected` (AUT-004)
+
+
+      Catalogo EP-DOC-013 (doc 05). Permissao: `document.validate`. Papeis padrao: owner, lawyer.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: ReasonRequest.'
+    x-module: DOC
+    x-permission: document.validate
+    x-roles: owner, lawyer
+    x-flags:
+    - S
+    - H
+    - I
+    x-case-scope: true
+    x-human-decision: true
+    x-actor-types:
+    - user
+    x-idempotent: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: ReasonRequest.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_versionId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ReasonRequest
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/cases/{caseId}/document-search:
+  get:
+    operationId: EP-DOC-014
+    summary: Busca textual e semântica dentro do caso (VERIFICAR dimensão e índice vetoria...
+    tags:
+    - DOC
+    description: 'Busca textual e semântica dentro do caso (VERIFICAR dimensão e índice vetorial, OPEN-DAT)
+
+
+      Catalogo EP-DOC-014 (doc 05). Permissao: `document.read`. Papeis padrao: owner, admin, lawyer, paralegal,
+      viewer.
+
+
+      LACUNA/VERIFICAR: Formato do resultado e parametros de busca semantica nao definidos; indice vetorial VERIFICAR
+      (OPEN-API-020).'
+    x-module: DOC
+    x-permission: document.read
+    x-roles: owner, admin, lawyer, paralegal, viewer
+    x-flags:
+    - S
+    x-case-scope: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato do resultado e parametros de busca semantica nao definidos; indice vetorial VERIFICAR (OPEN-API-020).
+      DTO inferido/incompleto: DocumentSearchHit.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/Q
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentSearchHitPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

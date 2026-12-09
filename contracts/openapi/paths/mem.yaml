@@ -1,0 +1,443 @@
+# Modulo MEM - Membros e papéis (doc 05 secao 11/12). Gerado a partir do catalogo EP-MEM-nnn.
+/v1/members:
+  get:
+    operationId: EP-MEM-001
+    summary: 'Lista membros (filtros: papel, status)'
+    tags:
+    - MEM
+    description: 'Lista membros (filtros: papel, status)
+
+
+      Catalogo EP-MEM-001 (doc 05). Permissao: `member.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: MEM
+    x-permission: member.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - name: filter[role]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas.yaml#/MemberRole
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - name: filter[status]
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          $ref: ../components/schemas.yaml#/MemberStatus
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/MemberPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/members/invitations:
+  post:
+    operationId: EP-MEM-002
+    summary: Convida membro com papel
+    tags:
+    - MEM
+    description: 'Convida membro com papel; o papel `owner` só é concedido por `owner`
+
+
+      Catalogo EP-MEM-002 (doc 05). Permissao: `member.manage`. Papeis padrao: owner, admin.
+
+
+      LACUNA/VERIFICAR: Corpo do convite inferido (email nao e coluna de memberships).'
+    x-module: MEM
+    x-permission: member.manage
+    x-roles: owner, admin
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Corpo do convite inferido (email nao e coluna de memberships). DTO inferido/incompleto: MemberInvite.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/MemberInvite
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Member
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/members/{memberId}:
+  get:
+    operationId: EP-MEM-003
+    summary: Detalha membro
+    tags:
+    - MEM
+    description: 'Detalha membro
+
+
+      Catalogo EP-MEM-003 (doc 05). Permissao: `member.read`. Papeis padrao: owner, admin, lawyer, paralegal, finance,
+      viewer.'
+    x-module: MEM
+    x-permission: member.read
+    x-roles: owner, admin, lawyer, paralegal, finance, viewer
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_memberId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Member
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-MEM-004
+    summary: Altera papel, status, número OAB e UF (necessários para aprovar)
+    tags:
+    - MEM
+    description: 'Altera papel, status, número OAB e UF (necessários para aprovar)
+
+
+      Catalogo EP-MEM-004 (doc 05). Permissao: `member.manage`. Papeis padrao: owner, admin.'
+    x-module: MEM
+    x-permission: member.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_memberId
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/MemberUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Member
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  delete:
+    operationId: EP-MEM-005
+    summary: Desativa membro (sem apagar autoria histórica)
+    tags:
+    - MEM
+    description: 'Desativa membro (sem apagar autoria histórica)
+
+
+      Catalogo EP-MEM-005 (doc 05). Permissao: `member.manage`. Papeis padrao: owner, admin.'
+    x-module: MEM
+    x-permission: member.manage
+    x-roles: owner, admin
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_memberId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/members/invitations/{token}/accept:
+  post:
+    operationId: EP-MEM-006
+    summary: Aceita convite e cria a membership
+    tags:
+    - MEM
+    description: 'Aceita convite e cria a membership
+
+
+      Catalogo EP-MEM-006 (doc 05). Papeis padrao: sem sessão (assinatura/token).
+
+
+      LACUNA/VERIFICAR: Token do convite em segmento de caminho (vaza em log de acesso); corpo do aceite nao definido.'
+    x-module: MEM
+    x-roles: sem sessão (assinatura/token)
+    x-flags:
+    - I
+    x-idempotent: true
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Token do convite em segmento de caminho (vaza em log de acesso); corpo do aceite nao definido. DTO inferido/incompleto:
+      MemberInvitationAccept.'
+    security: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_token
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/MemberInvitationAccept
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Member
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/me:
+  get:
+    operationId: EP-MEM-007
+    summary: Perfil do usuário
+    tags:
+    - MEM
+    description: 'Perfil do usuário
+
+
+      Catalogo EP-MEM-007 (doc 05). Papeis padrao: qualquer membro ativo.'
+    x-module: MEM
+    x-roles: qualquer membro ativo
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UserProfile
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  patch:
+    operationId: EP-MEM-008
+    summary: Atualiza dados próprios
+    tags:
+    - MEM
+    description: 'Atualiza dados próprios
+
+
+      Catalogo EP-MEM-008 (doc 05). Papeis padrao: o próprio usuário.'
+    x-module: MEM
+    x-roles: o próprio usuário
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/merge-patch+json:
+          schema:
+            $ref: ../components/schemas.yaml#/UserProfileUpdate
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UserProfile
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

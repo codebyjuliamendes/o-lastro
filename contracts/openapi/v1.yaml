@@ -1,0 +1,1215 @@
+# Ponto de entrada. Gerado uma vez a partir do doc 05; a partir daqui o contrato e a fonte da verdade (editar por PR proprio).
+openapi: 3.1.0
+info:
+  title: Plataforma de Gestao Juridica com IA - API v1
+  version: 1.0.0-draft
+  description: 'Contrato-primeiro da Plataforma de Gestao Juridica com IA (CLAUDE.md 7.2 e 8.1). Fonte da verdade:
+    docs/produto/05_api_eventos.md; nomes de enums e colunas: docs/produto/04_modelo_de_dados.md.
+
+
+    Convencoes: JSON camelCase; enums snake_case iguais ao banco; instantes ISO 8601 com Z; datas de calendario
+    YYYY-MM-DD; dinheiro como string decimal; sem PII em URL; tenant NUNCA em caminho, corpo ou cabecalho (derivado
+    do token). Mutaveis: rowVersion/ETag e If-Match (428/412). Criacao: 201 + Location. Assincrono: 202 + /v1/operations/{id}.
+    Erros: application/problem+json (RFC 9457) com code, requestId, retryable e errors[].pointer; recurso de outro
+    tenant responde 404 identico ao inexistente. Paginacao por cursor opaco.
+
+
+    Regras invioláveis: RI-7 (isolamento por tenant, RLS) vale para toda operacao autenticada e nao e repetida em
+    x-ri. Extensoes: x-ri (RI-1..RI-6 tocadas; derivado), x-flags (S,H,U,I,A), x-case-scope, x-human-decision, x-actor-types,
+    x-step-up, x-idempotent, x-async, x-permission, x-roles, x-status (verificar = doc 05 ambiguo/incompleto ou
+    dependente de decisao aberta; ver x-gap).
+
+
+    Nada aqui e promessa de zero retencao nem aprovacao/chancela da OAB. Exemplos sao sinteticos.'
+  x-ri-global:
+  - RI-7
+servers:
+- url: https://{apiHost}
+  description: Caminhos incluem /v1 (e /internal/v1) como no doc 05; dominio da API a definir.
+  variables:
+    apiHost:
+      default: api.exemplo.test
+tags:
+- name: AUTH
+  description: Sessão e autenticação (doc 05).
+- name: TEN
+  description: Escritório (tenant) e configuração (doc 05).
+- name: MEM
+  description: Membros e papéis (doc 05).
+- name: CLI
+  description: Clientes (doc 05).
+- name: CAS
+  description: Casos (doc 05).
+- name: PAR
+  description: Partes do caso (doc 05).
+- name: WFL
+  description: Fluxos de trabalho (spec 4.1) (doc 05).
+- name: TSK
+  description: Tarefas (doc 05).
+- name: DLN
+  description: Prazos internos e processuais (doc 05).
+- name: DOC
+  description: Documentos, versões e páginas (doc 05).
+- name: REQ
+  description: Solicitações documentais (doc 05).
+- name: POR
+  description: Portal do cliente (doc 05).
+- name: AIX
+  description: Extrações e análises de IA (doc 05).
+- name: DSR
+  description: Solicitações de titulares - LGPD art. 18 (T5-025; fora do catálogo do doc 05, PEND-V-93).
+- name: TPL
+  description: Templates e cláusulas (doc 05).
+- name: DRF
+  description: Minutas e versões (doc 05).
+- name: APR
+  description: Aprovações e exportação (doc 05).
+- name: AUD
+  description: Auditoria (doc 05).
+- name: NOT
+  description: Notificações (doc 05).
+- name: WPP
+  description: WhatsApp, mensagens e templates (doc 05).
+- name: FIN
+  description: Financeiro e honorários (doc 05).
+- name: IND
+  description: Indicadores (doc 05).
+- name: BIL
+  description: Plano, franquia e cobrança (doc 05).
+- name: INT
+  description: 'Integrações: chaves de API e webhooks de saída (doc 05).'
+- name: OPS
+  description: Operações e saúde (doc 05).
+- name: SUP
+  description: Suporte da plataforma (doc 05).
+- name: WHK
+  description: Webhooks do WhatsApp (entrada) (doc 05).
+security:
+- staffSession: []
+paths:
+  /v1/session:
+    $ref: paths/auth.yaml#/~1v1~1session
+  /v1/session/switch-tenant:
+    $ref: paths/auth.yaml#/~1v1~1session~1switch-tenant
+  /v1/session/step-up:
+    $ref: paths/auth.yaml#/~1v1~1session~1step-up
+  /v1/portal/links/redeem:
+    $ref: paths/auth.yaml#/~1v1~1portal~1links~1redeem
+  /v1/portal/session/logout:
+    $ref: paths/auth.yaml#/~1v1~1portal~1session~1logout
+  /v1/tenant:
+    $ref: paths/ten.yaml#/~1v1~1tenant
+  /v1/tenant/settings:
+    $ref: paths/ten.yaml#/~1v1~1tenant~1settings
+  /v1/permissions:
+    $ref: paths/ten.yaml#/~1v1~1permissions
+  /v1/permissions/roles/{role}:
+    $ref: paths/ten.yaml#/~1v1~1permissions~1roles~1{role}
+  /v1/members:
+    $ref: paths/mem.yaml#/~1v1~1members
+  /v1/members/invitations:
+    $ref: paths/mem.yaml#/~1v1~1members~1invitations
+  /v1/members/{memberId}:
+    $ref: paths/mem.yaml#/~1v1~1members~1{memberId}
+  /v1/members/invitations/{token}/accept:
+    $ref: paths/mem.yaml#/~1v1~1members~1invitations~1{token}~1accept
+  /v1/me:
+    $ref: paths/mem.yaml#/~1v1~1me
+  /v1/clients:
+    $ref: paths/cli.yaml#/~1v1~1clients
+  /v1/clients/search:
+    $ref: paths/cli.yaml#/~1v1~1clients~1search
+  /v1/clients/{clientId}:
+    $ref: paths/cli.yaml#/~1v1~1clients~1{clientId}
+  /v1/clients/{clientId}/contacts:
+    $ref: paths/cli.yaml#/~1v1~1clients~1{clientId}~1contacts
+  /v1/clients/{clientId}/contacts/{contactId}:
+    $ref: paths/cli.yaml#/~1v1~1clients~1{clientId}~1contacts~1{contactId}
+  /v1/clients/{clientId}/consents:
+    $ref: paths/cli.yaml#/~1v1~1clients~1{clientId}~1consents
+  /v1/clients/{clientId}/cases:
+    $ref: paths/cli.yaml#/~1v1~1clients~1{clientId}~1cases
+  /v1/cases:
+    $ref: paths/cas.yaml#/~1v1~1cases
+  /v1/cases/{caseId}:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}
+  /v1/cases/{caseId}/stage-transitions:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1stage-transitions
+  /v1/cases/{caseId}/classification:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1classification
+  /v1/cases/{caseId}/classification/confirm:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1classification~1confirm
+  /v1/cases/{caseId}/mark-filed:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1mark-filed
+  /v1/cases/{caseId}/members:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1members
+  /v1/cases/{caseId}/members/{memberId}:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1members~1{memberId}
+  /v1/cases/{caseId}/visibility:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1visibility
+  /v1/cases/{caseId}/readiness:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1readiness
+  /v1/cases/{caseId}/timeline:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1timeline
+  /v1/cases/{caseId}/summary:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1summary
+  /v1/cases/{caseId}/purge:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1purge
+  /v1/cases/{caseId}/legal-hold:
+    $ref: paths/cas.yaml#/~1v1~1cases~1{caseId}~1legal-hold
+  /v1/cases/{caseId}/parties:
+    $ref: paths/par.yaml#/~1v1~1cases~1{caseId}~1parties
+  /v1/cases/{caseId}/parties/{partyId}:
+    $ref: paths/par.yaml#/~1v1~1cases~1{caseId}~1parties~1{partyId}
+  /v1/workflows:
+    $ref: paths/wfl.yaml#/~1v1~1workflows
+  /v1/workflows/{workflowId}:
+    $ref: paths/wfl.yaml#/~1v1~1workflows~1{workflowId}
+  /v1/workflows/{workflowId}/publish:
+    $ref: paths/wfl.yaml#/~1v1~1workflows~1{workflowId}~1publish
+  /v1/cases/{caseId}/workflow:
+    $ref: paths/wfl.yaml#/~1v1~1cases~1{caseId}~1workflow
+  /v1/cases/{caseId}/workflow/steps/{stepId}/approve:
+    $ref: paths/wfl.yaml#/~1v1~1cases~1{caseId}~1workflow~1steps~1{stepId}~1approve
+  /v1/cases/{caseId}/workflow/steps/{stepId}/reject:
+    $ref: paths/wfl.yaml#/~1v1~1cases~1{caseId}~1workflow~1steps~1{stepId}~1reject
+  /v1/tasks:
+    $ref: paths/tsk.yaml#/~1v1~1tasks
+  /v1/cases/{caseId}/tasks:
+    $ref: paths/tsk.yaml#/~1v1~1cases~1{caseId}~1tasks
+  /v1/tasks/{taskId}:
+    $ref: paths/tsk.yaml#/~1v1~1tasks~1{taskId}
+  /v1/tasks/{taskId}/complete:
+    $ref: paths/tsk.yaml#/~1v1~1tasks~1{taskId}~1complete
+  /v1/tasks/{taskId}/reopen:
+    $ref: paths/tsk.yaml#/~1v1~1tasks~1{taskId}~1reopen
+  /v1/cases/{caseId}/internal-deadlines:
+    $ref: paths/dln.yaml#/~1v1~1cases~1{caseId}~1internal-deadlines
+  /v1/internal-deadlines/{id}:
+    $ref: paths/dln.yaml#/~1v1~1internal-deadlines~1{id}
+  /v1/cases/{caseId}/procedural-deadlines:
+    $ref: paths/dln.yaml#/~1v1~1cases~1{caseId}~1procedural-deadlines
+  /v1/procedural-deadlines/{id}:
+    $ref: paths/dln.yaml#/~1v1~1procedural-deadlines~1{id}
+  /v1/procedural-deadlines/{id}/confirm:
+    $ref: paths/dln.yaml#/~1v1~1procedural-deadlines~1{id}~1confirm
+  /v1/cases/{caseId}/procedural-deadline-suggestions:
+    $ref: paths/dln.yaml#/~1v1~1cases~1{caseId}~1procedural-deadline-suggestions
+  /v1/procedural-deadline-suggestions/{id}/accept:
+    $ref: paths/dln.yaml#/~1v1~1procedural-deadline-suggestions~1{id}~1accept
+  /v1/procedural-deadline-suggestions/{id}/dismiss:
+    $ref: paths/dln.yaml#/~1v1~1procedural-deadline-suggestions~1{id}~1dismiss
+  /v1/deadlines/upcoming:
+    $ref: paths/dln.yaml#/~1v1~1deadlines~1upcoming
+  /v1/cases/{caseId}/documents:
+    $ref: paths/doc.yaml#/~1v1~1cases~1{caseId}~1documents
+  /v1/cases/{caseId}/documents/uploads:
+    $ref: paths/doc.yaml#/~1v1~1cases~1{caseId}~1documents~1uploads
+  /v1/documents/uploads/{uploadId}/complete:
+    $ref: paths/doc.yaml#/~1v1~1documents~1uploads~1{uploadId}~1complete
+  /v1/documents/{documentId}:
+    $ref: paths/doc.yaml#/~1v1~1documents~1{documentId}
+  /v1/documents/{documentId}/versions/uploads:
+    $ref: paths/doc.yaml#/~1v1~1documents~1{documentId}~1versions~1uploads
+  /v1/document-versions/{versionId}:
+    $ref: paths/doc.yaml#/~1v1~1document-versions~1{versionId}
+  /v1/document-versions/{versionId}/download-url:
+    $ref: paths/doc.yaml#/~1v1~1document-versions~1{versionId}~1download-url
+  /v1/document-versions/{versionId}/pages:
+    $ref: paths/doc.yaml#/~1v1~1document-versions~1{versionId}~1pages
+  /v1/document-versions/{versionId}/pages/{pageNo}:
+    $ref: paths/doc.yaml#/~1v1~1document-versions~1{versionId}~1pages~1{pageNo}
+  /v1/document-versions/{versionId}/reprocess:
+    $ref: paths/doc.yaml#/~1v1~1document-versions~1{versionId}~1reprocess
+  /v1/document-versions/{versionId}/validate:
+    $ref: paths/doc.yaml#/~1v1~1document-versions~1{versionId}~1validate
+  /v1/document-versions/{versionId}/reject:
+    $ref: paths/doc.yaml#/~1v1~1document-versions~1{versionId}~1reject
+  /v1/cases/{caseId}/document-search:
+    $ref: paths/doc.yaml#/~1v1~1cases~1{caseId}~1document-search
+  /v1/cases/{caseId}/document-requests:
+    $ref: paths/req.yaml#/~1v1~1cases~1{caseId}~1document-requests
+  /v1/document-requests/{requestId}:
+    $ref: paths/req.yaml#/~1v1~1document-requests~1{requestId}
+  /v1/document-requests/{requestId}/items:
+    $ref: paths/req.yaml#/~1v1~1document-requests~1{requestId}~1items
+  /v1/document-requests/{requestId}/items/{itemId}:
+    $ref: paths/req.yaml#/~1v1~1document-requests~1{requestId}~1items~1{itemId}
+  /v1/document-requests/{requestId}/send:
+    $ref: paths/req.yaml#/~1v1~1document-requests~1{requestId}~1send
+  /v1/document-requests/{requestId}/items/{itemId}/link-document:
+    $ref: paths/req.yaml#/~1v1~1document-requests~1{requestId}~1items~1{itemId}~1link-document
+  /v1/document-requests/{requestId}/cancel:
+    $ref: paths/req.yaml#/~1v1~1document-requests~1{requestId}~1cancel
+  /v1/request-templates:
+    $ref: paths/req.yaml#/~1v1~1request-templates
+  /v1/portal/cases:
+    $ref: paths/por.yaml#/~1v1~1portal~1cases
+  /v1/portal/cases/{caseId}:
+    $ref: paths/por.yaml#/~1v1~1portal~1cases~1{caseId}
+  /v1/portal/requests:
+    $ref: paths/por.yaml#/~1v1~1portal~1requests
+  /v1/portal/requests/{requestId}:
+    $ref: paths/por.yaml#/~1v1~1portal~1requests~1{requestId}
+  /v1/portal/requests/{requestId}/items/{itemId}/uploads:
+    $ref: paths/por.yaml#/~1v1~1portal~1requests~1{requestId}~1items~1{itemId}~1uploads
+  /v1/portal/uploads/{uploadId}/complete:
+    $ref: paths/por.yaml#/~1v1~1portal~1uploads~1{uploadId}~1complete
+  /v1/portal/messages:
+    $ref: paths/por.yaml#/~1v1~1portal~1messages
+  /v1/portal/consents:
+    $ref: paths/por.yaml#/~1v1~1portal~1consents
+  /v1/cases/{caseId}/extractions:
+    $ref: paths/aix.yaml#/~1v1~1cases~1{caseId}~1extractions
+  /v1/cases/{caseId}/facts:
+    $ref: paths/aix.yaml#/~1v1~1cases~1{caseId}~1facts
+  /v1/facts/{factId}:
+    $ref: paths/aix.yaml#/~1v1~1facts~1{factId}
+  /v1/facts/{factId}/review:
+    $ref: paths/aix.yaml#/~1v1~1facts~1{factId}~1review
+  /v1/cases/{caseId}/findings:
+    $ref: paths/aix.yaml#/~1v1~1cases~1{caseId}~1findings
+  /v1/cases/{caseId}/reviews:
+    $ref: paths/aix.yaml#/~1v1~1cases~1{caseId}~1reviews
+  /v1/findings/{findingId}/resolve:
+    $ref: paths/aix.yaml#/~1v1~1findings~1{findingId}~1resolve
+  /v1/ai-runs/{runId}:
+    $ref: paths/aix.yaml#/~1v1~1ai-runs~1{runId}
+  /v1/cases/{caseId}/ai-runs:
+    $ref: paths/aix.yaml#/~1v1~1cases~1{caseId}~1ai-runs
+  /v1/cases/{caseId}/readiness-recompute:
+    $ref: paths/aix.yaml#/~1v1~1cases~1{caseId}~1readiness-recompute
+  /v1/data-subject-requests:
+    $ref: paths/dsr.yaml#/~1v1~1data-subject-requests
+  /v1/data-subject-requests/{requestId}:
+    $ref: paths/dsr.yaml#/~1v1~1data-subject-requests~1{requestId}
+  /v1/data-subject-requests/{requestId}/locate:
+    $ref: paths/dsr.yaml#/~1v1~1data-subject-requests~1{requestId}~1locate
+  /v1/data-subject-requests/{requestId}/verify-identity:
+    $ref: paths/dsr.yaml#/~1v1~1data-subject-requests~1{requestId}~1verify-identity
+  /v1/data-subject-requests/{requestId}/items/{itemId}/decision:
+    $ref: paths/dsr.yaml#/~1v1~1data-subject-requests~1{requestId}~1items~1{itemId}~1decision
+  /v1/data-subject-requests/{requestId}/answer:
+    $ref: paths/dsr.yaml#/~1v1~1data-subject-requests~1{requestId}~1answer
+  /v1/templates:
+    $ref: paths/tpl.yaml#/~1v1~1templates
+  /v1/templates/{templateId}:
+    $ref: paths/tpl.yaml#/~1v1~1templates~1{templateId}
+  /v1/templates/{templateId}/versions:
+    $ref: paths/tpl.yaml#/~1v1~1templates~1{templateId}~1versions
+  /v1/template-versions/{versionId}/homologate:
+    $ref: paths/tpl.yaml#/~1v1~1template-versions~1{versionId}~1homologate
+  /v1/template-versions/{versionId}/retire:
+    $ref: paths/tpl.yaml#/~1v1~1template-versions~1{versionId}~1retire
+  /v1/clauses:
+    $ref: paths/tpl.yaml#/~1v1~1clauses
+  /v1/clauses/{clauseId}:
+    $ref: paths/tpl.yaml#/~1v1~1clauses~1{clauseId}
+  /v1/cases/{caseId}/drafts:
+    $ref: paths/drf.yaml#/~1v1~1cases~1{caseId}~1drafts
+  /v1/drafts/{draftId}:
+    $ref: paths/drf.yaml#/~1v1~1drafts~1{draftId}
+  /v1/drafts/{draftId}/generate:
+    $ref: paths/drf.yaml#/~1v1~1drafts~1{draftId}~1generate
+  /v1/drafts/{draftId}/versions:
+    $ref: paths/drf.yaml#/~1v1~1drafts~1{draftId}~1versions
+  /v1/draft-versions/{versionId}:
+    $ref: paths/drf.yaml#/~1v1~1draft-versions~1{versionId}
+  /v1/draft-versions/{versionId}/diff/{otherVersionId}:
+    $ref: paths/drf.yaml#/~1v1~1draft-versions~1{versionId}~1diff~1{otherVersionId}
+  /v1/draft-versions/{versionId}/seal:
+    $ref: paths/drf.yaml#/~1v1~1draft-versions~1{versionId}~1seal
+  /v1/draft-versions/{versionId}/submit-review:
+    $ref: paths/drf.yaml#/~1v1~1draft-versions~1{versionId}~1submit-review
+  /v1/draft-versions/{versionId}/citations:
+    $ref: paths/drf.yaml#/~1v1~1draft-versions~1{versionId}~1citations
+  /v1/draft-versions/{versionId}/variables:
+    $ref: paths/drf.yaml#/~1v1~1draft-versions~1{versionId}~1variables
+  /v1/draft-versions/{versionId}/variables/{name}:
+    $ref: paths/drf.yaml#/~1v1~1draft-versions~1{versionId}~1variables~1{name}
+  /v1/draft-versions/{versionId}/approve:
+    $ref: paths/apr.yaml#/~1v1~1draft-versions~1{versionId}~1approve
+  /v1/draft-versions/{versionId}/reject:
+    $ref: paths/apr.yaml#/~1v1~1draft-versions~1{versionId}~1reject
+  /v1/draft-versions/{versionId}/request-changes:
+    $ref: paths/apr.yaml#/~1v1~1draft-versions~1{versionId}~1request-changes
+  /v1/draft-versions/{versionId}/approvals:
+    $ref: paths/apr.yaml#/~1v1~1draft-versions~1{versionId}~1approvals
+  /v1/drafts/{draftId}/exports:
+    $ref: paths/apr.yaml#/~1v1~1drafts~1{draftId}~1exports
+  /v1/exports/{exportId}/download-url:
+    $ref: paths/apr.yaml#/~1v1~1exports~1{exportId}~1download-url
+  /v1/audit/events:
+    $ref: paths/aud.yaml#/~1v1~1audit~1events
+  /v1/audit/events/{eventId}:
+    $ref: paths/aud.yaml#/~1v1~1audit~1events~1{eventId}
+  /v1/audit/seals:
+    $ref: paths/aud.yaml#/~1v1~1audit~1seals
+  /v1/audit/verify:
+    $ref: paths/aud.yaml#/~1v1~1audit~1verify
+  /v1/audit/exports:
+    $ref: paths/aud.yaml#/~1v1~1audit~1exports
+  /v1/cases/{caseId}/audit:
+    $ref: paths/aud.yaml#/~1v1~1cases~1{caseId}~1audit
+  /v1/notifications:
+    $ref: paths/not.yaml#/~1v1~1notifications
+  /v1/notifications/{id}/read:
+    $ref: paths/not.yaml#/~1v1~1notifications~1{id}~1read
+  /v1/notifications/read-all:
+    $ref: paths/not.yaml#/~1v1~1notifications~1read-all
+  /v1/notification-preferences:
+    $ref: paths/not.yaml#/~1v1~1notification-preferences
+  /v1/whatsapp/accounts:
+    $ref: paths/wpp.yaml#/~1v1~1whatsapp~1accounts
+  /v1/whatsapp/accounts/{accountId}:
+    $ref: paths/wpp.yaml#/~1v1~1whatsapp~1accounts~1{accountId}
+  /v1/message-templates:
+    $ref: paths/wpp.yaml#/~1v1~1message-templates
+  /v1/message-templates/{id}/sync:
+    $ref: paths/wpp.yaml#/~1v1~1message-templates~1{id}~1sync
+  /v1/cases/{caseId}/messages:
+    $ref: paths/wpp.yaml#/~1v1~1cases~1{caseId}~1messages
+  /v1/messages/{messageId}:
+    $ref: paths/wpp.yaml#/~1v1~1messages~1{messageId}
+  /v1/messages/{messageId}/retry:
+    $ref: paths/wpp.yaml#/~1v1~1messages~1{messageId}~1retry
+  /v1/clients/{clientId}/messaging-status:
+    $ref: paths/wpp.yaml#/~1v1~1clients~1{clientId}~1messaging-status
+  /v1/cases/{caseId}/fee-agreements:
+    $ref: paths/fin.yaml#/~1v1~1cases~1{caseId}~1fee-agreements
+  /v1/fee-agreements/{id}:
+    $ref: paths/fin.yaml#/~1v1~1fee-agreements~1{id}
+  /v1/cases/{caseId}/installments:
+    $ref: paths/fin.yaml#/~1v1~1cases~1{caseId}~1installments
+  /v1/fee-agreements/{id}/installments:
+    $ref: paths/fin.yaml#/~1v1~1fee-agreements~1{id}~1installments
+  /v1/installments/{id}/payments:
+    $ref: paths/fin.yaml#/~1v1~1installments~1{id}~1payments
+  /v1/finance/receivables:
+    $ref: paths/fin.yaml#/~1v1~1finance~1receivables
+  /v1/finance/summary:
+    $ref: paths/fin.yaml#/~1v1~1finance~1summary
+  /v1/finance/entries:
+    $ref: paths/fin.yaml#/~1v1~1finance~1entries
+  /v1/indicators:
+    $ref: paths/ind.yaml#/~1v1~1indicators
+  /v1/indicators/{code}:
+    $ref: paths/ind.yaml#/~1v1~1indicators~1{code}
+  /v1/dashboards/overview:
+    $ref: paths/ind.yaml#/~1v1~1dashboards~1overview
+  /v1/dashboards/productivity:
+    $ref: paths/ind.yaml#/~1v1~1dashboards~1productivity
+  /v1/billing/plan:
+    $ref: paths/bil.yaml#/~1v1~1billing~1plan
+  /v1/billing/usage:
+    $ref: paths/bil.yaml#/~1v1~1billing~1usage
+  /v1/billing/invoices:
+    $ref: paths/bil.yaml#/~1v1~1billing~1invoices
+  /v1/billing/plan/change:
+    $ref: paths/bil.yaml#/~1v1~1billing~1plan~1change
+  /v1/billing/addons:
+    $ref: paths/bil.yaml#/~1v1~1billing~1addons
+  /v1/api-keys:
+    $ref: paths/int.yaml#/~1v1~1api-keys
+  /v1/api-keys/{keyId}:
+    $ref: paths/int.yaml#/~1v1~1api-keys~1{keyId}
+  /v1/webhook-endpoints:
+    $ref: paths/int.yaml#/~1v1~1webhook-endpoints
+  /v1/webhook-endpoints/{id}:
+    $ref: paths/int.yaml#/~1v1~1webhook-endpoints~1{id}
+  /v1/webhook-endpoints/{id}/rotate-secret:
+    $ref: paths/int.yaml#/~1v1~1webhook-endpoints~1{id}~1rotate-secret
+  /v1/webhook-endpoints/{id}/test:
+    $ref: paths/int.yaml#/~1v1~1webhook-endpoints~1{id}~1test
+  /v1/webhook-endpoints/{id}/deliveries:
+    $ref: paths/int.yaml#/~1v1~1webhook-endpoints~1{id}~1deliveries
+  /v1/webhook-deliveries/{deliveryId}/redeliver:
+    $ref: paths/int.yaml#/~1v1~1webhook-deliveries~1{deliveryId}~1redeliver
+  /v1/operations/{operationId}:
+    $ref: paths/ops.yaml#/~1v1~1operations~1{operationId}
+  /v1/health:
+    $ref: paths/ops.yaml#/~1v1~1health
+  /v1/ready:
+    $ref: paths/ops.yaml#/~1v1~1ready
+  /v1/support/grants:
+    $ref: paths/sup.yaml#/~1v1~1support~1grants
+  /v1/support/grants/{grantId}:
+    $ref: paths/sup.yaml#/~1v1~1support~1grants~1{grantId}
+  /internal/v1/tenants/{tenantId}/diagnostics:
+    $ref: paths/sup.yaml#/~1internal~1v1~1tenants~1{tenantId}~1diagnostics
+  /internal/v1/tenants/{tenantId}/suspend:
+    $ref: paths/sup.yaml#/~1internal~1v1~1tenants~1{tenantId}~1suspend
+  /v1/webhooks/whatsapp:
+    $ref: paths/whk.yaml#/~1v1~1webhooks~1whatsapp
+webhooks:
+  domainEvent:
+    post:
+      operationId: WEBHOOK-domain-event
+      summary: 'Webhook de saida: evento de dominio (doc 05 secao 13)'
+      description: 'Entregue pelo servidor aos endpoints cadastrados (EP-INT-005). Assinatura: X-Webhook-Id, X-Webhook-Timestamp
+        e X-Webhook-Signature = HMAC-SHA-256 sobre `timestamp + "." + corpo bruto` (REQ-API-100). 2xx em ate 10
+        s confirma; demais: nova tentativa com recuo exponencial (valores a calibrar). Entrega ao-menos-uma-vez:
+        deduplicar por eventId. Payload fino, sem PII (REQ-API-105). Esquemas por evento em contracts/events/.'
+      tags:
+      - INT
+      security: []
+      parameters:
+      - name: X-Webhook-Id
+        in: header
+        required: true
+        schema:
+          type: string
+      - name: X-Webhook-Timestamp
+        in: header
+        required: true
+        description: 'Receptor rejeita fora da tolerancia (proposta: 5 minutos).'
+        schema:
+          type: string
+      - name: X-Webhook-Signature
+        in: header
+        required: true
+        schema:
+          type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: ../events/envelope.schema.json
+      responses:
+        '200':
+          description: Entrega confirmada (qualquer 2xx).
+components:
+  securitySchemes:
+    staffSession:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+      description: 'JWT do Supabase Auth da equipe (actor_type user). Tenant derivado do token (REQ-API-007). Validacao
+        das chaves publicas: OPEN-API-001.'
+    portalSession:
+      type: http
+      scheme: bearer
+      description: 'Token OPACO de sessao do contato do portal (prefixo pst_; so o hash e guardado; actor_type client); so acessa /v1/portal/*
+        (REQ-API-022). Desvio registrado (PEND-V-77): o contrato previa JWT; a sessao e emitida por EP-AUTH-004.'
+    apiKey:
+      type: http
+      scheme: bearer
+      description: Chave de API opaca (guardada so o hash). actor_type integration; nunca acessa endpoints H nem
+        /internal. Catalogo de escopos nao definido (lacuna).
+    platformStaff:
+      type: http
+      scheme: bearer
+      description: 'Sessao da equipe da plataforma para /internal/v1 (VERIFICAR: nao definida no doc 05). Exige
+        concessao ativa do escritorio; auditado.'
+    metaWebhookSignature:
+      type: apiKey
+      in: header
+      name: X-Hub-Signature-256
+      description: HMAC do corpo bruto com o segredo do aplicativo; nome do cabecalho VERIFICAR (OPEN-API-010, REQ-API-090).
+  schemas:
+    Decimal:
+      $ref: components/schemas.yaml#/Decimal
+    Money:
+      $ref: components/schemas.yaml#/Money
+    Sha256Hex:
+      $ref: components/schemas.yaml#/Sha256Hex
+    ProblemCode:
+      $ref: components/schemas.yaml#/ProblemCode
+    ProblemError:
+      $ref: components/schemas.yaml#/ProblemError
+    Problem:
+      $ref: components/schemas.yaml#/Problem
+    Page:
+      $ref: components/schemas.yaml#/Page
+    ResourceRef:
+      $ref: components/schemas.yaml#/ResourceRef
+    Operation:
+      $ref: components/schemas.yaml#/Operation
+    MemberRole:
+      $ref: components/schemas.yaml#/MemberRole
+    MemberStatus:
+      $ref: components/schemas.yaml#/MemberStatus
+    ActorType:
+      $ref: components/schemas.yaml#/ActorType
+    TenantStatus:
+      $ref: components/schemas.yaml#/TenantStatus
+    CaseVisibility:
+      $ref: components/schemas.yaml#/CaseVisibility
+    CaseStatus:
+      $ref: components/schemas.yaml#/CaseStatus
+    CaseStage:
+      $ref: components/schemas.yaml#/CaseStage
+    PartyKind:
+      $ref: components/schemas.yaml#/PartyKind
+    DocumentIdKind:
+      $ref: components/schemas.yaml#/DocumentIdKind
+    CasePartyRole:
+      $ref: components/schemas.yaml#/CasePartyRole
+    CaseAccessLevel:
+      $ref: components/schemas.yaml#/CaseAccessLevel
+    StepStatus:
+      $ref: components/schemas.yaml#/StepStatus
+    TaskStatus:
+      $ref: components/schemas.yaml#/TaskStatus
+    TaskPriority:
+      $ref: components/schemas.yaml#/TaskPriority
+    TaskOrigin:
+      $ref: components/schemas.yaml#/TaskOrigin
+    TaskKind:
+      $ref: components/schemas.yaml#/TaskKind
+    InternalDeadlineStatus:
+      $ref: components/schemas.yaml#/InternalDeadlineStatus
+    ProceduralDeadlineStatus:
+      $ref: components/schemas.yaml#/ProceduralDeadlineStatus
+    DocumentOrigin:
+      $ref: components/schemas.yaml#/DocumentOrigin
+    ScanStatus:
+      $ref: components/schemas.yaml#/ScanStatus
+    ValidationStatus:
+      $ref: components/schemas.yaml#/ValidationStatus
+    TextSource:
+      $ref: components/schemas.yaml#/TextSource
+    RequestStatus:
+      $ref: components/schemas.yaml#/RequestStatus
+    RequestItemStatus:
+      $ref: components/schemas.yaml#/RequestItemStatus
+    AiPurpose:
+      $ref: components/schemas.yaml#/AiPurpose
+    AiRunStatus:
+      $ref: components/schemas.yaml#/AiRunStatus
+    FactType:
+      $ref: components/schemas.yaml#/FactType
+    FactStatus:
+      $ref: components/schemas.yaml#/FactStatus
+    TemplateStatus:
+      $ref: components/schemas.yaml#/TemplateStatus
+    FieldSource:
+      $ref: components/schemas.yaml#/FieldSource
+    ReviewState:
+      $ref: components/schemas.yaml#/ReviewState
+    FindingCategory:
+      $ref: components/schemas.yaml#/FindingCategory
+    FindingSeverity:
+      $ref: components/schemas.yaml#/FindingSeverity
+    FindingStatus:
+      $ref: components/schemas.yaml#/FindingStatus
+    ApprovalDecision:
+      $ref: components/schemas.yaml#/ApprovalDecision
+    ExportFormat:
+      $ref: components/schemas.yaml#/ExportFormat
+    ConsentPurpose:
+      $ref: components/schemas.yaml#/ConsentPurpose
+    ConsentEventKind:
+      $ref: components/schemas.yaml#/ConsentEventKind
+    MessageStatus:
+      $ref: components/schemas.yaml#/MessageStatus
+    WaTemplateCategory:
+      $ref: components/schemas.yaml#/WaTemplateCategory
+    WaTemplateStatus:
+      $ref: components/schemas.yaml#/WaTemplateStatus
+    FeeKind:
+      $ref: components/schemas.yaml#/FeeKind
+    ReceivableStatus:
+      $ref: components/schemas.yaml#/ReceivableStatus
+    PaymentMethod:
+      $ref: components/schemas.yaml#/PaymentMethod
+    SubscriptionStatus:
+      $ref: components/schemas.yaml#/SubscriptionStatus
+    UsageMetric:
+      $ref: components/schemas.yaml#/UsageMetric
+    InvoiceStatus:
+      $ref: components/schemas.yaml#/InvoiceStatus
+    Session:
+      $ref: components/schemas.yaml#/Session
+    SwitchTenantRequest:
+      $ref: components/schemas.yaml#/SwitchTenantRequest
+    SwitchTenantResponse:
+      $ref: components/schemas.yaml#/SwitchTenantResponse
+    StepUpRequest:
+      $ref: components/schemas.yaml#/StepUpRequest
+    PortalRedeemRequest:
+      $ref: components/schemas.yaml#/PortalRedeemRequest
+    PortalSession:
+      $ref: components/schemas.yaml#/PortalSession
+    Tenant:
+      $ref: components/schemas.yaml#/Tenant
+    TenantUpdate:
+      $ref: components/schemas.yaml#/TenantUpdate
+    TenantSettings:
+      $ref: components/schemas.yaml#/TenantSettings
+    TenantSettingsUpdate:
+      $ref: components/schemas.yaml#/TenantSettingsUpdate
+    UserProfile:
+      $ref: components/schemas.yaml#/UserProfile
+    UserProfileUpdate:
+      $ref: components/schemas.yaml#/UserProfileUpdate
+    Member:
+      $ref: components/schemas.yaml#/Member
+    MemberInvite:
+      $ref: components/schemas.yaml#/MemberInvite
+    MemberUpdate:
+      $ref: components/schemas.yaml#/MemberUpdate
+    MemberInvitationAccept:
+      $ref: components/schemas.yaml#/MemberInvitationAccept
+    Permission:
+      $ref: components/schemas.yaml#/Permission
+    PermissionMatrix:
+      $ref: components/schemas.yaml#/PermissionMatrix
+    RolePermissionsReplace:
+      $ref: components/schemas.yaml#/RolePermissionsReplace
+    Client:
+      $ref: components/schemas.yaml#/Client
+    ClientCreate:
+      $ref: components/schemas.yaml#/ClientCreate
+    ClientUpdate:
+      $ref: components/schemas.yaml#/ClientUpdate
+    ClientSearchRequest:
+      $ref: components/schemas.yaml#/ClientSearchRequest
+    ClientContact:
+      $ref: components/schemas.yaml#/ClientContact
+    ClientContactCreate:
+      $ref: components/schemas.yaml#/ClientContactCreate
+    ClientContactUpdate:
+      $ref: components/schemas.yaml#/ClientContactUpdate
+    ConsentEvent:
+      $ref: components/schemas.yaml#/ConsentEvent
+    ConsentCreate:
+      $ref: components/schemas.yaml#/ConsentCreate
+    PortalConsentCreate:
+      $ref: components/schemas.yaml#/PortalConsentCreate
+    MessagingStatus:
+      $ref: components/schemas.yaml#/MessagingStatus
+    Readiness:
+      $ref: components/schemas.yaml#/Readiness
+    Case:
+      $ref: components/schemas.yaml#/Case
+    CaseDetail:
+      $ref: components/schemas.yaml#/CaseDetail
+    CaseCreate:
+      $ref: components/schemas.yaml#/CaseCreate
+    CaseUpdate:
+      $ref: components/schemas.yaml#/CaseUpdate
+    StageTransitionRequest:
+      $ref: components/schemas.yaml#/StageTransitionRequest
+    ClassificationPut:
+      $ref: components/schemas.yaml#/ClassificationPut
+    ClassificationConfirmRequest:
+      $ref: components/schemas.yaml#/ClassificationConfirmRequest
+    MarkFiledRequest:
+      $ref: components/schemas.yaml#/MarkFiledRequest
+    CaseMember:
+      $ref: components/schemas.yaml#/CaseMember
+    CaseMemberPut:
+      $ref: components/schemas.yaml#/CaseMemberPut
+    CaseVisibilityPatch:
+      $ref: components/schemas.yaml#/CaseVisibilityPatch
+    ReadinessReport:
+      $ref: components/schemas.yaml#/ReadinessReport
+    TimelineEntry:
+      $ref: components/schemas.yaml#/TimelineEntry
+    CaseSummaryPanel:
+      $ref: components/schemas.yaml#/CaseSummaryPanel
+    PurgeRequest:
+      $ref: components/schemas.yaml#/PurgeRequest
+    LegalHoldRequest:
+      $ref: components/schemas.yaml#/LegalHoldRequest
+    ReasonRequest:
+      $ref: components/schemas.yaml#/ReasonRequest
+    Party:
+      $ref: components/schemas.yaml#/Party
+    PartyCreate:
+      $ref: components/schemas.yaml#/PartyCreate
+    PartyUpdate:
+      $ref: components/schemas.yaml#/PartyUpdate
+    WorkflowStep:
+      $ref: components/schemas.yaml#/WorkflowStep
+    Workflow:
+      $ref: components/schemas.yaml#/Workflow
+    WorkflowCreate:
+      $ref: components/schemas.yaml#/WorkflowCreate
+    WorkflowUpdate:
+      $ref: components/schemas.yaml#/WorkflowUpdate
+    CaseWorkflowStep:
+      $ref: components/schemas.yaml#/CaseWorkflowStep
+    CaseWorkflow:
+      $ref: components/schemas.yaml#/CaseWorkflow
+    Task:
+      $ref: components/schemas.yaml#/Task
+    TaskCreate:
+      $ref: components/schemas.yaml#/TaskCreate
+    TaskUpdate:
+      $ref: components/schemas.yaml#/TaskUpdate
+    InternalDeadline:
+      $ref: components/schemas.yaml#/InternalDeadline
+    InternalDeadlineCreate:
+      $ref: components/schemas.yaml#/InternalDeadlineCreate
+    InternalDeadlineUpdate:
+      $ref: components/schemas.yaml#/InternalDeadlineUpdate
+    ProceduralDeadline:
+      $ref: components/schemas.yaml#/ProceduralDeadline
+    ProceduralDeadlineCreate:
+      $ref: components/schemas.yaml#/ProceduralDeadlineCreate
+    ProceduralDeadlineUpdate:
+      $ref: components/schemas.yaml#/ProceduralDeadlineUpdate
+    ProceduralDeadlineSuggestion:
+      $ref: components/schemas.yaml#/ProceduralDeadlineSuggestion
+    SuggestionDismissRequest:
+      $ref: components/schemas.yaml#/SuggestionDismissRequest
+    UpcomingDeadline:
+      $ref: components/schemas.yaml#/UpcomingDeadline
+    Document:
+      $ref: components/schemas.yaml#/Document
+    DocumentVersion:
+      $ref: components/schemas.yaml#/DocumentVersion
+    DocumentDetail:
+      $ref: components/schemas.yaml#/DocumentDetail
+    DocumentUpdate:
+      $ref: components/schemas.yaml#/DocumentUpdate
+    UploadInitRequest:
+      $ref: components/schemas.yaml#/UploadInitRequest
+    UploadInitResponse:
+      $ref: components/schemas.yaml#/UploadInitResponse
+    DownloadUrl:
+      $ref: components/schemas.yaml#/DownloadUrl
+    DocumentPage:
+      $ref: components/schemas.yaml#/DocumentPage
+    DocumentPageText:
+      $ref: components/schemas.yaml#/DocumentPageText
+    DocumentSearchHit:
+      $ref: components/schemas.yaml#/DocumentSearchHit
+    DocumentValidateRequest:
+      $ref: components/schemas.yaml#/DocumentValidateRequest
+    DocumentRequestItem:
+      $ref: components/schemas.yaml#/DocumentRequestItem
+    DocumentRequest:
+      $ref: components/schemas.yaml#/DocumentRequest
+    DocumentRequestItemCreate:
+      $ref: components/schemas.yaml#/DocumentRequestItemCreate
+    DocumentRequestItemUpdate:
+      $ref: components/schemas.yaml#/DocumentRequestItemUpdate
+    DocumentRequestCreate:
+      $ref: components/schemas.yaml#/DocumentRequestCreate
+    DocumentRequestUpdate:
+      $ref: components/schemas.yaml#/DocumentRequestUpdate
+    LinkDocumentRequest:
+      $ref: components/schemas.yaml#/LinkDocumentRequest
+    RequestTemplate:
+      $ref: components/schemas.yaml#/RequestTemplate
+    PortalCase:
+      $ref: components/schemas.yaml#/PortalCase
+    PortalMessage:
+      $ref: components/schemas.yaml#/PortalMessage
+    Citation:
+      $ref: components/schemas.yaml#/Citation
+    Fact:
+      $ref: components/schemas.yaml#/Fact
+    FactCorrection:
+      $ref: components/schemas.yaml#/FactCorrection
+    FactReviewRequest:
+      $ref: components/schemas.yaml#/FactReviewRequest
+    Finding:
+      $ref: components/schemas.yaml#/Finding
+    FindingResolveRequest:
+      $ref: components/schemas.yaml#/FindingResolveRequest
+    ExtractionRequest:
+      $ref: components/schemas.yaml#/ExtractionRequest
+    ReviewRequest:
+      $ref: components/schemas.yaml#/ReviewRequest
+    AiRun:
+      $ref: components/schemas.yaml#/AiRun
+    ReadinessPreview:
+      $ref: components/schemas.yaml#/ReadinessPreview
+    Template:
+      $ref: components/schemas.yaml#/Template
+    TemplateVersion:
+      $ref: components/schemas.yaml#/TemplateVersion
+    TemplateCreate:
+      $ref: components/schemas.yaml#/TemplateCreate
+    TemplateVersionCreate:
+      $ref: components/schemas.yaml#/TemplateVersionCreate
+    Clause:
+      $ref: components/schemas.yaml#/Clause
+    ClauseWrite:
+      $ref: components/schemas.yaml#/ClauseWrite
+    Draft:
+      $ref: components/schemas.yaml#/Draft
+    DraftCreate:
+      $ref: components/schemas.yaml#/DraftCreate
+    DraftDetail:
+      $ref: components/schemas.yaml#/DraftDetail
+    DraftVersion:
+      $ref: components/schemas.yaml#/DraftVersion
+    DraftGenerateRequest:
+      $ref: components/schemas.yaml#/DraftGenerateRequest
+    DraftVersionCreate:
+      $ref: components/schemas.yaml#/DraftVersionCreate
+    DraftVersionPatch:
+      $ref: components/schemas.yaml#/DraftVersionPatch
+    DraftVersionDiff:
+      $ref: components/schemas.yaml#/DraftVersionDiff
+    DraftSealRequest:
+      $ref: components/schemas.yaml#/DraftSealRequest
+    DraftVariable:
+      $ref: components/schemas.yaml#/DraftVariable
+    DraftVariableValue:
+      $ref: components/schemas.yaml#/DraftVariableValue
+    SubmitReviewRequest:
+      $ref: components/schemas.yaml#/SubmitReviewRequest
+    ApprovalDecisionRequest:
+      $ref: components/schemas.yaml#/ApprovalDecisionRequest
+    Approval:
+      $ref: components/schemas.yaml#/Approval
+    ExportCreate:
+      $ref: components/schemas.yaml#/ExportCreate
+    Export:
+      $ref: components/schemas.yaml#/Export
+    AuditEvent:
+      $ref: components/schemas.yaml#/AuditEvent
+    AuditSeal:
+      $ref: components/schemas.yaml#/AuditSeal
+    AuditExportRequest:
+      $ref: components/schemas.yaml#/AuditExportRequest
+    AuditVerifyRequest:
+      $ref: components/schemas.yaml#/AuditVerifyRequest
+    Notification:
+      $ref: components/schemas.yaml#/Notification
+    NotificationPreferences:
+      $ref: components/schemas.yaml#/NotificationPreferences
+    WhatsappAccount:
+      $ref: components/schemas.yaml#/WhatsappAccount
+    WhatsappAccountCreate:
+      $ref: components/schemas.yaml#/WhatsappAccountCreate
+    MessageTemplate:
+      $ref: components/schemas.yaml#/MessageTemplate
+    MessageTemplateCreate:
+      $ref: components/schemas.yaml#/MessageTemplateCreate
+    MessageStatusEvent:
+      $ref: components/schemas.yaml#/MessageStatusEvent
+    Message:
+      $ref: components/schemas.yaml#/Message
+    MessageSendRequest:
+      $ref: components/schemas.yaml#/MessageSendRequest
+    MessageAccepted:
+      $ref: components/schemas.yaml#/MessageAccepted
+    MessageRetryRequest:
+      $ref: components/schemas.yaml#/MessageRetryRequest
+    SyncRequest:
+      $ref: components/schemas.yaml#/SyncRequest
+    FeeAgreement:
+      $ref: components/schemas.yaml#/FeeAgreement
+    FeeAgreementCreate:
+      $ref: components/schemas.yaml#/FeeAgreementCreate
+    FeeAgreementUpdate:
+      $ref: components/schemas.yaml#/FeeAgreementUpdate
+    Installment:
+      $ref: components/schemas.yaml#/Installment
+    InstallmentsGenerateRequest:
+      $ref: components/schemas.yaml#/InstallmentsGenerateRequest
+    Payment:
+      $ref: components/schemas.yaml#/Payment
+    PaymentCreate:
+      $ref: components/schemas.yaml#/PaymentCreate
+    FinanceEntry:
+      $ref: components/schemas.yaml#/FinanceEntry
+    FinanceEntryCreate:
+      $ref: components/schemas.yaml#/FinanceEntryCreate
+    FinanceSummary:
+      $ref: components/schemas.yaml#/FinanceSummary
+    IndicatorCatalogItem:
+      $ref: components/schemas.yaml#/IndicatorCatalogItem
+    IndicatorSeries:
+      $ref: components/schemas.yaml#/IndicatorSeries
+    Dashboard:
+      $ref: components/schemas.yaml#/Dashboard
+    BillingPlan:
+      $ref: components/schemas.yaml#/BillingPlan
+    BillingUsage:
+      $ref: components/schemas.yaml#/BillingUsage
+    Invoice:
+      $ref: components/schemas.yaml#/Invoice
+    PlanChangeRequest:
+      $ref: components/schemas.yaml#/PlanChangeRequest
+    AddonPurchaseRequest:
+      $ref: components/schemas.yaml#/AddonPurchaseRequest
+    BillingChangeResult:
+      $ref: components/schemas.yaml#/BillingChangeResult
+    ApiKey:
+      $ref: components/schemas.yaml#/ApiKey
+    ApiKeyCreate:
+      $ref: components/schemas.yaml#/ApiKeyCreate
+    ApiKeyCreated:
+      $ref: components/schemas.yaml#/ApiKeyCreated
+    WebhookEndpoint:
+      $ref: components/schemas.yaml#/WebhookEndpoint
+    WebhookEndpointCreate:
+      $ref: components/schemas.yaml#/WebhookEndpointCreate
+    WebhookEndpointUpdate:
+      $ref: components/schemas.yaml#/WebhookEndpointUpdate
+    WebhookEndpointCreated:
+      $ref: components/schemas.yaml#/WebhookEndpointCreated
+    WebhookSecretRotated:
+      $ref: components/schemas.yaml#/WebhookSecretRotated
+    WebhookTestResult:
+      $ref: components/schemas.yaml#/WebhookTestResult
+    WebhookDelivery:
+      $ref: components/schemas.yaml#/WebhookDelivery
+    RedeliverRequest:
+      $ref: components/schemas.yaml#/RedeliverRequest
+    SupportGrant:
+      $ref: components/schemas.yaml#/SupportGrant
+    SupportGrantCreate:
+      $ref: components/schemas.yaml#/SupportGrantCreate
+    Health:
+      $ref: components/schemas.yaml#/Health
+    Diagnostics:
+      $ref: components/schemas.yaml#/Diagnostics
+    SuspendRequest:
+      $ref: components/schemas.yaml#/SuspendRequest
+    WhatsappVerifyChallenge:
+      $ref: components/schemas.yaml#/WhatsappVerifyChallenge
+    WhatsappInboundNotification:
+      $ref: components/schemas.yaml#/WhatsappInboundNotification
+    MemberPage:
+      $ref: components/schemas.yaml#/MemberPage
+    ClientPage:
+      $ref: components/schemas.yaml#/ClientPage
+    ClientContactPage:
+      $ref: components/schemas.yaml#/ClientContactPage
+    ConsentEventPage:
+      $ref: components/schemas.yaml#/ConsentEventPage
+    CasePage:
+      $ref: components/schemas.yaml#/CasePage
+    CaseMemberPage:
+      $ref: components/schemas.yaml#/CaseMemberPage
+    PartyPage:
+      $ref: components/schemas.yaml#/PartyPage
+    WorkflowPage:
+      $ref: components/schemas.yaml#/WorkflowPage
+    TaskPage:
+      $ref: components/schemas.yaml#/TaskPage
+    InternalDeadlinePage:
+      $ref: components/schemas.yaml#/InternalDeadlinePage
+    ProceduralDeadlinePage:
+      $ref: components/schemas.yaml#/ProceduralDeadlinePage
+    ProceduralDeadlineSuggestionPage:
+      $ref: components/schemas.yaml#/ProceduralDeadlineSuggestionPage
+    UpcomingDeadlinePage:
+      $ref: components/schemas.yaml#/UpcomingDeadlinePage
+    DocumentPagePage:
+      $ref: components/schemas.yaml#/DocumentPagePage
+    DocumentSearchHitPage:
+      $ref: components/schemas.yaml#/DocumentSearchHitPage
+    DocumentRequestPage:
+      $ref: components/schemas.yaml#/DocumentRequestPage
+    RequestTemplatePage:
+      $ref: components/schemas.yaml#/RequestTemplatePage
+    PortalCasePage:
+      $ref: components/schemas.yaml#/PortalCasePage
+    PortalMessagePage:
+      $ref: components/schemas.yaml#/PortalMessagePage
+    FactPage:
+      $ref: components/schemas.yaml#/FactPage
+    FindingPage:
+      $ref: components/schemas.yaml#/FindingPage
+    AiRunPage:
+      $ref: components/schemas.yaml#/AiRunPage
+    TemplatePage:
+      $ref: components/schemas.yaml#/TemplatePage
+    DataSubjectRequest:
+      $ref: components/schemas.yaml#/DataSubjectRequest
+    DataSubjectRequestPage:
+      $ref: components/schemas.yaml#/DataSubjectRequestPage
+    DataSubjectRequestCreate:
+      $ref: components/schemas.yaml#/DataSubjectRequestCreate
+    DataSubjectRequestItem:
+      $ref: components/schemas.yaml#/DataSubjectRequestItem
+    DataSubjectRequestItemDecision:
+      $ref: components/schemas.yaml#/DataSubjectRequestItemDecision
+    DataSubjectRequestAnswer:
+      $ref: components/schemas.yaml#/DataSubjectRequestAnswer
+    DataSubjectRequestDetail:
+      $ref: components/schemas.yaml#/DataSubjectRequestDetail
+    ClausePage:
+      $ref: components/schemas.yaml#/ClausePage
+    DraftPage:
+      $ref: components/schemas.yaml#/DraftPage
+    DraftVersionPage:
+      $ref: components/schemas.yaml#/DraftVersionPage
+    CitationPage:
+      $ref: components/schemas.yaml#/CitationPage
+    DraftVariablePage:
+      $ref: components/schemas.yaml#/DraftVariablePage
+    ApprovalPage:
+      $ref: components/schemas.yaml#/ApprovalPage
+    ExportPage:
+      $ref: components/schemas.yaml#/ExportPage
+    AuditEventPage:
+      $ref: components/schemas.yaml#/AuditEventPage
+    AuditSealPage:
+      $ref: components/schemas.yaml#/AuditSealPage
+    NotificationPage:
+      $ref: components/schemas.yaml#/NotificationPage
+    WhatsappAccountPage:
+      $ref: components/schemas.yaml#/WhatsappAccountPage
+    MessageTemplatePage:
+      $ref: components/schemas.yaml#/MessageTemplatePage
+    MessagePage:
+      $ref: components/schemas.yaml#/MessagePage
+    FeeAgreementPage:
+      $ref: components/schemas.yaml#/FeeAgreementPage
+    InstallmentPage:
+      $ref: components/schemas.yaml#/InstallmentPage
+    IndicatorCatalogItemPage:
+      $ref: components/schemas.yaml#/IndicatorCatalogItemPage
+    InvoicePage:
+      $ref: components/schemas.yaml#/InvoicePage
+    BillingUsagePage:
+      $ref: components/schemas.yaml#/BillingUsagePage
+    ApiKeyPage:
+      $ref: components/schemas.yaml#/ApiKeyPage
+    WebhookEndpointPage:
+      $ref: components/schemas.yaml#/WebhookEndpointPage
+    WebhookDeliveryPage:
+      $ref: components/schemas.yaml#/WebhookDeliveryPage
+    SupportGrantPage:
+      $ref: components/schemas.yaml#/SupportGrantPage
+    TimelineEntryPage:
+      $ref: components/schemas.yaml#/TimelineEntryPage
+  parameters:
+    RequestId:
+      $ref: components/parameters.yaml#/RequestId
+    IdempotencyKeyRequired:
+      $ref: components/parameters.yaml#/IdempotencyKeyRequired
+    IdempotencyKeyOptional:
+      $ref: components/parameters.yaml#/IdempotencyKeyOptional
+    IfMatch:
+      $ref: components/parameters.yaml#/IfMatch
+    Limit:
+      $ref: components/parameters.yaml#/Limit
+    Cursor:
+      $ref: components/parameters.yaml#/Cursor
+    Q:
+      $ref: components/parameters.yaml#/Q
+    P_accountId:
+      $ref: components/parameters.yaml#/P_accountId
+    P_caseId:
+      $ref: components/parameters.yaml#/P_caseId
+    P_clauseId:
+      $ref: components/parameters.yaml#/P_clauseId
+    P_clientId:
+      $ref: components/parameters.yaml#/P_clientId
+    P_code:
+      $ref: components/parameters.yaml#/P_code
+    P_contactId:
+      $ref: components/parameters.yaml#/P_contactId
+    P_deliveryId:
+      $ref: components/parameters.yaml#/P_deliveryId
+    P_documentId:
+      $ref: components/parameters.yaml#/P_documentId
+    P_draftId:
+      $ref: components/parameters.yaml#/P_draftId
+    P_eventId:
+      $ref: components/parameters.yaml#/P_eventId
+    P_exportId:
+      $ref: components/parameters.yaml#/P_exportId
+    P_factId:
+      $ref: components/parameters.yaml#/P_factId
+    P_findingId:
+      $ref: components/parameters.yaml#/P_findingId
+    P_grantId:
+      $ref: components/parameters.yaml#/P_grantId
+    P_id:
+      $ref: components/parameters.yaml#/P_id
+    P_itemId:
+      $ref: components/parameters.yaml#/P_itemId
+    P_keyId:
+      $ref: components/parameters.yaml#/P_keyId
+    P_memberId:
+      $ref: components/parameters.yaml#/P_memberId
+    P_messageId:
+      $ref: components/parameters.yaml#/P_messageId
+    P_name:
+      $ref: components/parameters.yaml#/P_name
+    P_operationId:
+      $ref: components/parameters.yaml#/P_operationId
+    P_otherVersionId:
+      $ref: components/parameters.yaml#/P_otherVersionId
+    P_pageNo:
+      $ref: components/parameters.yaml#/P_pageNo
+    P_partyId:
+      $ref: components/parameters.yaml#/P_partyId
+    P_requestId:
+      $ref: components/parameters.yaml#/P_requestId
+    P_role:
+      $ref: components/parameters.yaml#/P_role
+    P_runId:
+      $ref: components/parameters.yaml#/P_runId
+    P_stepId:
+      $ref: components/parameters.yaml#/P_stepId
+    P_taskId:
+      $ref: components/parameters.yaml#/P_taskId
+    P_templateId:
+      $ref: components/parameters.yaml#/P_templateId
+    P_tenantId:
+      $ref: components/parameters.yaml#/P_tenantId
+    P_token:
+      $ref: components/parameters.yaml#/P_token
+    P_uploadId:
+      $ref: components/parameters.yaml#/P_uploadId
+    P_versionId:
+      $ref: components/parameters.yaml#/P_versionId
+    P_workflowId:
+      $ref: components/parameters.yaml#/P_workflowId
+  headers:
+    ETag:
+      $ref: components/headers.yaml#/ETag
+    Location:
+      $ref: components/headers.yaml#/Location
+    XRequestId:
+      $ref: components/headers.yaml#/XRequestId
+    RetryAfter:
+      $ref: components/headers.yaml#/RetryAfter
+    IdempotencyReplayed:
+      $ref: components/headers.yaml#/IdempotencyReplayed
+    WwwAuthenticate:
+      $ref: components/headers.yaml#/WwwAuthenticate
+    RateLimitLimit:
+      $ref: components/headers.yaml#/RateLimitLimit
+    RateLimitRemaining:
+      $ref: components/headers.yaml#/RateLimitRemaining
+    RateLimitReset:
+      $ref: components/headers.yaml#/RateLimitReset
+  responses:
+    BadRequest:
+      $ref: components/responses.yaml#/BadRequest
+    Unauthenticated:
+      $ref: components/responses.yaml#/Unauthenticated
+    StepUpRequired:
+      $ref: components/responses.yaml#/StepUpRequired
+    LinkInvalid:
+      $ref: components/responses.yaml#/LinkInvalid
+    Forbidden:
+      $ref: components/responses.yaml#/Forbidden
+    NotFound:
+      $ref: components/responses.yaml#/NotFound
+    Conflict:
+      $ref: components/responses.yaml#/Conflict
+    PreconditionFailed:
+      $ref: components/responses.yaml#/PreconditionFailed
+    PreconditionRequired:
+      $ref: components/responses.yaml#/PreconditionRequired
+    PayloadTooLarge:
+      $ref: components/responses.yaml#/PayloadTooLarge
+    UnsupportedMediaType:
+      $ref: components/responses.yaml#/UnsupportedMediaType
+    Unprocessable:
+      $ref: components/responses.yaml#/Unprocessable
+    QuotaExceeded:
+      $ref: components/responses.yaml#/QuotaExceeded
+    RateLimited:
+      $ref: components/responses.yaml#/RateLimited
+    InternalError:
+      $ref: components/responses.yaml#/InternalError
+    ServiceUnavailable:
+      $ref: components/responses.yaml#/ServiceUnavailable

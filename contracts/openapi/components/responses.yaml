@@ -1,0 +1,332 @@
+BadRequest:
+  description: 'Requisicao invalida: invalid_request, invalid_cursor, invalid_filter ou idempotency_key_required
+    (ERR-001..004).'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        invalid_request:
+          value:
+            type: https://api.exemplo.test/problems/invalid_request
+            title: 'Requisicao invalida: invalid_request, invalid_cursor, invalid_filter ou idempotency_key_required
+              (ERR-001..004).'
+            status: 400
+            code: invalid_request
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+Unauthenticated:
+  description: Token ausente, invalido ou expirado (ERR-005).
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        unauthenticated:
+          value:
+            type: https://api.exemplo.test/problems/unauthenticated
+            title: Token ausente, invalido ou expirado (ERR-005).
+            status: 401
+            code: unauthenticated
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+StepUpRequired:
+  description: 'unauthenticated (ERR-005) ou step_up_required (ERR-006): reautenticacao recente necessaria; refazer
+    e repetir com a mesma Idempotency-Key.'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+    WWW-Authenticate:
+      $ref: ../components/headers.yaml#/WwwAuthenticate
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        step_up_required:
+          value:
+            type: https://api.exemplo.test/problems/step_up_required
+            title: 'unauthenticated (ERR-005) ou step_up_required (ERR-006): reautenticacao recente necessaria;
+              refazer e repetir com a mesma Idempotency-Key.'
+            status: 401
+            code: step_up_required
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+LinkInvalid:
+  description: 'Link do portal invalido, expirado, bloqueado ou revogado: indistinguiveis (ERR-012, REQ-API-024).'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        link_invalid:
+          value:
+            type: https://api.exemplo.test/problems/link_invalid
+            title: 'Link do portal invalido, expirado, bloqueado ou revogado: indistinguiveis (ERR-012, REQ-API-024).'
+            status: 404
+            code: link_invalid
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+Forbidden:
+  description: permission_denied, actor_not_allowed (endpoint H com ator nao humano), tenant_suspended ou approval_requires_oab
+    (ERR-007..010).
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        permission_denied:
+          value:
+            type: https://api.exemplo.test/problems/permission_denied
+            title: permission_denied, actor_not_allowed (endpoint H com ator nao humano), tenant_suspended ou approval_requires_oab
+              (ERR-007..010).
+            status: 403
+            code: permission_denied
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+NotFound:
+  description: 'not_found (ERR-011): inexistente OU fora do escopo/tenant, resposta identica (REQ-API-032).'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        not_found:
+          value:
+            type: https://api.exemplo.test/problems/not_found
+            title: 'not_found (ERR-011): inexistente OU fora do escopo/tenant, resposta identica (REQ-API-032).'
+            status: 404
+            code: not_found
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+Conflict:
+  description: conflict, invalid_state, immutable_resource, idempotency_in_progress (Retry-After), not_latest_approved,
+    legal_hold (ERR-013..018).
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+    Retry-After:
+      $ref: ../components/headers.yaml#/RetryAfter
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        invalid_state:
+          value:
+            type: https://api.exemplo.test/problems/invalid_state
+            title: conflict, invalid_state, immutable_resource, idempotency_in_progress (Retry-After), not_latest_approved,
+              legal_hold (ERR-013..018).
+            status: 409
+            code: invalid_state
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+PreconditionFailed:
+  description: 'precondition_failed (ERR-019): If-Match diverge do rowVersion; reler e repetir.'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        precondition_failed:
+          value:
+            type: https://api.exemplo.test/problems/precondition_failed
+            title: 'precondition_failed (ERR-019): If-Match diverge do rowVersion; reler e repetir.'
+            status: 412
+            code: precondition_failed
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+PreconditionRequired:
+  description: 'precondition_required: If-Match ausente (REQ-API-008). Codigo ausente do catalogo ERR (lacuna).'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        precondition_required:
+          value:
+            type: https://api.exemplo.test/problems/precondition_required
+            title: 'precondition_required: If-Match ausente (REQ-API-008). Codigo ausente do catalogo ERR (lacuna).'
+            status: 428
+            code: precondition_required
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+NotImplemented:
+  description: 'not_implemented: funcionalidade pendente de decisao (PEND-V-68). Codigo ausente do catalogo ERR (lacuna).'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        not_implemented:
+          value:
+            type: https://api.exemplo.test/problems/not_implemented
+            title: 'not_implemented: funcionalidade pendente de decisao (PEND-V-68).'
+            status: 501
+            code: not_implemented
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+PayloadTooLarge:
+  description: payload_too_large (ERR-020).
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        payload_too_large:
+          value:
+            type: https://api.exemplo.test/problems/payload_too_large
+            title: payload_too_large (ERR-020).
+            status: 413
+            code: payload_too_large
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+UnsupportedMediaType:
+  description: unsupported_media_type (ERR-021). PATCH exige application/merge-patch+json.
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        unsupported_media_type:
+          value:
+            type: https://api.exemplo.test/problems/unsupported_media_type
+            title: unsupported_media_type (ERR-021). PATCH exige application/merge-patch+json.
+            status: 415
+            code: unsupported_media_type
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+Unprocessable:
+  description: validation_failed com errors[].pointer, idempotency_key_reused, citation_required, approval_hash_mismatch,
+    unfilled_variables, critical_findings_open, permission_floor_violation, messaging_blocked (reason), upload_invalid,
+    classification_unconfirmed (ERR-022..031).
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        validation_failed:
+          value:
+            type: https://api.exemplo.test/problems/validation_failed
+            title: validation_failed com errors[].pointer, idempotency_key_reused, citation_required, approval_hash_mismatch,
+              unfilled_variables, critical_findings_open, permission_floor_violation, messaging_blocked (reason),
+              upload_invalid, classification_unconfirmed (ERR-022..031).
+            status: 422
+            code: validation_failed
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+QuotaExceeded:
+  description: 'quota_exceeded (ERR-032): franquia esgotada; inclui metric e resetAt. Distinto de 429 (REQ-API-124).'
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        quota_exceeded:
+          value:
+            type: https://api.exemplo.test/problems/quota_exceeded
+            title: 'quota_exceeded (ERR-032): franquia esgotada; inclui metric e resetAt. Distinto de 429 (REQ-API-124).'
+            status: 402
+            code: quota_exceeded
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: false
+RateLimited:
+  description: rate_limited (ERR-033) com Retry-After.
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+    Retry-After:
+      $ref: ../components/headers.yaml#/RetryAfter
+    X-RateLimit-Limit:
+      $ref: ../components/headers.yaml#/RateLimitLimit
+    X-RateLimit-Remaining:
+      $ref: ../components/headers.yaml#/RateLimitRemaining
+    X-RateLimit-Reset:
+      $ref: ../components/headers.yaml#/RateLimitReset
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        rate_limited:
+          value:
+            type: https://api.exemplo.test/problems/rate_limited
+            title: rate_limited (ERR-033) com Retry-After.
+            status: 429
+            code: rate_limited
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: true
+InternalError:
+  description: internal_error (ERR-034).
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        internal_error:
+          value:
+            type: https://api.exemplo.test/problems/internal_error
+            title: internal_error (ERR-034).
+            status: 500
+            code: internal_error
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: true
+ServiceUnavailable:
+  description: service_unavailable ou ai_unavailable (ERR-035/036); recuar e repetir.
+  headers:
+    X-Request-Id:
+      $ref: ../components/headers.yaml#/XRequestId
+    Retry-After:
+      $ref: ../components/headers.yaml#/RetryAfter
+  content:
+    application/problem+json:
+      schema:
+        $ref: ../components/schemas.yaml#/Problem
+      examples:
+        service_unavailable:
+          value:
+            type: https://api.exemplo.test/problems/service_unavailable
+            title: service_unavailable ou ai_unavailable (ERR-035/036); recuar e repetir.
+            status: 503
+            code: service_unavailable
+            requestId: 0b0e1c2e-0000-4000-8000-000000000001
+            retryable: true

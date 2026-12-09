@@ -1,0 +1,5 @@
+# Configuracao do Redocly CLI (lint). Ruleset recommended; `info-license` desligada porque o projeto ainda nao definiu licenca.
+extends:
+  - recommended
+rules:
+  info-license: off

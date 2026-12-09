@@ -1,0 +1,810 @@
+{
+  "description": "Indice do catalogo de eventos (doc 05 secao 14.2). Gerado.",
+  "envelope": "envelope.schema.json",
+  "events": [
+    {
+      "id": "EVT-001",
+      "eventType": "tenant.updated",
+      "eventVersion": 1,
+      "file": "tenant.updated.v1.schema.json",
+      "emittedWhen": "Configuração do escritório muda",
+      "payloadFields": [
+        "changedKeys"
+      ]
+    },
+    {
+      "id": "EVT-002",
+      "eventType": "member.invited",
+      "eventVersion": 1,
+      "file": "member.invited.v1.schema.json",
+      "emittedWhen": "Convite criado",
+      "payloadFields": [
+        "memberId",
+        "role"
+      ]
+    },
+    {
+      "id": "EVT-003",
+      "eventType": "member.role_changed",
+      "eventVersion": 1,
+      "file": "member.role_changed.v1.schema.json",
+      "emittedWhen": "Papel ou status muda",
+      "payloadFields": [
+        "memberId",
+        "fromRole",
+        "toRole"
+      ]
+    },
+    {
+      "id": "EVT-004",
+      "eventType": "permission.changed",
+      "eventVersion": 1,
+      "file": "permission.changed.v1.schema.json",
+      "emittedWhen": "Matriz de permissões muda",
+      "payloadFields": [
+        "role",
+        "added",
+        "removed"
+      ]
+    },
+    {
+      "id": "EVT-005",
+      "eventType": "client.created",
+      "eventVersion": 1,
+      "file": "client.created.v1.schema.json",
+      "emittedWhen": "Cliente criado",
+      "payloadFields": [
+        "clientId",
+        "kind"
+      ]
+    },
+    {
+      "id": "EVT-006",
+      "eventType": "client.updated",
+      "eventVersion": 1,
+      "file": "client.updated.v1.schema.json",
+      "emittedWhen": "Dados do cliente mudam",
+      "payloadFields": [
+        "clientId",
+        "changedFields"
+      ]
+    },
+    {
+      "id": "EVT-007",
+      "eventType": "consent.recorded",
+      "eventVersion": 1,
+      "file": "consent.recorded.v1.schema.json",
+      "emittedWhen": "Consentimento ou revogação registrado",
+      "payloadFields": [
+        "clientId",
+        "channel",
+        "purpose",
+        "granted"
+      ]
+    },
+    {
+      "id": "EVT-008",
+      "eventType": "case.created",
+      "eventVersion": 1,
+      "file": "case.created.v1.schema.json",
+      "emittedWhen": "Caso criado",
+      "payloadFields": [
+        "caseId",
+        "clientId",
+        "area",
+        "responsibleId"
+      ]
+    },
+    {
+      "id": "EVT-009",
+      "eventType": "case.stage_changed",
+      "eventVersion": 1,
+      "file": "case.stage_changed.v1.schema.json",
+      "emittedWhen": "Etapa do fluxo muda",
+      "payloadFields": [
+        "caseId",
+        "fromStage",
+        "toStage"
+      ]
+    },
+    {
+      "id": "EVT-010",
+      "eventType": "case.assigned",
+      "eventVersion": 1,
+      "file": "case.assigned.v1.schema.json",
+      "emittedWhen": "Responsável ou equipe muda",
+      "payloadFields": [
+        "caseId",
+        "memberId",
+        "change"
+      ]
+    },
+    {
+      "id": "EVT-011",
+      "eventType": "case.classification_proposed",
+      "eventVersion": 1,
+      "file": "case.classification_proposed.v1.schema.json",
+      "emittedWhen": "Classificação proposta (IA ou pessoa)",
+      "payloadFields": [
+        "caseId",
+        "classificationId",
+        "proposedBy"
+      ]
+    },
+    {
+      "id": "EVT-012",
+      "eventType": "case.classification_confirmed",
+      "eventVersion": 1,
+      "file": "case.classification_confirmed.v1.schema.json",
+      "emittedWhen": "Advogado confirma classificação",
+      "payloadFields": [
+        "caseId",
+        "classificationId"
+      ]
+    },
+    {
+      "id": "EVT-013",
+      "eventType": "case.readiness_changed",
+      "eventVersion": 1,
+      "file": "case.readiness_changed.v1.schema.json",
+      "emittedWhen": "Índice de Preparação recalculado com mudança",
+      "payloadFields": [
+        "caseId",
+        "fromPct",
+        "toPct",
+        "formulaVersion"
+      ]
+    },
+    {
+      "id": "EVT-014",
+      "eventType": "case.marked_filed",
+      "eventVersion": 1,
+      "file": "case.marked_filed.v1.schema.json",
+      "emittedWhen": "Advogado registra protocolo feito fora da plataforma",
+      "payloadFields": [
+        "caseId",
+        "filedOn"
+      ]
+    },
+    {
+      "id": "EVT-015",
+      "eventType": "case.inactive",
+      "eventVersion": 1,
+      "file": "case.inactive.v1.schema.json",
+      "emittedWhen": "Caso sem movimentação além do limite (rotina)",
+      "payloadFields": [
+        "caseId",
+        "daysInactive"
+      ]
+    },
+    {
+      "id": "EVT-016",
+      "eventType": "case.purged",
+      "eventVersion": 1,
+      "file": "case.purged.v1.schema.json",
+      "emittedWhen": "Expurgo legal concluído",
+      "payloadFields": [
+        "caseId",
+        "purgeId"
+      ]
+    },
+    {
+      "id": "EVT-017",
+      "eventType": "task.created",
+      "eventVersion": 1,
+      "file": "task.created.v1.schema.json",
+      "emittedWhen": "Tarefa criada",
+      "payloadFields": [
+        "taskId",
+        "caseId",
+        "assigneeId",
+        "dueAt"
+      ]
+    },
+    {
+      "id": "EVT-018",
+      "eventType": "task.completed",
+      "eventVersion": 1,
+      "file": "task.completed.v1.schema.json",
+      "emittedWhen": "Tarefa concluída",
+      "payloadFields": [
+        "taskId",
+        "caseId"
+      ]
+    },
+    {
+      "id": "EVT-019",
+      "eventType": "task.overdue",
+      "eventVersion": 1,
+      "file": "task.overdue.v1.schema.json",
+      "emittedWhen": "Tarefa vence sem conclusão (rotina)",
+      "payloadFields": [
+        "taskId",
+        "caseId",
+        "assigneeId"
+      ]
+    },
+    {
+      "id": "EVT-020",
+      "eventType": "internal_deadline.due_soon",
+      "eventVersion": 1,
+      "file": "internal_deadline.due_soon.v1.schema.json",
+      "emittedWhen": "Prazo interno se aproxima (rotina)",
+      "payloadFields": [
+        "deadlineId",
+        "caseId",
+        "dueAt"
+      ]
+    },
+    {
+      "id": "EVT-021",
+      "eventType": "procedural_deadline.suggested",
+      "eventVersion": 1,
+      "file": "procedural_deadline.suggested.v1.schema.json",
+      "emittedWhen": "IA sugere prazo processual",
+      "payloadFields": [
+        "suggestionId",
+        "caseId",
+        "citationIds"
+      ]
+    },
+    {
+      "id": "EVT-022",
+      "eventType": "procedural_deadline.created",
+      "eventVersion": 1,
+      "file": "procedural_deadline.created.v1.schema.json",
+      "emittedWhen": "Prazo processual criado por pessoa",
+      "payloadFields": [
+        "deadlineId",
+        "caseId",
+        "dueDate"
+      ]
+    },
+    {
+      "id": "EVT-023",
+      "eventType": "procedural_deadline.confirmed",
+      "eventVersion": 1,
+      "file": "procedural_deadline.confirmed.v1.schema.json",
+      "emittedWhen": "Advogado confirma prazo",
+      "payloadFields": [
+        "deadlineId",
+        "caseId",
+        "dueDate"
+      ]
+    },
+    {
+      "id": "EVT-024",
+      "eventType": "procedural_deadline.due_soon",
+      "eventVersion": 1,
+      "file": "procedural_deadline.due_soon.v1.schema.json",
+      "emittedWhen": "Prazo processual se aproxima (rotina)",
+      "payloadFields": [
+        "deadlineId",
+        "caseId",
+        "dueDate",
+        "daysLeft"
+      ]
+    },
+    {
+      "id": "EVT-025",
+      "eventType": "document_request.created",
+      "eventVersion": 1,
+      "file": "document_request.created.v1.schema.json",
+      "emittedWhen": "Solicitação criada",
+      "payloadFields": [
+        "requestId",
+        "caseId",
+        "itemCount"
+      ]
+    },
+    {
+      "id": "EVT-026",
+      "eventType": "document_request.sent",
+      "eventVersion": 1,
+      "file": "document_request.sent.v1.schema.json",
+      "emittedWhen": "Solicitação enviada ao cliente",
+      "payloadFields": [
+        "requestId",
+        "caseId",
+        "messageId"
+      ]
+    },
+    {
+      "id": "EVT-027",
+      "eventType": "document_request.reminder_due",
+      "eventVersion": 1,
+      "file": "document_request.reminder_due.v1.schema.json",
+      "emittedWhen": "Lembrete de pendência vence (rotina)",
+      "payloadFields": [
+        "requestId",
+        "caseId",
+        "pendingItems"
+      ]
+    },
+    {
+      "id": "EVT-028",
+      "eventType": "document_request.completed",
+      "eventVersion": 1,
+      "file": "document_request.completed.v1.schema.json",
+      "emittedWhen": "Todos os itens atendidos e validados",
+      "payloadFields": [
+        "requestId",
+        "caseId"
+      ]
+    },
+    {
+      "id": "EVT-029",
+      "eventType": "document_version.uploaded",
+      "eventVersion": 1,
+      "file": "document_version.uploaded.v1.schema.json",
+      "emittedWhen": "Upload concluído (equipe ou portal)",
+      "payloadFields": [
+        "documentId",
+        "versionId",
+        "caseId",
+        "source",
+        "requestItemId"
+      ]
+    },
+    {
+      "id": "EVT-030",
+      "eventType": "document_version.scanned",
+      "eventVersion": 1,
+      "file": "document_version.scanned.v1.schema.json",
+      "emittedWhen": "Varredura concluída",
+      "payloadFields": [
+        "versionId",
+        "scanStatus"
+      ]
+    },
+    {
+      "id": "EVT-031",
+      "eventType": "document_version.processed",
+      "eventVersion": 1,
+      "file": "document_version.processed.v1.schema.json",
+      "emittedWhen": "OCR e classificação concluídos",
+      "payloadFields": [
+        "versionId",
+        "pageCount",
+        "docType",
+        "lowConfidencePages"
+      ]
+    },
+    {
+      "id": "EVT-032",
+      "eventType": "document_version.processing_failed",
+      "eventVersion": 1,
+      "file": "document_version.processing_failed.v1.schema.json",
+      "emittedWhen": "Falha de OCR ou de pipeline",
+      "payloadFields": [
+        "versionId",
+        "stage",
+        "retryable"
+      ]
+    },
+    {
+      "id": "EVT-033",
+      "eventType": "document_version.validated",
+      "eventVersion": 1,
+      "file": "document_version.validated.v1.schema.json",
+      "emittedWhen": "Advogado valida documento",
+      "payloadFields": [
+        "versionId",
+        "caseId"
+      ]
+    },
+    {
+      "id": "EVT-034",
+      "eventType": "document_version.rejected",
+      "eventVersion": 1,
+      "file": "document_version.rejected.v1.schema.json",
+      "emittedWhen": "Advogado rejeita documento",
+      "payloadFields": [
+        "versionId",
+        "caseId",
+        "reasonCode"
+      ]
+    },
+    {
+      "id": "EVT-035",
+      "eventType": "extraction.completed",
+      "eventVersion": 1,
+      "file": "extraction.completed.v1.schema.json",
+      "emittedWhen": "Extração de fatos concluída",
+      "payloadFields": [
+        "runId",
+        "caseId",
+        "factCount"
+      ]
+    },
+    {
+      "id": "EVT-036",
+      "eventType": "fact.reviewed",
+      "eventVersion": 1,
+      "file": "fact.reviewed.v1.schema.json",
+      "emittedWhen": "Advogado aceita ou rejeita fato",
+      "payloadFields": [
+        "factId",
+        "caseId",
+        "decision"
+      ]
+    },
+    {
+      "id": "EVT-037",
+      "eventType": "review.completed",
+      "eventVersion": 1,
+      "file": "review.completed.v1.schema.json",
+      "emittedWhen": "Revisão crítica concluída",
+      "payloadFields": [
+        "runId",
+        "caseId",
+        "findingCounts"
+      ]
+    },
+    {
+      "id": "EVT-038",
+      "eventType": "finding.resolved",
+      "eventVersion": 1,
+      "file": "finding.resolved.v1.schema.json",
+      "emittedWhen": "Achado resolvido ou dispensado",
+      "payloadFields": [
+        "findingId",
+        "caseId",
+        "resolution"
+      ]
+    },
+    {
+      "id": "EVT-039",
+      "eventType": "ai_run.failed",
+      "eventVersion": 1,
+      "file": "ai_run.failed.v1.schema.json",
+      "emittedWhen": "Execução de IA falha",
+      "payloadFields": [
+        "runId",
+        "caseId",
+        "kind",
+        "retryable"
+      ]
+    },
+    {
+      "id": "EVT-040",
+      "eventType": "template.homologated",
+      "eventVersion": 1,
+      "file": "template.homologated.v1.schema.json",
+      "emittedWhen": "Versão de template homologada",
+      "payloadFields": [
+        "templateId",
+        "versionId"
+      ]
+    },
+    {
+      "id": "EVT-041",
+      "eventType": "draft.created",
+      "eventVersion": 1,
+      "file": "draft.created.v1.schema.json",
+      "emittedWhen": "Minuta criada",
+      "payloadFields": [
+        "draftId",
+        "caseId",
+        "templateVersionId"
+      ]
+    },
+    {
+      "id": "EVT-042",
+      "eventType": "draft_version.generated",
+      "eventVersion": 1,
+      "file": "draft_version.generated.v1.schema.json",
+      "emittedWhen": "Versão gerada pela IA",
+      "payloadFields": [
+        "versionId",
+        "draftId",
+        "caseId",
+        "runId"
+      ]
+    },
+    {
+      "id": "EVT-043",
+      "eventType": "draft_version.sealed",
+      "eventVersion": 1,
+      "file": "draft_version.sealed.v1.schema.json",
+      "emittedWhen": "Versão selada (hash e artefatos gerados)",
+      "payloadFields": [
+        "versionId",
+        "draftId",
+        "contentHash"
+      ]
+    },
+    {
+      "id": "EVT-044",
+      "eventType": "draft_version.submitted_for_review",
+      "eventVersion": 1,
+      "file": "draft_version.submitted_for_review.v1.schema.json",
+      "emittedWhen": "Enviada ao advogado",
+      "payloadFields": [
+        "versionId",
+        "draftId",
+        "caseId"
+      ]
+    },
+    {
+      "id": "EVT-045",
+      "eventType": "draft_version.approved",
+      "eventVersion": 1,
+      "file": "draft_version.approved.v1.schema.json",
+      "emittedWhen": "Advogado aprova",
+      "payloadFields": [
+        "versionId",
+        "draftId",
+        "approvalId",
+        "contentHash"
+      ]
+    },
+    {
+      "id": "EVT-046",
+      "eventType": "draft_version.rejected",
+      "eventVersion": 1,
+      "file": "draft_version.rejected.v1.schema.json",
+      "emittedWhen": "Advogado rejeita",
+      "payloadFields": [
+        "versionId",
+        "draftId",
+        "approvalId"
+      ]
+    },
+    {
+      "id": "EVT-047",
+      "eventType": "draft_version.changes_requested",
+      "eventVersion": 1,
+      "file": "draft_version.changes_requested.v1.schema.json",
+      "emittedWhen": "Advogado solicita alterações",
+      "payloadFields": [
+        "versionId",
+        "draftId",
+        "approvalId"
+      ]
+    },
+    {
+      "id": "EVT-048",
+      "eventType": "draft.exported",
+      "eventVersion": 1,
+      "file": "draft.exported.v1.schema.json",
+      "emittedWhen": "Última versão aprovada exportada",
+      "payloadFields": [
+        "exportId",
+        "draftId",
+        "versionId",
+        "artifactHash"
+      ]
+    },
+    {
+      "id": "EVT-049",
+      "eventType": "message.queued",
+      "eventVersion": 1,
+      "file": "message.queued.v1.schema.json",
+      "emittedWhen": "Mensagem aceita pelo portão",
+      "payloadFields": [
+        "messageId",
+        "caseId",
+        "channel"
+      ]
+    },
+    {
+      "id": "EVT-050",
+      "eventType": "message.blocked",
+      "eventVersion": 1,
+      "file": "message.blocked.v1.schema.json",
+      "emittedWhen": "Portão recusou",
+      "payloadFields": [
+        "messageId",
+        "reason"
+      ]
+    },
+    {
+      "id": "EVT-051",
+      "eventType": "message.sent",
+      "eventVersion": 1,
+      "file": "message.sent.v1.schema.json",
+      "emittedWhen": "Aceita pelo provedor",
+      "payloadFields": [
+        "messageId"
+      ]
+    },
+    {
+      "id": "EVT-052",
+      "eventType": "message.delivered",
+      "eventVersion": 1,
+      "file": "message.delivered.v1.schema.json",
+      "emittedWhen": "Entrega confirmada",
+      "payloadFields": [
+        "messageId"
+      ]
+    },
+    {
+      "id": "EVT-053",
+      "eventType": "message.read",
+      "eventVersion": 1,
+      "file": "message.read.v1.schema.json",
+      "emittedWhen": "Leitura confirmada",
+      "payloadFields": [
+        "messageId"
+      ]
+    },
+    {
+      "id": "EVT-054",
+      "eventType": "message.failed",
+      "eventVersion": 1,
+      "file": "message.failed.v1.schema.json",
+      "emittedWhen": "Falha de envio",
+      "payloadFields": [
+        "messageId",
+        "errorClass",
+        "retryable"
+      ]
+    },
+    {
+      "id": "EVT-055",
+      "eventType": "message.received",
+      "eventVersion": 1,
+      "file": "message.received.v1.schema.json",
+      "emittedWhen": "Mensagem recebida do contato",
+      "payloadFields": [
+        "inboundId",
+        "clientId",
+        "hasMedia"
+      ]
+    },
+    {
+      "id": "EVT-056",
+      "eventType": "messaging.opt_out",
+      "eventVersion": 1,
+      "file": "messaging.opt_out.v1.schema.json",
+      "emittedWhen": "Contato pediu descadastro",
+      "payloadFields": [
+        "clientId",
+        "channel"
+      ]
+    },
+    {
+      "id": "EVT-057",
+      "eventType": "fee_agreement.created",
+      "eventVersion": 1,
+      "file": "fee_agreement.created.v1.schema.json",
+      "emittedWhen": "Contrato de honorários criado",
+      "payloadFields": [
+        "agreementId",
+        "caseId"
+      ]
+    },
+    {
+      "id": "EVT-058",
+      "eventType": "installment.overdue",
+      "eventVersion": 1,
+      "file": "installment.overdue.v1.schema.json",
+      "emittedWhen": "Parcela vence sem pagamento (rotina)",
+      "payloadFields": [
+        "installmentId",
+        "caseId"
+      ]
+    },
+    {
+      "id": "EVT-059",
+      "eventType": "payment.recorded",
+      "eventVersion": 1,
+      "file": "payment.recorded.v1.schema.json",
+      "emittedWhen": "Pagamento lançado",
+      "payloadFields": [
+        "paymentId",
+        "installmentId"
+      ]
+    },
+    {
+      "id": "EVT-060",
+      "eventType": "quota.threshold_reached",
+      "eventVersion": 1,
+      "file": "quota.threshold_reached.v1.schema.json",
+      "emittedWhen": "Consumo atinge limiar da franquia",
+      "payloadFields": [
+        "metric",
+        "percent"
+      ]
+    },
+    {
+      "id": "EVT-061",
+      "eventType": "quota.exceeded",
+      "eventVersion": 1,
+      "file": "quota.exceeded.v1.schema.json",
+      "emittedWhen": "Franquia esgotada",
+      "payloadFields": [
+        "metric",
+        "resetAt"
+      ]
+    },
+    {
+      "id": "EVT-062",
+      "eventType": "plan.changed",
+      "eventVersion": 1,
+      "file": "plan.changed.v1.schema.json",
+      "emittedWhen": "Plano muda",
+      "payloadFields": [
+        "fromPlan",
+        "toPlan"
+      ]
+    },
+    {
+      "id": "EVT-063",
+      "eventType": "api_key.created",
+      "eventVersion": 1,
+      "file": "api_key.created.v1.schema.json",
+      "emittedWhen": "Chave criada",
+      "payloadFields": [
+        "keyId",
+        "scopes"
+      ]
+    },
+    {
+      "id": "EVT-064",
+      "eventType": "api_key.revoked",
+      "eventVersion": 1,
+      "file": "api_key.revoked.v1.schema.json",
+      "emittedWhen": "Chave revogada",
+      "payloadFields": [
+        "keyId"
+      ]
+    },
+    {
+      "id": "EVT-065",
+      "eventType": "support_grant.created",
+      "eventVersion": 1,
+      "file": "support_grant.created.v1.schema.json",
+      "emittedWhen": "Acesso de suporte concedido",
+      "payloadFields": [
+        "grantId",
+        "expiresAt"
+      ]
+    },
+    {
+      "id": "EVT-066",
+      "eventType": "audit.seal_created",
+      "eventVersion": 1,
+      "file": "audit.seal_created.v1.schema.json",
+      "emittedWhen": "Selo da cadeia de auditoria criado",
+      "payloadFields": [
+        "sealId",
+        "fromSeq",
+        "toSeq"
+      ]
+    },
+    {
+      "id": "EVT-067",
+      "eventType": "audit.verification_failed",
+      "eventVersion": 1,
+      "file": "audit.verification_failed.v1.schema.json",
+      "emittedWhen": "Verificação detecta quebra de cadeia",
+      "payloadFields": [
+        "verificationId",
+        "firstBadSeq"
+      ]
+    },
+    {
+      "id": "EVT-068",
+      "eventType": "portal_link.redeemed",
+      "eventVersion": 1,
+      "file": "portal_link.redeemed.v1.schema.json",
+      "emittedWhen": "Link do portal resgatado",
+      "payloadFields": [
+        "linkId",
+        "clientId"
+      ]
+    },
+    {
+      "id": "EVT-069",
+      "eventType": "portal_link.locked",
+      "eventVersion": 1,
+      "file": "portal_link.locked.v1.schema.json",
+      "emittedWhen": "Link bloqueado por tentativas",
+      "payloadFields": [
+        "linkId"
+      ]
+    }
+  ]
+}

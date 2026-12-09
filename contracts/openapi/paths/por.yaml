@@ -1,0 +1,440 @@
+# Modulo POR - Portal do cliente (doc 05 secao 11/12). Gerado a partir do catalogo EP-POR-nnn.
+/v1/portal/cases:
+  get:
+    operationId: EP-POR-001
+    summary: Casos autorizados ao cliente
+    tags:
+    - POR
+    description: 'Casos autorizados ao cliente
+
+
+      Catalogo EP-POR-001 (doc 05). Papeis padrao: contato do portal.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: PortalCase.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags: []
+    x-actor-types:
+    - client
+    x-ri: []
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: PortalCase.'
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PortalCasePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/cases/{caseId}:
+  get:
+    operationId: EP-POR-002
+    summary: Resumo permitido ao cliente (etapa, pendências)
+    tags:
+    - POR
+    description: 'Resumo permitido ao cliente (etapa, pendências); sem anotações internas
+
+
+      Catalogo EP-POR-002 (doc 05). Papeis padrao: contato do portal.
+
+
+      LACUNA/VERIFICAR: DTO inferido/incompleto: PortalCase.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags: []
+    x-actor-types:
+    - client
+    x-ri: []
+    x-status: verificar
+    x-gap: 'DTO inferido/incompleto: PortalCase.'
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_caseId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PortalCase
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/requests:
+  get:
+    operationId: EP-POR-003
+    summary: Solicitações pendentes
+    tags:
+    - POR
+    description: 'Solicitações pendentes
+
+
+      Catalogo EP-POR-003 (doc 05). Papeis padrao: contato do portal.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags: []
+    x-actor-types:
+    - client
+    x-ri: []
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentRequestPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/requests/{requestId}:
+  get:
+    operationId: EP-POR-004
+    summary: Itens da solicitação
+    tags:
+    - POR
+    description: 'Itens da solicitação
+
+
+      Catalogo EP-POR-004 (doc 05). Papeis padrao: contato do portal.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags: []
+    x-actor-types:
+    - client
+    x-ri: []
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_requestId
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentRequest
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/requests/{requestId}/items/{itemId}/uploads:
+  post:
+    operationId: EP-POR-005
+    summary: Fase 1 do upload do cliente (exige `can_upload`)
+    tags:
+    - POR
+    description: 'Fase 1 do upload do cliente (exige `can_upload`)
+
+
+      Catalogo EP-POR-005 (doc 05). Papeis padrao: contato do portal.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags:
+    - I
+    x-actor-types:
+    - client
+    x-idempotent: true
+    x-ri: []
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_requestId
+    - $ref: ../components/parameters.yaml#/P_itemId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/UploadInitRequest
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UploadInitResponse
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '402':
+        $ref: ../components/responses.yaml#/QuotaExceeded
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '413':
+        $ref: ../components/responses.yaml#/PayloadTooLarge
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/uploads/{uploadId}/complete:
+  post:
+    operationId: EP-POR-006
+    summary: Fase 2
+    tags:
+    - POR
+    description: 'Fase 2; gera `document_version.uploaded` (AUT-003)
+
+
+      Catalogo EP-POR-006 (doc 05). Papeis padrao: contato do portal.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags:
+    - I
+    x-actor-types:
+    - client
+    x-idempotent: true
+    x-ri: []
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_uploadId
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DocumentVersion
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/messages:
+  get:
+    operationId: EP-POR-007
+    summary: Mensagens visíveis ao cliente
+    tags:
+    - POR
+    description: 'Mensagens visíveis ao cliente
+
+
+      Catalogo EP-POR-007 (doc 05). Papeis padrao: contato do portal.
+
+
+      LACUNA/VERIFICAR: Formato nao definido.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags: []
+    x-actor-types:
+    - client
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato nao definido. DTO inferido/incompleto: PortalMessage.'
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PortalMessagePage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/portal/consents:
+  post:
+    operationId: EP-POR-008
+    summary: Cliente registra ou revoga consentimento
+    tags:
+    - POR
+    description: 'Cliente registra ou revoga consentimento
+
+
+      Catalogo EP-POR-008 (doc 05). Papeis padrao: contato do portal.
+
+
+      Desvio registrado (PEND-V-77/PEND-V-68): responde 501 enquanto a base legal/consentimento nao for decidida pela fundadora.'
+    x-module: POR
+    x-roles: contato do portal
+    x-flags:
+    - I
+    x-actor-types:
+    - client
+    x-idempotent: true
+    x-ri:
+    - RI-5
+    security:
+    - portalSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/PortalConsentCreate
+    responses:
+      '201':
+        description: Criado; Location aponta o recurso (REQ-API-010).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ConsentEvent
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '501':
+        $ref: ../components/responses.yaml#/NotImplemented
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

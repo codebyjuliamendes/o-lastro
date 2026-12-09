@@ -1,0 +1,17 @@
+{
+  "name": "plataforma-juridica-web",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Front: componentes do design system (Figma 0e8ntlr5hqQFG79Ka0Y81z). Sem telas (CLAUDE.md §8.2).",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "dependencies": {
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "6.0.3"
+  }
+}

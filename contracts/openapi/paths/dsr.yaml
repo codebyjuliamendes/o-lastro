@@ -1,0 +1,445 @@
+# Modulo DSR - Solicitações de titulares (LGPD art. 18). T5-025 (US-22-04; SCR-118). FORA do catálogo EP-xxx do doc 05: operações DSR-001..007 (PEND-V-93).
+/v1/data-subject-requests:
+  get:
+    operationId: DSR-001
+    summary: 'Fila de solicitações de titulares'
+    tags:
+    - DSR
+    description: 'Fila por prazo (due_at); filtros por estado, tipo e atraso'
+    x-module: DSR
+    x-permission: privacy.manage
+    x-roles: owner, admin
+    x-flags: [S]
+    x-human-decision: false
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: 'Operação fora do catálogo do doc 05 (T5-025: VERIFICAR fila de pedidos de titulares, doc 10 SCR-118); divergência aditiva registrada em PEND-V-93.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - name: filter[status]
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Lista separada por vírgula (REQ-API-012).
+    - name: filter[kind]
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Lista separada por vírgula (REQ-API-012).
+    - name: filter[overdue]
+      in: query
+      required: false
+      schema:
+        type: string
+      description: Lista separada por vírgula (REQ-API-012).
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataSubjectRequestPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  post:
+    operationId: DSR-002
+    summary: 'Registra solicitação de titular'
+    tags:
+    - DSR
+    description: 'Registra pedido (acesso, correção, eliminação...). Documento do titular só vira HMAC e últimos 4; prazo padrão de 15 dias (VERIFICAR SEC-LGPD-020)'
+    x-module: DSR
+    x-permission: privacy.manage
+    x-roles: owner, admin
+    x-flags: [S, H, U, I]
+    x-human-decision: true
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: 'Operação fora do catálogo do doc 05 (T5-025: VERIFICAR fila de pedidos de titulares, doc 10 SCR-118); divergência aditiva registrada em PEND-V-93.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DataSubjectRequestCreate
+    responses:
+      '201':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Location:
+            $ref: ../components/headers.yaml#/Location
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataSubjectRequest
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/data-subject-requests/{requestId}:
+  get:
+    operationId: DSR-003
+    summary: 'Detalhe: itens localizados, linha do tempo e exceções de retenção'
+    tags:
+    - DSR
+    description: 'Relatório de localização do que o ATOR enxerga (completeness=visible_to_actor), com notas de retenção'
+    x-module: DSR
+    x-permission: privacy.manage
+    x-roles: owner, admin
+    x-flags: [S]
+    x-human-decision: false
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: 'Operação fora do catálogo do doc 05 (T5-025: VERIFICAR fila de pedidos de titulares, doc 10 SCR-118); divergência aditiva registrada em PEND-V-93.'
+    security:
+    - staffSession: []
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataSubjectRequestDetail
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/data-subject-requests/{requestId}/locate:
+  post:
+    operationId: DSR-004
+    summary: 'Localiza onde o titular aparece (clientes, partes, contatos, casos, documentos)'
+    tags:
+    - DSR
+    description: 'Só referências, sem copiar dado pessoal; repetir acrescenta o novo e preserva decisões. Sinaliza impedimentos de retenção (caso ativo, guarda legal)'
+    x-module: DSR
+    x-permission: privacy.manage
+    x-roles: owner, admin
+    x-flags: [S, H]
+    x-human-decision: true
+    x-ri:
+    - RI-5
+    x-status: verificar
+    x-gap: 'Operação fora do catálogo do doc 05 (T5-025: VERIFICAR fila de pedidos de titulares, doc 10 SCR-118); divergência aditiva registrada em PEND-V-93.'
+    security:
+    - staffSession: []
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataSubjectRequestDetail
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/data-subject-requests/{requestId}/verify-identity:
+  post:
+    operationId: DSR-005
+    summary: 'Registra a verificação de identidade do titular (ato humano)'
+    tags:
+    - DSR
+    description: 'Carimbo do próprio usuário (gravado pelo banco); uma única vez; exige método e referência de evidência (sem CPF/telefone em claro); para acesso, portabilidade, eliminação e anonimização, quatro olhos: quem verifica não pode ser quem registrou o pedido'
+    x-module: DSR
+    x-permission: privacy.manage
+    x-roles: owner, admin
+    x-flags: [S, H]
+    x-human-decision: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'Operação fora do catálogo do doc 05 (T5-025: VERIFICAR fila de pedidos de titulares, doc 10 SCR-118); divergência aditiva registrada em PEND-V-93.'
+    security:
+    - staffSession: []
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DataSubjectRequestVerifyIdentity
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataSubjectRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/data-subject-requests/{requestId}/items/{itemId}/decision:
+  post:
+    operationId: DSR-006
+    summary: 'Decide o item localizado (ato humano)'
+    tags:
+    - DSR
+    description: 'included_in_response, excluded_not_subject, retained, correction_applied ou eligible_for_erasure; retido/excluído exige justificativa; item com impedimento de retenção nunca é elegível à eliminação. If-Match = rowVersion do ITEM'
+    x-module: DSR
+    x-permission: privacy.manage
+    x-roles: owner, admin
+    x-flags: [S, H]
+    x-human-decision: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'Operação fora do catálogo do doc 05 (T5-025: VERIFICAR fila de pedidos de titulares, doc 10 SCR-118); divergência aditiva registrada em PEND-V-93.'
+    security:
+    - staffSession: []
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: itemId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DataSubjectRequestItemDecision
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataSubjectRequestItem
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/data-subject-requests/{requestId}/answer:
+  post:
+    operationId: DSR-007
+    summary: 'Responde a solicitação (ato humano)'
+    tags:
+    - DSR
+    description: 'Cumprir exige identidade verificada e nenhum item pendente; negativa por retenção/encaminhamento ao controlador não exige. Encerrada é imutável. Eliminação/anonimização não são executadas por esta rota (PEND-V-93)'
+    x-module: DSR
+    x-permission: privacy.manage
+    x-roles: owner, admin
+    x-flags: [S, H, U, I]
+    x-human-decision: true
+    x-ri:
+    - RI-1
+    x-status: verificar
+    x-gap: 'Operação fora do catálogo do doc 05 (T5-025: VERIFICAR fila de pedidos de titulares, doc 10 SCR-118); divergência aditiva registrada em PEND-V-93.'
+    security:
+    - staffSession: []
+    parameters:
+    - name: requestId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - $ref: ../components/parameters.yaml#/IfMatch
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyRequired
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DataSubjectRequestAnswer
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          ETag:
+            $ref: ../components/headers.yaml#/ETag
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataSubjectRequest
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '412':
+        $ref: ../components/responses.yaml#/PreconditionFailed
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '428':
+        $ref: ../components/responses.yaml#/PreconditionRequired
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

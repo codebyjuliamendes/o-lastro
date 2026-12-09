@@ -1,0 +1,214 @@
+# Modulo IND - Indicadores (doc 05 secao 11/12). Gerado a partir do catalogo EP-IND-nnn.
+/v1/indicators:
+  get:
+    operationId: EP-IND-001
+    summary: Catálogo de indicadores
+    tags:
+    - IND
+    description: 'Catálogo de indicadores
+
+
+      Catalogo EP-IND-001 (doc 05). Permissao: `indicator.read`. Papeis padrao: owner, admin, lawyer, viewer.
+
+
+      LACUNA/VERIFICAR: Formato nao definido.'
+    x-module: IND
+    x-permission: indicator.read
+    x-roles: owner, admin, lawyer, viewer
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato nao definido. DTO inferido/incompleto: IndicatorCatalogItem.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/IndicatorCatalogItemPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/indicators/{code}:
+  get:
+    operationId: EP-IND-002
+    summary: Série do indicador (janela e granularidade)
+    tags:
+    - IND
+    description: 'Série do indicador (janela e granularidade)
+
+
+      Catalogo EP-IND-002 (doc 05). Permissao: `indicator.read`. Papeis padrao: owner, admin, lawyer, viewer.
+
+
+      LACUNA/VERIFICAR: Janela/granularidade: nomes e valores nao definidos.'
+    x-module: IND
+    x-permission: indicator.read
+    x-roles: owner, admin, lawyer, viewer
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Janela/granularidade: nomes e valores nao definidos. DTO inferido/incompleto: IndicatorSeries.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_code
+    - name: filter[from]
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+    - name: filter[to]
+      in: query
+      required: false
+      schema:
+        type: string
+        format: date-time
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+    - name: granularity
+      in: query
+      required: false
+      schema:
+        type: array
+        items:
+          type: string
+      description: Filtro documentado (REQ-API-012); lista separada por virgula. Nome inferido da descricao do catalogo.
+      style: form
+      explode: false
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/IndicatorSeries
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/dashboards/overview:
+  get:
+    operationId: EP-IND-003
+    summary: Painel geral do escritório
+    tags:
+    - IND
+    description: 'Painel geral do escritório
+
+
+      Catalogo EP-IND-003 (doc 05). Permissao: `indicator.read`. Papeis padrao: owner, admin, lawyer, viewer.
+
+
+      LACUNA/VERIFICAR: Formato nao definido.'
+    x-module: IND
+    x-permission: indicator.read
+    x-roles: owner, admin, lawyer, viewer
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato nao definido. DTO inferido/incompleto: Dashboard.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Dashboard
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/dashboards/productivity:
+  get:
+    operationId: EP-IND-004
+    summary: Produtividade por membro (somente para `owner`, `admin`, `lawyer`)
+    tags:
+    - IND
+    description: 'Produtividade por membro (somente para `owner`, `admin`, `lawyer`)
+
+
+      Catalogo EP-IND-004 (doc 05). Permissao: `indicator.read`. Papeis padrao: owner, admin, lawyer, viewer.
+
+
+      LACUNA/VERIFICAR: Formato nao definido.'
+    x-module: IND
+    x-permission: indicator.read
+    x-roles: owner, admin, lawyer, viewer
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Formato nao definido. DTO inferido/incompleto: Dashboard.'
+    security:
+    - staffSession: []
+    - apiKey: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Dashboard
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable

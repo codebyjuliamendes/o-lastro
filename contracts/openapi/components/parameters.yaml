@@ -1,0 +1,336 @@
+RequestId:
+  name: X-Request-Id
+  in: header
+  required: false
+  description: Gerado pelo servidor se ausente; ecoado na resposta, em logs e em audit.events.request_id (REQ-API-009).
+  schema:
+    type: string
+IdempotencyKeyRequired:
+  name: Idempotency-Key
+  in: header
+  required: true
+  description: '8 a 128 caracteres, UUID recomendado. Obrigatorio em endpoints marcados I (REQ-API-040); ausente:
+    400 idempotency_key_required. Mesma chave e mesmo pedido repete a resposta (Idempotency-Replayed: true); pedido
+    diferente: 422 idempotency_key_reused; em execucao: 409 idempotency_in_progress.'
+  schema:
+    type: string
+    minLength: 8
+    maxLength: 128
+IdempotencyKeyOptional:
+  name: Idempotency-Key
+  in: header
+  required: false
+  description: Opcional nos demais POST (REQ-API-040).
+  schema:
+    type: string
+    minLength: 8
+    maxLength: 128
+IfMatch:
+  name: If-Match
+  in: header
+  required: true
+  description: 'ETag fraco do recurso: W/"<rowVersion>" (REQ-API-008). Ausente: 428; divergente: 412 precondition_failed.'
+  schema:
+    type: string
+    examples:
+    - W/"7"
+Limit:
+  name: limit
+  in: query
+  required: false
+  description: Padrao 25, maximo 100 (valores iniciais propostos, OPEN-API-018).
+  schema:
+    type: integer
+    minimum: 1
+    maximum: 100
+    default: 25
+Cursor:
+  name: cursor
+  in: query
+  required: false
+  description: 'Cursor opaco; invalido ou de outra ordenacao: 400 invalid_cursor (REQ-API-054).'
+  schema:
+    type: string
+Q:
+  name: q
+  in: query
+  required: false
+  description: Busca textual (REQ-API-012).
+  schema:
+    type: string
+P_accountId:
+  name: accountId
+  in: path
+  required: true
+  description: Identificador (accountId).
+  schema:
+    type: string
+    format: uuid
+P_caseId:
+  name: caseId
+  in: path
+  required: true
+  description: 'Caso (escopo de caso S: 404 se fora do escopo).'
+  schema:
+    type: string
+    format: uuid
+P_clauseId:
+  name: clauseId
+  in: path
+  required: true
+  description: Identificador (clauseId).
+  schema:
+    type: string
+    format: uuid
+P_clientId:
+  name: clientId
+  in: path
+  required: true
+  description: Identificador (clientId).
+  schema:
+    type: string
+    format: uuid
+P_code:
+  name: code
+  in: path
+  required: true
+  description: Identificador (code).
+  schema:
+    type: string
+P_contactId:
+  name: contactId
+  in: path
+  required: true
+  description: Identificador (contactId).
+  schema:
+    type: string
+    format: uuid
+P_deliveryId:
+  name: deliveryId
+  in: path
+  required: true
+  description: Identificador (deliveryId).
+  schema:
+    type: string
+    format: uuid
+P_documentId:
+  name: documentId
+  in: path
+  required: true
+  description: Identificador (documentId).
+  schema:
+    type: string
+    format: uuid
+P_draftId:
+  name: draftId
+  in: path
+  required: true
+  description: Identificador (draftId).
+  schema:
+    type: string
+    format: uuid
+P_eventId:
+  name: eventId
+  in: path
+  required: true
+  description: Identificador (eventId).
+  schema:
+    type: string
+    format: uuid
+P_exportId:
+  name: exportId
+  in: path
+  required: true
+  description: Identificador (exportId).
+  schema:
+    type: string
+    format: uuid
+P_factId:
+  name: factId
+  in: path
+  required: true
+  description: Identificador (factId).
+  schema:
+    type: string
+    format: uuid
+P_findingId:
+  name: findingId
+  in: path
+  required: true
+  description: Identificador (findingId).
+  schema:
+    type: string
+    format: uuid
+P_grantId:
+  name: grantId
+  in: path
+  required: true
+  description: Identificador (grantId).
+  schema:
+    type: string
+    format: uuid
+P_id:
+  name: id
+  in: path
+  required: true
+  description: Identificador do recurso do caminho.
+  schema:
+    type: string
+    format: uuid
+P_itemId:
+  name: itemId
+  in: path
+  required: true
+  description: Identificador (itemId).
+  schema:
+    type: string
+    format: uuid
+P_keyId:
+  name: keyId
+  in: path
+  required: true
+  description: Identificador (keyId).
+  schema:
+    type: string
+    format: uuid
+P_memberId:
+  name: memberId
+  in: path
+  required: true
+  description: Identificador (memberId).
+  schema:
+    type: string
+    format: uuid
+P_messageId:
+  name: messageId
+  in: path
+  required: true
+  description: Identificador (messageId).
+  schema:
+    type: string
+    format: uuid
+P_name:
+  name: name
+  in: path
+  required: true
+  description: Identificador (name).
+  schema:
+    type: string
+P_operationId:
+  name: operationId
+  in: path
+  required: true
+  description: Identificador (operationId).
+  schema:
+    type: string
+    format: uuid
+P_otherVersionId:
+  name: otherVersionId
+  in: path
+  required: true
+  description: Identificador (otherVersionId).
+  schema:
+    type: string
+    format: uuid
+P_pageNo:
+  name: pageNo
+  in: path
+  required: true
+  description: Identificador (pageNo).
+  schema:
+    type: integer
+    minimum: 1
+P_partyId:
+  name: partyId
+  in: path
+  required: true
+  description: Identificador (partyId).
+  schema:
+    type: string
+    format: uuid
+P_requestId:
+  name: requestId
+  in: path
+  required: true
+  description: Identificador (requestId).
+  schema:
+    type: string
+    format: uuid
+P_role:
+  name: role
+  in: path
+  required: true
+  description: Identificador (role).
+  schema:
+    $ref: ../components/schemas.yaml#/MemberRole
+P_runId:
+  name: runId
+  in: path
+  required: true
+  description: Identificador (runId).
+  schema:
+    type: string
+    format: uuid
+P_stepId:
+  name: stepId
+  in: path
+  required: true
+  description: Identificador (stepId).
+  schema:
+    type: string
+    format: uuid
+P_taskId:
+  name: taskId
+  in: path
+  required: true
+  description: Identificador (taskId).
+  schema:
+    type: string
+    format: uuid
+P_templateId:
+  name: templateId
+  in: path
+  required: true
+  description: Identificador (templateId).
+  schema:
+    type: string
+    format: uuid
+P_tenantId:
+  name: tenantId
+  in: path
+  required: true
+  description: Identificador (tenantId).
+  schema:
+    type: string
+    format: uuid
+P_token:
+  name: token
+  in: path
+  required: true
+  description: 'Segredo no caminho (lacuna: vaza em logs de acesso).'
+  schema:
+    type: string
+P_uploadId:
+  name: uploadId
+  in: path
+  required: true
+  description: Identificador (uploadId).
+  schema:
+    type: string
+    format: uuid
+P_versionId:
+  name: versionId
+  in: path
+  required: true
+  description: Identificador (versionId).
+  schema:
+    type: string
+    format: uuid
+P_workflowId:
+  name: workflowId
+  in: path
+  required: true
+  description: Identificador (workflowId).
+  schema:
+    type: string
+    format: uuid

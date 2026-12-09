@@ -1,0 +1,38 @@
+ETag:
+  description: W/"<rowVersion>" do recurso (REQ-API-008).
+  schema:
+    type: string
+Location:
+  description: URI do recurso criado (201) ou /v1/operations/{id} (202) (REQ-API-010).
+  schema:
+    type: string
+XRequestId:
+  description: Ecoa X-Request-Id (REQ-API-009).
+  schema:
+    type: string
+RetryAfter:
+  description: Segundos ate nova tentativa.
+  schema:
+    type: integer
+IdempotencyReplayed:
+  description: true quando a resposta e repeticao de uma chave ja concluida (REQ-API-042).
+  schema:
+    type: string
+    enum:
+    - 'true'
+WwwAuthenticate:
+  description: 'Em step_up_required: Bearer error="insufficient_user_authentication" (doc 05 secao 4.2; OPEN-API-004).'
+  schema:
+    type: string
+RateLimitLimit:
+  description: Cabecalho proprio X-RateLimit-Limit (REQ-API-121; padrao IETF em evolucao, OPEN-API-014).
+  schema:
+    type: integer
+RateLimitRemaining:
+  description: X-RateLimit-Remaining.
+  schema:
+    type: integer
+RateLimitReset:
+  description: X-RateLimit-Reset.
+  schema:
+    type: integer

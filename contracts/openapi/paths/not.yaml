@@ -1,0 +1,227 @@
+# Modulo NOT - Notificações (doc 05 secao 11/12). Gerado a partir do catalogo EP-NOT-nnn.
+/v1/notifications:
+  get:
+    operationId: EP-NOT-001
+    summary: Notificações do usuário
+    tags:
+    - NOT
+    description: 'Notificações do usuário
+
+
+      Catalogo EP-NOT-001 (doc 05). Papeis padrao: o próprio usuário.'
+    x-module: NOT
+    x-roles: o próprio usuário
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/Limit
+    - $ref: ../components/parameters.yaml#/Cursor
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/NotificationPage
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/notifications/{id}/read:
+  post:
+    operationId: EP-NOT-002
+    summary: Marca como lida
+    tags:
+    - NOT
+    description: 'Marca como lida
+
+
+      Catalogo EP-NOT-002 (doc 05). Papeis padrao: o próprio usuário.'
+    x-module: NOT
+    x-roles: o próprio usuário
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/P_id
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Notification
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '404':
+        $ref: ../components/responses.yaml#/NotFound
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/notifications/read-all:
+  post:
+    operationId: EP-NOT-003
+    summary: Marca todas como lidas
+    tags:
+    - NOT
+    description: 'Marca todas como lidas
+
+
+      Catalogo EP-NOT-003 (doc 05). Papeis padrao: o próprio usuário.'
+    x-module: NOT
+    x-roles: o próprio usuário
+    x-flags: []
+    x-ri: []
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/IdempotencyKeyOptional
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '204':
+        description: Sucesso sem corpo.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+/v1/notification-preferences:
+  get:
+    operationId: EP-NOT-004
+    summary: Preferências por tipo e canal
+    tags:
+    - NOT
+    description: 'Preferências por tipo e canal
+
+
+      Catalogo EP-NOT-004 (doc 05). Papeis padrao: o próprio usuário.
+
+
+      LACUNA/VERIFICAR: Sem DTO.'
+    x-module: NOT
+    x-roles: o próprio usuário
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Sem DTO. DTO inferido/incompleto: NotificationPreferences.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/NotificationPreferences
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
+  put:
+    operationId: EP-NOT-005
+    summary: Atualiza preferências
+    tags:
+    - NOT
+    description: 'Atualiza preferências
+
+
+      Catalogo EP-NOT-005 (doc 05). Papeis padrao: o próprio usuário.
+
+
+      LACUNA/VERIFICAR: Sem DTO.'
+    x-module: NOT
+    x-roles: o próprio usuário
+    x-flags: []
+    x-ri: []
+    x-status: verificar
+    x-gap: 'Sem DTO. DTO inferido/incompleto: NotificationPreferences, NotificationPreferences.'
+    security:
+    - staffSession: []
+    parameters:
+    - $ref: ../components/parameters.yaml#/RequestId
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/NotificationPreferences
+    responses:
+      '200':
+        description: Sucesso.
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/NotificationPreferences
+      '400':
+        $ref: ../components/responses.yaml#/BadRequest
+      '401':
+        $ref: ../components/responses.yaml#/Unauthenticated
+      '403':
+        $ref: ../components/responses.yaml#/Forbidden
+      '409':
+        $ref: ../components/responses.yaml#/Conflict
+      '415':
+        $ref: ../components/responses.yaml#/UnsupportedMediaType
+      '422':
+        $ref: ../components/responses.yaml#/Unprocessable
+      '429':
+        $ref: ../components/responses.yaml#/RateLimited
+      '500':
+        $ref: ../components/responses.yaml#/InternalError
+      '503':
+        $ref: ../components/responses.yaml#/ServiceUnavailable
