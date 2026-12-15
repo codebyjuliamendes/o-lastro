@@ -35,6 +35,8 @@ const SPEC: Record<string, { section: string; icon: string; label?: string; rank
   '/mobile': { section: 'Demonstração', icon: 'phone', label: 'Hoje no celular', rank: 1 },
   '/portal': { section: 'Demonstração', icon: 'external', rank: 2 },
 };
+/** Administração e Privacidade são configuração: ficam no menu do perfil, não na navegação de trabalho. */
+const SETTINGS_GROUPS = ['Administração', 'Privacidade'];
 const SECTION_ORDER = ['Hoje', 'Conferir e aprovar', 'Clientes', 'Modelos', 'Gestão', 'Administração', 'Plataforma', 'Privacidade', 'Demonstração'];
 const iconFor = (path: string, group: string): string => SPEC[path]?.icon ?? (group === 'Administração' ? (path.includes('usuarios') ? 'users' : path.includes('escritorio') ? 'building' : path.includes('ia') ? 'sparkles' : 'list') : group === 'Plataforma' ? 'server' : group === 'Privacidade' ? 'lock' : 'dot');
 
@@ -59,7 +61,7 @@ export function AppShell() {
     type Item = { route: RouteDef; label: string; icon: string; rank: number };
     const prim: Item[] = [];
     const grp = new Map<string, Item[]>();
-    for (const r of ROUTES.filter((x) => x.nav && x.roles.includes(me.role) && x.path !== '/casos/novo')) {
+    for (const r of ROUTES.filter((x) => x.nav && x.roles.includes(me.role) && x.path !== '/casos/novo' && !SETTINGS_GROUPS.includes(x.nav.group))) {
       const s = SPEC[r.path];
       const item: Item = { route: r, label: s?.label ?? r.nav!.label, icon: iconFor(r.path, r.nav!.group), rank: s?.rank ?? 50 + (r.nav!.order ?? 0) / 1000 };
       if (s?.primary) prim.push(item);
@@ -71,6 +73,10 @@ export function AppShell() {
       groups: [...grp.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([k, v]) => ({ name: k, items: v.sort((a, b) => a.rank - b.rank) })),
     };
   }, [me.role]);
+  const settings = useMemo(
+    () => ROUTES.filter((x) => x.nav && x.roles.includes(me.role) && SETTINGS_GROUPS.includes(x.nav.group)).sort((a, b) => SETTINGS_GROUPS.indexOf(a.nav!.group) - SETTINGS_GROUPS.indexOf(b.nav!.group) || (a.nav!.order ?? 0) - (b.nav!.order ?? 0)),
+    [me.role],
+  );
   const canNewCase = ROUTES.some((r) => r.path === '/casos/novo' && r.roles.includes(me.role));
   const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
@@ -86,8 +92,13 @@ export function AppShell() {
   const allowed = hit?.route.roles.includes(me.role) ?? false;
   const [navOpen, setNavOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
+  const [settingsOpen, setSettingsOpen] = useState(false);
+  const [signedOut, setSignedOut] = useState(false);
   const userRef = useRef<HTMLDivElement>(null);
-  useEffect(() => setNavOpen(false), [path]);
+  useEffect(() => {
+    setNavOpen(false);
+    setUserOpen(false);
+  }, [path]);
   useEffect(() => {
     if (hit && !allowed) navigate(homeFor(me.role, ROUTES));
   }, [hit, allowed, me.role]);
@@ -103,7 +114,43 @@ export function AppShell() {
     };
   }, [userOpen]);
 
+  const enter = (id: string) => {
+    switchUser(id);
+    setSignedOut(false);
+    navigate(homeFor(state.members.find((m) => m.id === id)?.role ?? 'adv', ROUTES));
+  };
   const isActive = (p: string) => path === p || path.startsWith(`${p}/`);
+
+  if (signedOut) {
+    return (
+      <main className="app-signedout" id="conteudo">
+        <div className="app-card app-signedout__card">
+          <span className="app-brand__mark" aria-hidden="true">
+            L
+          </span>
+          <h1 className="app-h1">Você saiu do Lastro</h1>
+          <p className="app-sub">Demonstração com dados sintéticos: não há senha. Escolha com qual perfil entrar.</p>
+          <ul className="app-signedout__list">
+            {state.members
+              .filter((m) => m.active)
+              .map((m) => (
+                <li key={m.id}>
+                  <button type="button" className="app-user__btn app-signedout__btn" onClick={() => enter(m.id)}>
+                    <span className="app-avatar" aria-hidden="true">
+                      {initials(m.name)}
+                    </span>
+                    <span className="app-user__who">
+                      <strong>{m.name}</strong>
+                      <span>{ROLE_LABEL[m.role]}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+          </ul>
+        </div>
+      </main>
+    );
+  }
 
   return (
     <div className="app-shell">
@@ -193,42 +240,90 @@ export function AppShell() {
             </button>
             {userOpen && (
               <div id="app-user-panel" className="app-user__panel" role="group" aria-label="Perfil e preferências">
-                <label className="app-field">
-                  <span className="app-label">Entrar como</span>
-                  <select className="app-select" value={me.id} onChange={(e) => switchUser(e.target.value)}>
-                    {state.members
-                      .filter((m) => m.active)
-                      .map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.name} ({ROLE_LABEL[m.role]})
+                <div className="app-user__head">
+                  <span className="app-avatar app-avatar--lg" aria-hidden="true">
+                    {initials(me.name)}
+                  </span>
+                  <div>
+                    <strong>{me.name}</strong>
+                    <p className="app-sub">{ROLE_LABEL[me.role]}</p>
+                  </div>
+                </div>
+                {settings.length > 0 && (
+                  <div className="app-user__sec">
+                    <button type="button" className="app-menuitem" aria-expanded={settingsOpen} aria-controls="app-settings" onClick={() => setSettingsOpen((v) => !v)}>
+                      <Icon name="list" />
+                      <span>Configurações</span>
+                      <span className={settingsOpen ? 'app-chev app-chev--open' : 'app-chev'}>
+                        <Icon name="chevron" size={16} />
+                      </span>
+                    </button>
+                    {settingsOpen && (
+                      <ul id="app-settings" className="app-user__sub">
+                        {settings.map((r, i) => (
+                          <li key={r.path}>
+                            {(i === 0 || settings[i - 1]!.nav!.group !== r.nav!.group) && <p className="app-user__subhead">{r.nav!.group === 'Administração' ? 'Escritório' : r.nav!.group}</p>}
+                            <Link to={r.path} aria-current={isActive(r.path) ? 'page' : undefined} className="app-menuitem app-menuitem--sub">
+                              {r.nav!.label}
+                            </Link>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                )}
+                <div className="app-user__sec">
+                  <label className="app-field">
+                    <span className="app-label">Tema</span>
+                    <select className="app-select" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
+                      {(Object.keys(THEME_LABEL) as Theme[]).map((k) => (
+                        <option key={k} value={k}>
+                          {THEME_LABEL[k]}
                         </option>
                       ))}
-                  </select>
-                </label>
-                <label className="app-field">
-                  <span className="app-label">Tema</span>
-                  <select className="app-select" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-                    {(Object.keys(THEME_LABEL) as Theme[]).map((t) => (
-                      <option key={t} value={t}>
-                        {THEME_LABEL[t]}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <p className="app-hint">Regras que valem aqui como no produto: a IA sugere e pessoas decidem; sem página citada não é fato; só a última versão aprovada é exportada.</p>
+                    </select>
+                  </label>
+                </div>
+                <details className="app-user__demo">
+                  <summary>Ferramentas da demonstração</summary>
+                  <label className="app-field">
+                    <span className="app-label">Entrar como</span>
+                    <select className="app-select" value={me.id} onChange={(e) => switchUser(e.target.value)}>
+                      {state.members
+                        .filter((m) => m.active)
+                        .map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.name} ({ROLE_LABEL[m.role]})
+                          </option>
+                        ))}
+                    </select>
+                  </label>
+                  <p className="app-hint">Regras que valem aqui como no produto: a IA sugere e pessoas decidem; sem página citada não é fato; só a última versão aprovada é exportada.</p>
+                  <button
+                    type="button"
+                    className="app-linkbtn"
+                    onClick={() => {
+                      if (window.confirm('Restaurar a demonstração apaga as alterações feitas aqui. Continuar?')) {
+                        reset();
+                        resetAllSlices();
+                        setUserOpen(false);
+                        navigate(homeFor('adv', ROUTES));
+                      }
+                    }}
+                  >
+                    Restaurar demonstração
+                  </button>
+                </details>
                 <button
                   type="button"
-                  className="app-linkbtn"
+                  className="app-menuitem app-menuitem--out"
                   onClick={() => {
-                    if (window.confirm('Restaurar a demonstração apaga as alterações feitas aqui. Continuar?')) {
-                      reset();
-                      resetAllSlices();
-                      setUserOpen(false);
-                      navigate(homeFor('adv', ROUTES));
-                    }
+                    setUserOpen(false);
+                    setSignedOut(true);
                   }}
                 >
-                  Restaurar demonstração
+                  <Icon name="external" />
+                  <span>Sair</span>
                 </button>
               </div>
             )}
