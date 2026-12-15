@@ -220,6 +220,7 @@ export function receiveDocument(state: AppState, input: ReceiveDocumentInput): O
   const req = state.requests.find((r) => r.caseId === input.caseId && r.items.some((i) => i.id === input.requestItemId));
   const item = req?.items.find((i) => i.id === input.requestItemId);
   if (!req || !item) return same(state, fail('not_found', 'Item da solicitação não encontrado.'));
+  if (req.status === 'draft' || req.status === 'canceled') return same(state, fail('conflict', 'A solicitação ainda não foi enviada ao cliente.'));
   const id = nextId(state, 'doc');
   const doc: CaseDocument = {
     id: id.id,
@@ -240,7 +241,10 @@ export function receiveDocument(state: AppState, input: ReceiveDocumentInput): O
           items: r.items.map((i) => (i.id === item.id ? { ...i, status: 'received' as const, documentId: doc.id, rejectionReason: undefined } : i)),
         },
   );
-  const s = audited({ ...id.state, documents: [...state.documents, doc], requests }, 'system', input.at, 'document.received', 'document', doc.id, `Documento "${doc.name}" recebido`);
+  let s = audited({ ...id.state, documents: [...state.documents, doc], requests }, 'system', input.at, 'document.received', 'document', doc.id, `Documento "${doc.name}" recebido`);
+  const allRequiredIn = requests.filter((r) => r.caseId === input.caseId).flatMap((r) => r.items).filter((i) => i.isRequired).every((i) => i.status !== 'pending' && i.status !== 'rejected');
+  const c = getCase(s, input.caseId);
+  s = touchCase(s, input.caseId, input.at, c && allRequiredIn && c.stage === 'awaiting_documents' ? { stage: 'document_analysis', stepIndex: Math.max(c.stepIndex, 1) } : {});
   return { state: s, result: ok(doc) };
 }
 
@@ -468,7 +472,7 @@ export function approveDraft(state: AppState, input: { draftId: string; byId: st
   if (bad) return same(state, fail('no_evidence', 'A minuta cita campo não conferido. Confira ou remova antes de aprovar.'));
   const sealed: Draft = { ...draft, status: 'approved', approvedById: input.byId, approvedAt: input.at, sealedHash: contentHash(draft.blocks) };
   const drafts = state.drafts.map((d) => (d.id === draft.id ? sealed : d.caseId === draft.caseId && d.status === 'approved' ? { ...d, status: 'superseded' as const } : d));
-  const s = audited({ ...state, drafts }, input.byId, input.at, 'draft.approved', 'draft', draft.id, `Minuta v${draft.versionNo} aprovada por ${actor.member?.name ?? input.byId}`);
+  const s = touchCase(audited({ ...state, drafts }, input.byId, input.at, 'draft.approved', 'draft', draft.id, `Minuta v${draft.versionNo} aprovada por ${actor.member?.name ?? input.byId}`), draft.caseId, input.at, { stage: 'ready_to_file' });
   return { state: s, result: ok(sealed) };
 }
 
@@ -581,4 +585,125 @@ export function readiness(state: AppState, caseId: string): { score: number; par
   const done = parts.reduce((a, p) => a + p.done, 0);
   const total = parts.reduce((a, p) => a + p.total, 0);
   return { score: total === 0 ? 0 : Math.round((done / total) * 100), parts };
+}
+
+// ---------- ciclo de vida do caso, correções e administração (fecha lacunas das telas) ----------
+
+/** Correção de campo SEM fonte: a pessoa aponta página e linha onde o dado aparece; a evidência é verificada em código (RI-2). */
+export function correctFactWithSource(
+  state: AppState,
+  input: { factId: string; value: string; page: number; lineIndex: number; byId: string; at: string },
+): Outcome {
+  const r = humanFactEdit(state, input);
+  if (isFail(r)) return same(state, r);
+  const value = input.value.trim();
+  if (!value) return same(state, fail('invalid', 'Informe o valor corrigido.'));
+  const doc = state.documents.find((d) => d.id === r.fact.documentId);
+  const line = doc?.pages.find((p) => p.number === input.page)?.lines[input.lineIndex];
+  if (!doc || !line) return same(state, fail('no_evidence', 'Página ou linha inexistente no documento.'));
+  if (!line.toLowerCase().includes(value.toLowerCase())) {
+    return same(state, fail('no_evidence', 'O valor informado não aparece na linha apontada. Confira a página e a linha.'));
+  }
+  const evidence: Evidence = { documentId: doc.id, page: input.page, quote: line.trim(), lineIndex: input.lineIndex };
+  if (!verifyEvidence(doc, evidence)) return same(state, fail('no_evidence', 'Não foi possível verificar o trecho citado.'));
+  const fact: Fact = {
+    ...r.fact,
+    value,
+    evidence,
+    status: 'corrected',
+    origin: 'human',
+    confidence: 'high',
+    history: [...r.fact.history, { at: input.at, byId: input.byId, action: 'correct', previousValue: r.fact.value }],
+  };
+  const s = audited(replaceFact(state, fact), input.byId, input.at, 'fact.corrected', 'fact', fact.id, `Campo "${fact.field}" corrigido com fonte apontada (p. ${input.page})`);
+  return { state: s, result: ok(undefined) };
+}
+
+/** Revisor devolve a minuta em revisão para rascunho, com motivo obrigatório (T4-014). Quem rejeita é quem pode aprovar. */
+export function rejectDraft(state: AppState, input: { draftId: string; reason: string; byId: string; at: string }): Outcome {
+  const actor = actorOf(state, input.byId);
+  if (actor.type !== 'human' || !can(actor.member, 'approve')) return same(state, fail('forbidden', 'Só quem pode aprovar rejeita uma minuta.'));
+  const draft = state.drafts.find((d) => d.id === input.draftId);
+  if (!draft) return same(state, fail('not_found', 'Minuta não encontrada.'));
+  if (draft.status !== 'in_review') return same(state, fail('conflict', 'Só minuta em revisão pode ser rejeitada.'));
+  if (!input.reason.trim()) return same(state, fail('invalid', 'Informe o motivo da rejeição.'));
+  const next: Draft = { ...draft, status: 'draft', rejection: { byId: input.byId, at: input.at, reason: input.reason.trim() } };
+  const s = audited({ ...state, drafts: state.drafts.map((d) => (d.id === draft.id ? next : d)) }, input.byId, input.at, 'draft.rejected', 'draft', draft.id, `Minuta v${draft.versionNo} rejeitada: ${input.reason.trim()}`);
+  return { state: s, result: ok(undefined) };
+}
+
+const touchCase = (state: AppState, caseId: string, at: string, patch: Partial<Case>): AppState => ({
+  ...state,
+  cases: state.cases.map((c) => (c.id === caseId ? { ...c, ...patch, updatedAt: at, idleDays: 0 } : c)),
+});
+
+export function closeCase(state: AppState, input: { caseId: string; byId: string; at: string }): Outcome {
+  const by = getMember(state, input.byId);
+  if (!can(by, 'work_case')) return same(state, fail('forbidden', 'Seu perfil não encerra casos.'));
+  const c = getCase(state, input.caseId);
+  if (!c) return same(state, fail('not_found', 'Caso não encontrado.'));
+  if (c.stage === 'closed') return same(state, fail('conflict', 'O caso já está encerrado.'));
+  const s = audited(touchCase(state, c.id, input.at, { stage: 'closed' }), input.byId, input.at, 'case.closed', 'case', c.id, `Caso ${c.code} encerrado`);
+  return { state: s, result: ok(undefined) };
+}
+
+export function reopenCase(state: AppState, input: { caseId: string; byId: string; at: string }): Outcome {
+  const by = getMember(state, input.byId);
+  if (!can(by, 'work_case')) return same(state, fail('forbidden', 'Seu perfil não reabre casos.'));
+  const c = getCase(state, input.caseId);
+  if (!c) return same(state, fail('not_found', 'Caso não encontrado.'));
+  if (c.stage !== 'closed') return same(state, fail('conflict', 'Só caso encerrado é reaberto.'));
+  const s = audited(touchCase(state, c.id, input.at, { stage: 'document_analysis' }), input.byId, input.at, 'case.reopened', 'case', c.id, `Caso ${c.code} reaberto`);
+  return { state: s, result: ok(undefined) };
+}
+
+/** Trocar o responsável: administrador ou o próprio responsável atual; o novo precisa ser advogado ativo. */
+export function reassignCase(state: AppState, input: { caseId: string; responsibleId: string; byId: string; at: string }): Outcome {
+  const by = getMember(state, input.byId);
+  const c = getCase(state, input.caseId);
+  if (!c) return same(state, fail('not_found', 'Caso não encontrado.'));
+  if (!by || !(can(by, 'admin') || c.responsibleId === by.id)) return same(state, fail('forbidden', 'Só o administrador ou o responsável atual troca o responsável.'));
+  const next = getMember(state, input.responsibleId);
+  if (!next || !next.active || next.role !== 'adv') return same(state, fail('invalid', 'O novo responsável precisa ser um advogado ativo.'));
+  if (next.id === c.responsibleId) return same(state, fail('conflict', 'Esta pessoa já é a responsável.'));
+  const s = audited(touchCase(state, c.id, input.at, { responsibleId: next.id }), input.byId, input.at, 'case.reassigned', 'case', c.id, `Responsável de ${c.code} alterado para ${next.name}`);
+  return { state: s, result: ok(undefined) };
+}
+
+/** Ajusta a data de um prazo CANDIDATO antes de confirmar (TLA-ADV-011). Continua candidato: confirmar é outro ato (RI-4). */
+export function adjustCandidateDeadline(state: AppState, input: { deadlineId: string; dueDate: string; byId: string; at: string }): Outcome {
+  const actor = actorOf(state, input.byId);
+  if (actor.type !== 'human' || !can(actor.member, 'work_case')) return same(state, fail('ai_actor', 'Só uma pessoa ajusta o prazo.'));
+  const d = state.deadlines.find((x) => x.id === input.deadlineId);
+  if (!d) return same(state, fail('not_found', 'Prazo não encontrado.'));
+  if (d.status !== 'candidate') return same(state, fail('conflict', 'Só candidato pode ter a data ajustada.'));
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(input.dueDate)) return same(state, fail('invalid', 'Informe uma data válida.'));
+  const s = audited({ ...state, deadlines: state.deadlines.map((x) => (x.id === d.id ? { ...x, dueDate: input.dueDate } : x)) }, input.byId, input.at, 'deadline.adjusted', 'deadline', d.id, `Data do candidato "${d.title}" ajustada para ${input.dueDate}`);
+  return { state: s, result: ok(undefined) };
+}
+
+export function updateTemplateSteps(state: AppState, input: { templateId: string; steps: WorkflowTemplate['steps']; byId: string; at: string }): Outcome {
+  const by = getMember(state, input.byId);
+  if (!can(by, 'admin')) return same(state, fail('forbidden', 'Só o administrador edita o fluxo.'));
+  if (!state.tenant.enabledTemplateIds.includes(input.templateId)) return same(state, fail('forbidden', 'Tipo de caso não habilitado.'));
+  if (input.steps.length === 0 || input.steps.some((x) => !x.name.trim())) return same(state, fail('invalid', 'O fluxo precisa de etapas com nome.'));
+  const s = audited({ ...state, templates: state.templates.map((t) => (t.id === input.templateId ? { ...t, steps: input.steps } : t)) }, input.byId, input.at, 'template.steps_updated', 'template', input.templateId, 'Etapas do fluxo atualizadas (valem para casos novos)');
+  return { state: s, result: ok(undefined) };
+}
+
+/** Pedido de acesso emergencial da plataforma: fica na trilha e visível ao escritório (RI-5, TLA-OPS-002). Não concede leitura de conteúdo. */
+export function requestEmergencyAccess(state: AppState, input: { justification: string; hours: 1 | 4 | 24; byId: string; at: string }): Outcome {
+  const by = getMember(state, input.byId);
+  if (!can(by, 'platform')) return same(state, fail('forbidden', 'Só o operador da plataforma pede acesso emergencial.'));
+  if (input.justification.trim().length < 30) return same(state, fail('invalid', 'A justificativa precisa de ao menos 30 caracteres.'));
+  const idr = nextId(state, 'emg');
+  const req = { id: idr.id, at: input.at, byId: input.byId, justification: input.justification.trim(), hours: input.hours };
+  const notice = nextId(idr.state, 'ntc');
+  let s: AppState = {
+    ...notice.state,
+    emergencyRequests: [...state.emergencyRequests, req],
+    notices: [...state.notices, { id: notice.id, at: input.at, text: `A plataforma pediu acesso emergencial por ${input.hours} h. Justificativa registrada na trilha.` }],
+  };
+  s = audited(s, input.byId, input.at, 'ops.emergency_requested', 'tenant', 'tenant', `Acesso emergencial pedido (${input.hours} h): ${req.justification}`);
+  return { state: s, result: ok(undefined) };
 }

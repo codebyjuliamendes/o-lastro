@@ -70,6 +70,8 @@ export interface TenantSettings {
   enabledTemplateIds: string[];
   /** Janela de lembretes ao cliente (REQ-UX, TLA-ADM-017). */
   reminderWindow: { start: string; end: string };
+  /** Canais de contato exibidos ao cliente no portal (TLA-ADM-017). */
+  clientChannels: { email: boolean; phone: boolean; whatsapp: boolean };
   aiPolicy: { aiEnabled: boolean; clientNoticeRequired: boolean };
 }
 
@@ -197,6 +199,8 @@ export interface Draft {
   createdById: string;
   approvedById?: string;
   approvedAt?: string;
+  /** Rejeição pelo revisor: a minuta volta a rascunho com o motivo guardado (T4-014). */
+  rejection?: { byId: string; at: string; reason: string };
   /** Hash do conteúdo no instante da aprovação (RI-3). Hash de DEMONSTRAÇÃO no mock. */
   sealedHash?: string;
 }
@@ -239,6 +243,14 @@ export interface AuditEvent {
   hash: string;
 }
 
+export interface EmergencyAccessRequest {
+  id: string;
+  at: string;
+  byId: string;
+  justification: string;
+  hours: 1 | 4 | 24;
+}
+
 export interface Notice {
   id: string;
   at: string;
@@ -262,5 +274,6 @@ export interface AppState {
   deadlines: Deadline[];
   audit: AuditEvent[];
   notices: Notice[];
+  emergencyRequests: EmergencyAccessRequest[];
   seq: number;
 }

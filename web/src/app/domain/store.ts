@@ -7,7 +7,7 @@ import { buildSeed } from './seed';
  * Store local do MOCK (sem backend). Persistência em localStorage só para a demonstração sobreviver a recarregar;
  * "Restaurar demonstração" volta à seed sintética. Nada aqui é dado real (CLAUDE.md §9.2).
  */
-const KEY = 'lastro.mock.estado.v1';
+const KEY = 'lastro.mock.estado.v2';
 
 function load(): AppState {
   try {

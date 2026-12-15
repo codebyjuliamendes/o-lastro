@@ -99,6 +99,7 @@ export function baseState(): AppState {
       name: 'Escritório Exemplo & Associados (sintético)',
       enabledTemplateIds: ['tpl_prev_idade', 'tpl_trab_rec'],
       reminderWindow: { start: '08:00', end: '18:00' },
+      clientChannels: { email: true, phone: true, whatsapp: false },
       aiPolicy: { aiEnabled: true, clientNoticeRequired: true },
     },
     members: [
@@ -129,6 +130,7 @@ export function baseState(): AppState {
     deadlines: [],
     audit: [],
     notices: [],
+    emergencyRequests: [],
     seq: 0,
   };
 }
