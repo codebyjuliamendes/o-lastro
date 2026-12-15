@@ -112,6 +112,11 @@ Restam (P2/P3): `--accent-brand` #06b6d4 abaixo de 3:1 como cor de texto/borda (
 pacote único de ~640 KB sem divisão por rota (React.lazy nos 14 `*.routes.tsx` é o ganho certo); fonte Plus Jakarta Sans do Miisy não incluída (decisão da fundadora: incluir localmente, sem chamada externa).
 Não testados: leitor de tela, zoom 200%/400%, paisagem.
 
+## PEND-F-14 — Revisão do Vite (boring-tech-advisor, 15/12/2026): APROVADO COM CONDIÇÕES
+Defesa: a alternativa mais barata (tsc + esbuild puro) exigiria ~100 linhas próprias de dev server, hash, injeção no HTML e cópia de `public/`; o Vite entrega isso pronto, com 2 dependências de build (vite, plugin-react) e nada dele no navegador (o runtime do cliente é só React). Next/CRA/webpack rejeitados (SSR sem necessidade, CRA morto, mais transitivas).
+Feito: vite e plugin-react em versão exata (8.4.3 e 6.3.1), `engines.node >=22.12` + `.nvmrc`, lockfile sincronizado; `npm audit` completo e `--omit=dev`: 0 vulnerabilidades (rodado por nós; o revisor não tinha shell).
+Abertas: (1) CI inexistente (npm ci → typecheck → lint → test → build → audit); decisão da fundadora, o billing do Actions já foi problema antes. (2) Decidir a base do deploy: raiz do domínio (hoje, `base: '/'`) ou caminhos relativos em index.html/manifest e `base: './'`; meia-meia quebra o PWA em subcaminho. (3) `VERSION` do service worker é manual (`lastro-shell-v2`): subir a cada mudança do shell ou injetar o hash do build. (4) `ignore-scripts=true` em `web/.npmrc` ainda não testado com `npm ci`. (5) Reavaliar em junho/2027, ou antes se sair CVE high no vite/rolldown/plugin-react; ao existir backend, rever proxy, CSP e teste de que o sw nunca guarda resposta de API.
+
 ## PEND-F-13 — Backend: relógio e fuso nos testes; risco latente em plan_entitlements
 Corrigido em 14/12/2026 (só testes): seed de `plan_entitlements` usava `current_date` do servidor (UTC) contra o "hoje" do tenant (America/Sao_Paulo) e o teste S7 dependia da janela de silêncio 20h–08h; entre 21h e 24h BRT os dois falhavam. Ver tests/support/pg.ts e phase4-security-fixes.spec.ts.
 RISCO LATENTE (decisão da fundadora, exige migração): o default `current_date` de `plan_entitlements.valid_from` usa o fuso do servidor, a leitura usa o do tenant. Hoje `assign_plan_entitlement` passa `p_from` explícito, então não há defeito em produção.
