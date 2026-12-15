@@ -54,43 +54,22 @@ export function Workspace({ caseId }: { caseId: string }) {
         <div className="cs-header__top">
           <div>
             <p className="app-sub">
-              <Link to="/carteira">Minha carteira</Link> / Caso {kase.code}
+              <Link to="/carteira">Casos</Link> / {kase.code}
             </p>
             <h1 className="app-h1">{kase.title}</h1>
           </div>
           <StatusBadge tone={STAGE_TONE[kase.stage]}>{STAGE_LABEL[kase.stage]}</StatusBadge>
         </div>
-        <div className="cs-header__top">
-          <dl className="cs-facts">
-            <div>
-              <dt>Cliente</dt>
-              <dd>
-                {client?.name ?? 'Cliente removido'}
-                {client && <span className="app-sub"> (CPF {client.cpfMasked})</span>}
-              </dd>
-            </div>
-            <div>
-              <dt>Código</dt>
-              <dd>{kase.code}</dd>
-            </div>
-            <div>
-              <dt>Tipo de caso</dt>
-              <dd>{tpl?.name ?? 'Modelo removido'}</dd>
-            </div>
-            <div>
-              <dt>Responsável</dt>
-              <dd>{responsible?.name ?? 'Sem responsável'}</dd>
-            </div>
-            <div>
-              <dt>Dias parado</dt>
-              <dd>{kase.idleDays}</dd>
-            </div>
-          </dl>
-          <div className="cs-prepbox">
-            <span className="app-label">Índice de Preparação</span>
-            <PrepMeter score={rd.score} />
-            <span className="app-hint">Mede etapas operacionais concluídas, não mérito nem chance de êxito.</span>
-          </div>
+        <p className="cs-meta">
+          <span>{client?.name ?? 'Cliente removido'}{client && <span className="app-sub"> · CPF {client.cpfMasked}</span>}</span>
+          <span>{tpl?.name ?? 'Modelo removido'}</span>
+          <span>Responsável: {responsible?.name ?? 'sem responsável'}</span>
+          <span>{kase.idleDays === 0 ? 'Atualizado hoje' : `Parado há ${kase.idleDays} ${kase.idleDays === 1 ? 'dia' : 'dias'}`}</span>
+        </p>
+        <div className="cs-prep">
+          <span className="app-label">Índice de Preparação</span>
+          <PrepMeter score={rd.score} />
+          <span className="app-hint">Mede etapas operacionais concluídas, não mérito nem chance de êxito.</span>
         </div>
       </header>
       {query.get('novo') === '1' && tab === 'solicitacoes' && <Notice tone="success">Caso criado. Revise a solicitação de documentos abaixo e envie ao cliente quando estiver pronta.</Notice>}

@@ -101,12 +101,9 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
                     <thead>
                       <tr>
                         <th scope="col">Campo</th>
-                        <th scope="col">Valor</th>
-                        <th scope="col">Origem</th>
-                        <th scope="col">Confiança</th>
+                        <th scope="col">Valor lido</th>
                         <th scope="col">Fonte</th>
-                        <th scope="col">Conferência</th>
-                        <th scope="col">Ações</th>
+                        <th scope="col">Situação e ação</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -119,24 +116,22 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
                               {f.field}
                             </th>
                             <td>
-                              {f.value || <span className="app-muted">Sem valor</span>}
+                              <span className="doc-value">{f.value || <span className="app-muted">Sem valor</span>}</span>
+                              <span className="doc-badges">
+                                <ProvenanceBadge value={provenanceOf(f)} />
+                                <ConfidenceBadge band={f.confidence} />
+                              </span>
                               {f.confidence === 'low' && <p className="app-hint">Leitura com baixa confiança. Confira o valor no documento.</p>}
                               {f.status === 'corrected' && prev !== undefined && <p className="app-hint">Valor anterior: {prev}</p>}
-                            </td>
-                            <td>
-                              <ProvenanceBadge value={provenanceOf(f)} />
-                            </td>
-                            <td>
-                              <ConfidenceBadge band={f.confidence} />
                             </td>
                             <td>
                               <FactSourceChip fact={f} doc={d} caseId={caseId} />
                             </td>
                             <td>
-                              <StatusBadge tone={st.tone}>{st.text}</StatusBadge>
-                            </td>
-                            <td>
-                              <FactActions fact={f} hasSource={hasVerifiedSource(d, f)} />
+                              <div className="doc-state">
+                                <StatusBadge tone={st.tone}>{st.text}</StatusBadge>
+                                <FactActions fact={f} hasSource={hasVerifiedSource(d, f)} />
+                              </div>
                             </td>
                           </tr>
                         );

@@ -15,28 +15,27 @@ function homeFor(role: Role, routes: RouteDef[]): string {
   return routes.filter((r) => r.nav && r.roles.includes(role)).sort((a, b) => (a.nav?.order ?? 99) - (b.nav?.order ?? 99))[0]?.path ?? '/';
 }
 
-/** Agrupamento e ícones da navegação por tarefa (a rota declara o grupo antigo; aqui a gente reorganiza o que a pessoa procura). */
-const SPEC: Record<string, { section: string; icon: string; label?: string; rank: number }> = {
-  '/inicio': { section: 'Hoje', icon: 'home', rank: 1 },
-  '/carteira': { section: 'Hoje', icon: 'briefcase', rank: 2 },
-  '/agenda': { section: 'Hoje', icon: 'calendar', rank: 3 },
-  '/prazos': { section: 'Hoje', icon: 'clock', rank: 4 },
-  '/mobile': { section: 'Hoje', icon: 'phone', label: 'Hoje no celular', rank: 5 },
-  '/casos/novo': { section: 'Casos', icon: 'plus', rank: 1 },
-  '/fila': { section: 'Casos', icon: 'check', rank: 2 },
-  '/candidatos': { section: 'Casos', icon: 'list', label: 'Candidatos a prazo', rank: 3 },
-  '/revisor': { section: 'Casos', icon: 'sparkles', label: 'Revisor assistivo', rank: 4 },
-  '/aprovacoes': { section: 'Casos', icon: 'shield', rank: 5 },
-  '/exportacoes': { section: 'Casos', icon: 'download', rank: 6 },
+/** Navegação enxuta: poucos destinos diários à vista; o resto fica recolhido em grupos por tarefa (abre sozinho quando a tela ativa está nele). */
+const SPEC: Record<string, { section: string; icon: string; label?: string; rank: number; primary?: boolean }> = {
+  '/inicio': { section: 'Hoje', icon: 'home', rank: 1, primary: true },
+  '/carteira': { section: 'Hoje', icon: 'briefcase', label: 'Casos', rank: 2, primary: true },
+  '/agenda': { section: 'Hoje', icon: 'calendar', rank: 3, primary: true },
+  '/prazos': { section: 'Hoje', icon: 'clock', rank: 4, primary: true },
+  '/fila': { section: 'Conferir e aprovar', icon: 'check', rank: 1 },
+  '/candidatos': { section: 'Conferir e aprovar', icon: 'list', label: 'Candidatos a prazo', rank: 2 },
+  '/revisor': { section: 'Conferir e aprovar', icon: 'sparkles', label: 'Revisor assistivo', rank: 3 },
+  '/aprovacoes': { section: 'Conferir e aprovar', icon: 'shield', rank: 4 },
+  '/exportacoes': { section: 'Conferir e aprovar', icon: 'download', rank: 5 },
   '/comunicacao': { section: 'Clientes', icon: 'message', rank: 1 },
   '/assinaturas': { section: 'Clientes', icon: 'pen', rank: 2 },
-  '/modelos': { section: 'Biblioteca', icon: 'file', rank: 1 },
-  '/comparador': { section: 'Biblioteca', icon: 'columns', rank: 2 },
+  '/modelos': { section: 'Modelos', icon: 'file', rank: 1 },
+  '/comparador': { section: 'Modelos', icon: 'columns', rank: 2 },
   '/financeiro': { section: 'Gestão', icon: 'dollar', rank: 1 },
   '/processos': { section: 'Gestão', icon: 'briefcase', rank: 2 },
-  '/portal': { section: 'Demonstração', icon: 'external', rank: 1 },
+  '/mobile': { section: 'Demonstração', icon: 'phone', label: 'Hoje no celular', rank: 1 },
+  '/portal': { section: 'Demonstração', icon: 'external', rank: 2 },
 };
-const SECTION_ORDER = ['Hoje', 'Casos', 'Clientes', 'Biblioteca', 'Gestão', 'Administração', 'Plataforma', 'Privacidade', 'Demonstração'];
+const SECTION_ORDER = ['Hoje', 'Conferir e aprovar', 'Clientes', 'Modelos', 'Gestão', 'Administração', 'Plataforma', 'Privacidade', 'Demonstração'];
 const iconFor = (path: string, group: string): string => SPEC[path]?.icon ?? (group === 'Administração' ? (path.includes('usuarios') ? 'users' : path.includes('escritorio') ? 'building' : path.includes('ia') ? 'sparkles' : 'list') : group === 'Plataforma' ? 'server' : group === 'Privacidade' ? 'lock' : 'dot');
 
 const initials = (name: string): string =>
@@ -56,17 +55,24 @@ export function AppShell() {
     localStorage.setItem('lastro.tema', theme);
   }, [theme]);
 
-  const nav = useMemo(() => {
-    const sections = new Map<string, { route: RouteDef; label: string; icon: string; rank: number }[]>();
-    for (const r of ROUTES.filter((x) => x.nav && x.roles.includes(me.role))) {
+  const { primary, groups } = useMemo(() => {
+    type Item = { route: RouteDef; label: string; icon: string; rank: number };
+    const prim: Item[] = [];
+    const grp = new Map<string, Item[]>();
+    for (const r of ROUTES.filter((x) => x.nav && x.roles.includes(me.role) && x.path !== '/casos/novo')) {
       const s = SPEC[r.path];
-      const section = s?.section ?? r.nav!.group;
-      const item = { route: r, label: s?.label ?? r.nav!.label, icon: iconFor(r.path, r.nav!.group), rank: s?.rank ?? 50 + (r.nav!.order ?? 0) / 1000 };
-      sections.set(section, [...(sections.get(section) ?? []), item]);
+      const item: Item = { route: r, label: s?.label ?? r.nav!.label, icon: iconFor(r.path, r.nav!.group), rank: s?.rank ?? 50 + (r.nav!.order ?? 0) / 1000 };
+      if (s?.primary) prim.push(item);
+      else grp.set(s?.section ?? r.nav!.group, [...(grp.get(s?.section ?? r.nav!.group) ?? []), item]);
     }
     const ord = (k: string) => (SECTION_ORDER.includes(k) ? SECTION_ORDER.indexOf(k) : SECTION_ORDER.length);
-    return [...sections.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([k, v]) => [k, v.sort((a, b) => a.rank - b.rank)] as const);
+    return {
+      primary: prim.sort((a, b) => a.rank - b.rank),
+      groups: [...grp.entries()].sort((a, b) => ord(a[0]) - ord(b[0])).map(([k, v]) => ({ name: k, items: v.sort((a, b) => a.rank - b.rank) })),
+    };
   }, [me.role]);
+  const canNewCase = ROUTES.some((r) => r.path === '/casos/novo' && r.roles.includes(me.role));
+  const [toggled, setToggled] = useState<Record<string, boolean>>({});
 
   const hit = resolve(ROUTES, path);
   useEffect(() => {
@@ -118,21 +124,54 @@ export function AppShell() {
           </button>
         </div>
         <nav id="app-nav" className={navOpen ? 'app-nav--open' : undefined}>
-          {nav.map(([section, items]) => (
-            <div key={section} className="app-navgroup">
-              <p className="app-navgroup__title">{section}</p>
-              <ul>
-                {items.map((it) => (
-                  <li key={it.route.path}>
-                    <Link to={it.route.path} aria-current={isActive(it.route.path) ? 'page' : undefined} className="app-navlink">
-                      <Icon name={it.icon} />
-                      <span>{it.label}</span>
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+          {canNewCase && (
+            <Link to="/casos/novo" className="app-newcase" aria-current={path === '/casos/novo' ? 'page' : undefined}>
+              <Icon name="plus" />
+              <span>Novo caso</span>
+            </Link>
+          )}
+          {primary.length > 0 && (
+            <ul className="app-primary">
+              {primary.map((it) => (
+                <li key={it.route.path}>
+                  <Link to={it.route.path} aria-current={isActive(it.route.path) ? 'page' : undefined} className="app-navlink">
+                    <Icon name={it.icon} />
+                    <span>{it.label}</span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {groups.map((g, gi) => {
+            const hasActive = g.items.some((it) => isActive(it.route.path));
+            const open = toggled[g.name] ?? (hasActive || (primary.length === 0 && gi === 0));
+            const id = `app-grp-${gi}`;
+            return (
+              <div key={g.name} className="app-navgroup">
+                <button type="button" className="app-navgroup__btn" aria-expanded={open} aria-controls={id} onClick={() => setToggled((s) => ({ ...s, [g.name]: !open }))}>
+                  <span>{g.name}</span>
+                  <span className="app-navgroup__meta">
+                    {!open && <span className="app-navgroup__count">{g.items.length}</span>}
+                    <span className={open ? 'app-chev app-chev--open' : 'app-chev'}>
+                      <Icon name="chevron" size={16} />
+                    </span>
+                  </span>
+                </button>
+                {open && (
+                  <ul id={id}>
+                    {g.items.map((it) => (
+                      <li key={it.route.path}>
+                        <Link to={it.route.path} aria-current={isActive(it.route.path) ? 'page' : undefined} className="app-navlink">
+                          <Icon name={it.icon} />
+                          <span>{it.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
         </nav>
       </aside>
       <div className="app-main">
