@@ -105,9 +105,12 @@ Nunca apagar: mudar status e registrar decisão.
 ## PEND-F-12 — Auditoria em navegador real (Chrome + axe), pendências que restam
 Corrigido em 14/12/2026: Dialog roubava foco a cada tecla; Dialog sem focus trap; Tabs sem teclado WAI-ARIA; tabelas vazando em 360 px; menu sem recolher em celular;
 troca de papel mantinha rota proibida; "Restaurar demonstração" não restaurava as áreas com estado próprio; banner demo fora de landmark; alvos de toque.
-Restam (P2/P3): `/portal` com dois `<main>`/`<h1>` e textos provisórios ("VERIFICAR MSG"); `Field` sem aria-describedby/aria-invalid; scrollable-region-focusable nos wrappers de tabela;
-aria-label de "Mover seção" sem o texto visível (`/modelos/:id`); heading-order em `/comparador`; `--accent-brand` #06b6d4 abaixo de 3:1 (não usar como texto/borda);
-sem `<link rel=icon>`; PWA sem PNG 192/512 (iOS); adm não tem casos na carteira da seed. Não testados: leitor de tela, zoom 200%/400%, paisagem.
+Resolvido em 15/12/2026 (commits 13f39af, 5009953, 268ad32): `/portal` embutido com `<section>` + h2 (modo `embedded` em `web/src/portal/screens/common.tsx`; a marca "VERIFICAR MSG" FOI MANTIDA de propósito: texto ao cliente ainda exige revisão humana, decisão da fundadora);
+`Field` liga dica/erro ao controle (aria-describedby/aria-invalid, 5 testes); wrappers de tabela rolável focáveis; aria-label de "Mover etapa" com etapa e direção; heading-order do `/comparador`; `<link rel=icon>`, apple-touch e PNG 192/512/maskable com service worker v2.
+Varredura final: axe 0 violações em 564 páginas (4 papéis x claro/escuro/alto contraste x 1280/390 px), sem rolagem horizontal a 390 px.
+Restam (P2/P3): `--accent-brand` #06b6d4 abaixo de 3:1 como cor de texto/borda (hoje só fundo do botão "Novo caso", com texto azul-marinho); administração não tem casos na carteira da seed; comparador pode abrir com versões de casos diferentes (lógica `initial`);
+pacote único de ~640 KB sem divisão por rota (React.lazy nos 14 `*.routes.tsx` é o ganho certo); fonte Plus Jakarta Sans do Miisy não incluída (decisão da fundadora: incluir localmente, sem chamada externa).
+Não testados: leitor de tela, zoom 200%/400%, paisagem.
 
 ## PEND-F-13 — Backend: relógio e fuso nos testes; risco latente em plan_entitlements
 Corrigido em 14/12/2026 (só testes): seed de `plan_entitlements` usava `current_date` do servidor (UTC) contra o "hoje" do tenant (America/Sao_Paulo) e o teste S7 dependia da janela de silêncio 20h–08h; entre 21h e 24h BRT os dois falhavam. Ver tests/support/pg.ts e phase4-security-fixes.spec.ts.
