@@ -18,14 +18,30 @@ function loadSw(): { decide: (m: string, u: string, mode: string, scope: string)
 }
 
 describe('manifest', () => {
-  const m = JSON.parse(read('public/manifest.webmanifest')) as Record<string, unknown> & { icons: { src: string }[] };
+  const m = JSON.parse(read('public/manifest.webmanifest')) as Record<string, unknown> & { icons: { src: string; sizes: string; type: string; purpose: string }[] };
   it('instalável: standalone, nome, escopo, início na tela Hoje, ícone existente', () => {
     assert.equal(m.display, 'standalone');
     assert.equal(m.lang, 'pt-BR');
     assert.equal(m.name, 'Lastro');
     assert.match(String(m.start_url), /#\/mobile$/);
     assert.ok(m.icons.length >= 1);
-    for (const i of m.icons) assert.ok(read(`public/${i.src}`).includes('<svg'));
+    for (const i of m.icons) {
+      if (i.type === 'image/svg+xml') {
+        assert.ok(read(`public/${i.src}`).includes('<svg'), i.src);
+        continue;
+      }
+      // PNG: assinatura e dimensões (IHDR, bytes 16–23) iguais às declaradas no manifesto (exigência do iOS e do instalador).
+      const b = readFileSync(join(root, 'public', i.src));
+      assert.equal(b.subarray(0, 8).toString('hex'), '89504e470d0a1a0a', `${i.src}: não é PNG`);
+      assert.equal(`${b.readUInt32BE(16)}x${b.readUInt32BE(20)}`, i.sizes, `${i.src}: tamanho diferente do declarado`);
+    }
+  });
+  it('tem PNG 192 e 512 e um ícone maskable em PNG (iOS e Android)', () => {
+    const png = m.icons.filter((i) => i.type === 'image/png');
+    assert.ok(png.some((i) => i.sizes === '192x192' && i.purpose === 'any'));
+    assert.ok(png.some((i) => i.sizes === '512x512' && i.purpose === 'any'));
+    assert.ok(png.some((i) => i.sizes === '512x512' && i.purpose === 'maskable'));
+    assert.match(read('index.html'), /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
   });
   it('index.html liga o manifest', () => assert.match(read('index.html'), /<link rel="manifest" href="\/manifest\.webmanifest"/));
 });

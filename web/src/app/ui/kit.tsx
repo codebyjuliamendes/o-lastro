@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from 'react';
 import { Button } from '../../components';
 
 /** Peças de layout da área da equipe. Só tokens; nenhuma regra de negócio. Estados vazio/erro/carregando: doc 09 §14. */
@@ -49,15 +49,30 @@ export function Notice({ tone = 'info', children, live }: { tone?: 'info' | 'war
 
 export function Field({ label, hint, error, children }: { label: string; hint?: string; error?: string; children: (id: string) => ReactNode }) {
   const id = useId();
+  const noteId = `${id}-nota`;
+  const hasNote = Boolean(error || hint);
+  let control = children(id);
+  // Liga dica e erro ao controle para leitor de tela, sem exigir mudança nos chamadores (só em elementos HTML nativos).
+  if (isValidElement<Record<string, unknown>>(control) && typeof control.type === 'string') {
+    const prev = control.props['aria-describedby'];
+    control = cloneElement(control, {
+      ...(hasNote && { 'aria-describedby': [prev, noteId].filter(Boolean).join(' ') }),
+      ...(error && { 'aria-invalid': true }),
+    });
+  }
   return (
     <div className="app-field">
       <label htmlFor={id} className="app-label">
         {label}
       </label>
-      {children(id)}
-      {hint && !error && <span className="app-hint">{hint}</span>}
+      {control}
+      {hint && !error && (
+        <span id={noteId} className="app-hint">
+          {hint}
+        </span>
+      )}
       {error && (
-        <span className="app-error" role="alert">
+        <span id={noteId} className="app-error" role="alert">
           {error}
         </span>
       )}

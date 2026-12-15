@@ -3,8 +3,9 @@
  * arquivos hasheados em /assets/. Nunca guarda resposta de API, dado de caso/documento/cliente nem PII.
  * Regra: só GET, só mesma origem, só os caminhos abaixo. Todo o resto passa direto pela rede (bypass).
  */
-const VERSION = 'lastro-shell-v1';
-const SHELL = ['./', './offline.html', './manifest.webmanifest', './icon.svg'];
+const VERSION = 'lastro-shell-v2';
+const ICONS = ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
+const SHELL = ['./', './offline.html', './manifest.webmanifest', ...ICONS.map((i) => './' + i)];
 
 /** Decisão pura (testada em tests/mobile-pwa.test.ts): 'navigate' | 'shell' | 'asset' | 'bypass'. */
 function decide(method, url, mode, scopeUrl) {
@@ -16,7 +17,7 @@ function decide(method, url, mode, scopeUrl) {
   if (u.search && !u.pathname.startsWith(s.pathname + 'assets/')) return 'bypass';
   const rel = u.pathname.slice(s.pathname.length);
   if (rel.startsWith('assets/') && !rel.includes('..')) return 'asset';
-  if (rel === 'offline.html' || rel === 'manifest.webmanifest' || rel === 'icon.svg') return 'shell';
+  if (rel === 'offline.html' || rel === 'manifest.webmanifest' || ICONS.includes(rel)) return 'shell';
   return 'bypass';
 }
 
