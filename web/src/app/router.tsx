@@ -11,7 +11,7 @@ export interface RouteDef {
   title: string;
   /** Papéis que enxergam a rota. A trava real é do servidor; aqui só some do menu e mostra "sem acesso". */
   roles: Role[];
-  /** Entrada no menu lateral. Rotas com parâmetro (':x') não entram no menu. */
+  /** Entrada na navegação (barra superior; Administração e Privacidade vão para Configurações). Rotas com parâmetro (':x') não entram. */
   nav?: { group: string; label: string; order?: number };
   render: (params: Record<string, string>) => ReactNode;
 }
@@ -49,8 +49,14 @@ export function matchRoute(pattern: string, path: string): Record<string, string
   for (let i = 0; i < a.length; i++) {
     const seg = a[i]!;
     const val = b[i]!;
-    if (seg.startsWith(':')) params[seg.slice(1)] = decodeURIComponent(val);
-    else if (seg !== val) return null;
+    if (seg.startsWith(':')) {
+      // Endereço com `%` malformado não pode derrubar a tela: vira "não encontrada".
+      try {
+        params[seg.slice(1)] = decodeURIComponent(val);
+      } catch {
+        return null;
+      }
+    } else if (seg !== val) return null;
   }
   return params;
 }
