@@ -42,21 +42,24 @@ function TemplateEditor({ template, specialty }: { template: WorkflowTemplate; s
 
   return (
     <Card title={`${specialty} · ${template.name}`}>
-      <p className="app-sub">{template.description}</p>
+      <p className="app-sub adm-tight">{template.description}</p>
 
-      <h3 className="app-h2">Etapas do fluxo</h3>
-      <ol className="adm-steps">
-        {template.steps.map((s) => (
-          <li key={s.id}>
-            <span>{s.name}</span>
-            {s.requiresApproval ? <StatusBadge tone="warning">Exige aprovação formal</StatusBadge> : <span className="app-muted">sem aprovação formal</span>}
-          </li>
-        ))}
-      </ol>
-      <p className="app-hint">As etapas e as aprovações formais são definidas junto com a plataforma. Aqui você ajusta o checklist de documentos.</p>
+      <details className="adm-more">
+        <summary>Etapas do fluxo ({template.steps.length})</summary>
+        <div className="adm-more__body">
+          <ol className="adm-steps">
+            {template.steps.map((s) => (
+              <li key={s.id}>
+                <span>{s.name}</span>
+                {s.requiresApproval ? <StatusBadge tone="warning">Exige aprovação formal</StatusBadge> : <span className="app-muted">sem aprovação formal</span>}
+              </li>
+            ))}
+          </ol>
+          <p className="app-hint">As etapas e as aprovações formais são definidas junto com a plataforma. Aqui você ajusta o checklist de documentos.</p>
+        </div>
+      </details>
 
       <h3 className="app-h2">Checklist de documentos</h3>
-      <Notice tone="info">Alterações valem para casos novos. Casos em andamento não mudam.</Notice>
       <FeedbackNotice feedback={feedback} />
       {items.length === 0 && <EmptyState title="Checklist vazio" hint="Adicione o primeiro documento que o cliente deve enviar." />}
       <ul className="adm-list">
@@ -64,7 +67,7 @@ function TemplateEditor({ template, specialty }: { template: WorkflowTemplate; s
           <li key={i.id} className="adm-item">
             <div className="adm-item__head">
               <strong>Item {idx + 1}</strong>
-              <div className="app-row">
+              <div className="adm-row-actions">
                 <Button variant="secondary" aria-label={`Subir item ${idx + 1}`} disabled={idx === 0} onClick={() => setItems((xs) => moveItem(xs, idx, idx - 1))}>
                   Subir
                 </Button>
@@ -78,18 +81,23 @@ function TemplateEditor({ template, specialty }: { template: WorkflowTemplate; s
             </div>
             <div className="adm-form">
               <Field label="Nome do documento">{(id) => <input id={id} className="app-input" value={i.name} onChange={(e) => patch(i.id, { name: e.target.value })} />}</Field>
-              <Field label="Tipo documental (código)" hint="Ex.: id_document, cnis.">
-                {(id) => <input id={id} className="app-input" value={i.docType} onChange={(e) => patch(i.id, { docType: e.target.value })} />}
-              </Field>
               <label className="adm-check">
                 <input type="checkbox" checked={i.isRequired} onChange={(e) => patch(i.id, { isRequired: e.target.checked })} />
                 <span>{i.isRequired ? 'Obrigatório' : 'Opcional'}</span>
               </label>
             </div>
-            <Field label="Instruções ao cliente">{(id) => <textarea id={id} className="app-textarea" value={i.instructions} onChange={(e) => patch(i.id, { instructions: e.target.value })} />}</Field>
-            <Field label="Campos que a IA deve propor" hint="Separe por vírgula. A IA propõe e cita documento e página; a pessoa confere.">
-              {(id) => <input id={id} className="app-input" value={fieldsOf(i)} onChange={(e) => setFieldsText((m) => ({ ...m, [i.id]: e.target.value }))} />}
-            </Field>
+            <details className="adm-more adm-more--inline">
+              <summary>Instruções, tipo e campos da IA</summary>
+              <div className="adm-more__body">
+                <Field label="Tipo documental (código)" hint="Ex.: id_document, cnis.">
+                  {(id) => <input id={id} className="app-input" value={i.docType} onChange={(e) => patch(i.id, { docType: e.target.value })} />}
+                </Field>
+                <Field label="Instruções ao cliente">{(id) => <textarea id={id} className="app-textarea" value={i.instructions} onChange={(e) => patch(i.id, { instructions: e.target.value })} />}</Field>
+                <Field label="Campos que a IA deve propor" hint="Separe por vírgula. A IA propõe e cita documento e página; a pessoa confere.">
+                  {(id) => <input id={id} className="app-input" value={fieldsOf(i)} onChange={(e) => setFieldsText((m) => ({ ...m, [i.id]: e.target.value }))} />}
+                </Field>
+              </div>
+            </details>
           </li>
         ))}
       </ul>
@@ -125,29 +133,38 @@ export function TemplatesScreen() {
 
   return (
     <>
-      <PageHeader title="Especialidades, fluxos e checklists" subtitle="Os modelos habilitados para o escritório, com as etapas do fluxo e o checklist de documentos de cada um." />
-      <Notice tone="info">Não há classificação automática do tipo de caso por IA nesta versão: a pessoa escolhe o tipo ao abrir o caso.</Notice>
+      <PageHeader title="Especialidades, fluxos e checklists" subtitle="Modelos habilitados, com as etapas do fluxo e o checklist de documentos de cada um." />
+      <details className="adm-more">
+        <summary>Como funciona</summary>
+        <div className="adm-more__body">
+          <Notice tone="info">Alterações valem para casos novos. Casos em andamento não mudam.</Notice>
+          <Notice tone="info">Não há classificação automática do tipo de caso por IA nesta versão: a pessoa escolhe o tipo ao abrir o caso.</Notice>
+        </div>
+      </details>
       {enabled.length === 0 && <EmptyState title="Nenhum tipo de caso habilitado" hint="Solicite a habilitação ao suporte." />}
       {enabled.map((t) => (
         <TemplateEditor key={t.id} template={t} specialty={specialtyName(t.specialtyId)} />
       ))}
 
-      <Card title="Não habilitados para este escritório">
-        <p>Os tipos de caso do escritório são definidos pela plataforma na implantação. Solicite a habilitação ao suporte.</p>
-        {others.length === 0 ? (
-          <p className="app-muted">Todos os modelos disponíveis já estão habilitados.</p>
-        ) : (
-          <ul className="adm-list">
-            {others.map((t) => (
-              <li key={t.id} className="adm-readonly">
-                <strong>{t.name}</strong>
-                <span className="app-muted">{specialtyName(t.specialtyId)}</span>
-                <span className="adm-tag adm-tag--off">Somente leitura</span>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Card>
+      <details className="adm-more">
+        <summary>Não habilitados para este escritório ({others.length})</summary>
+        <div className="adm-more__body">
+          <p className="app-sub adm-tight">Os tipos de caso do escritório são definidos pela plataforma na implantação. Solicite a habilitação ao suporte.</p>
+          {others.length === 0 ? (
+            <p className="app-muted adm-tight">Todos os modelos disponíveis já estão habilitados.</p>
+          ) : (
+            <ul className="adm-list">
+              {others.map((t) => (
+                <li key={t.id} className="adm-readonly">
+                  <strong>{t.name}</strong>
+                  <span className="app-muted">{specialtyName(t.specialtyId)}</span>
+                  <span className="adm-tag adm-tag--off">Somente leitura</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      </details>
     </>
   );
 }

@@ -31,3 +31,46 @@
 .mod-block :focus-visible, .mod-version :focus-visible, .mod-diff__block :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (max-width: 720px) { .mod-diff__cols { grid-template-columns: 1fr; } }
 .mod-item a.pj-btn, .app-card a.pj-btn { text-decoration: none; }
+
+/* ---- refatoração: KPIs, filtro compacto, etapas recolhíveis, ajuda recolhida ---- */
+.mod-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: var(--space-3); }
+.mod-kpi { background: var(--card); border-radius: 24px; padding: var(--space-4) var(--space-5); box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent); display: flex; flex-direction: column; gap: var(--space-1); }
+.mod-kpi__n { font: 800 36px/40px var(--font-sans); letter-spacing: -.02em; color: var(--primary); }
+[data-theme="dark"] .mod-kpi__n { color: var(--foreground); }
+.mod-kpi__l { font: 500 13px/20px var(--font-sans); color: var(--muted-foreground); }
+.mod-filter { display: flex; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
+.mod-filter__label { font: 600 14px/20px var(--font-sans); color: var(--foreground); }
+.mod-filter__spacer { flex: 1; }
+.mod-item { border-radius: 24px; border-color: transparent; box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent); }
+.mod-item__more summary, .mod-howto summary, .mod-step__sum { cursor: pointer; min-height: 44px; display: flex; align-items: center; font: 600 14px/20px var(--font-sans); color: var(--primary); }
+[data-theme="dark"] .mod-item__more summary, [data-theme="dark"] .mod-howto summary { color: var(--foreground); }
+.mod-howto { background: var(--card); border-radius: 24px; padding: 0 var(--space-4); }
+.mod-howto > :not(summary) { margin: 0 0 var(--space-3); }
+.mod-back { align-self: flex-start; font: 600 14px/20px var(--font-sans); color: var(--primary); display: inline-flex; align-items: center; min-height: 44px; }
+[data-theme="dark"] .mod-back { color: var(--foreground); }
+.mod-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.mod-steps > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-2); align-items: start; }
+.mod-step { background: var(--card); border-radius: 24px; padding: 0 var(--space-4); box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent); }
+.mod-step[open] { padding-bottom: var(--space-4); }
+.mod-step[open] > .mod-step__body { display: flex; flex-direction: column; gap: var(--space-3); }
+.mod-step__sum { justify-content: space-between; gap: var(--space-2); color: var(--foreground); }
+.mod-step--err { box-shadow: inset 0 0 0 2px var(--destructive); }
+.mod-step :focus-visible, .mod-howto :focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.mod-move { display: flex; flex-direction: column; gap: var(--space-1); }
+.mod-move .pj-btn { min-width: 44px; min-height: 44px; padding: 0 var(--space-2); }
+.mod-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-3); }
+.mod-side { background: var(--card); border-radius: 24px; padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent); }
+.mod-diff__block, .mod-block, .mod-version { border-radius: 24px; border-color: transparent; }
+.mod-version { background: var(--card); }
+.mod-legend { font-size: 13px; }
+@media (max-width: 720px) { .mod-steps > li { grid-template-columns: 1fr; } .mod-move { flex-direction: row; } }
+.mod-grid { list-style: none; margin: 0; padding: 0; }
+.mod-filter .app-select { width: auto; min-width: 260px; flex: 0 1 360px; }
+.mod-move { flex-direction: row; }
+.mod-steps > li { grid-template-columns: minmax(0, 1fr) auto; }
+.mod-step__sum::after, .mod-howto summary::after, .mod-item__more summary::after { content: "▾"; margin-left: auto; padding-left: var(--space-2); font-size: 14px; }
+.mod-step__sum { list-style: none; }
+.mod-step__sum > span:first-child { flex: 1; }
+details[open] > .mod-step__sum::after, details[open] > summary::after { content: "▴"; }
+.mod-step__sum::-webkit-details-marker, .mod-howto summary::-webkit-details-marker, .mod-item__more summary::-webkit-details-marker { display: none; }
+@media (max-width: 720px) { .mod-filter .app-select { flex: 1 1 100%; } }

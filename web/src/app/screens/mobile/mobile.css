@@ -26,3 +26,6 @@
 .mb-page .app-tab { min-height: 44px; }
 .mb-page .app-tabs { overflow-x: auto; }
 @media (hover: hover) { .mb-row:hover { background: var(--accent); } }
+.mb-more { margin: 0; }
+.mb-more > summary { cursor: pointer; color: var(--primary); min-height: 44px; display: flex; align-items: center; font: 600 14px/20px var(--font-sans); }
+.mb-more > *:not(summary) { margin-top: var(--space-2); }

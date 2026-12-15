@@ -6,7 +6,7 @@ import type { DocumentRequest, DocumentRequestItem } from '../api/types';
 import { MAX_FILE_BYTES_LABEL, STR } from '../strings';
 import { UploadController, sha256HexOfBlob, type FileEntry, type UploadState } from '../upload/controller';
 import { ACCEPT_ATTR } from '../upload/validation';
-import { ErrorPanel, PortalPage, Skeleton, errorText, type ErrorInfo } from './common';
+import { ErrorPanel, PortalPage, Skeleton, errorText, type ErrorInfo, PortalHeading } from './common';
 
 export type UploadLoad =
   | { status: 'loading' }
@@ -154,7 +154,7 @@ export function UploadView({ load, upload, onRetryLoad, onItem, onPick, onSend, 
   if (load.status === 'empty') {
     return (
       <PortalPage>
-        <h1 className="pj-portal__h1">{STR.uploadTitle}</h1>
+        <PortalHeading className="pj-portal__h1">{STR.uploadTitle}</PortalHeading>
         <p className="pj-portal__body">{STR.uploadEmpty}</p>
       </PortalPage>
     );
@@ -165,7 +165,7 @@ export function UploadView({ load, upload, onRetryLoad, onItem, onPick, onSend, 
   const selected = load.items.find((i) => i.id === upload.itemId);
   return (
     <PortalPage busy={upload.busy}>
-      <h1 className="pj-portal__h1">{STR.uploadTitle}</h1>
+      <PortalHeading className="pj-portal__h1">{STR.uploadTitle}</PortalHeading>
       <p className="pj-portal__body">{STR.uploadIntro}</p>
       {load.items.length > 1 && (
         <div className="pj-portal__field">

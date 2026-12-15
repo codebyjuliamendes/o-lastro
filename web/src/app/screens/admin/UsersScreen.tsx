@@ -19,11 +19,12 @@ const MATRIX: { who: string; can: string }[] = [
 
 export function UsersScreen() {
   const { state, me, act } = useApp();
-  const { feedback, report } = useFeedback();
+  const { feedback, report, clear } = useFeedback();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [role, setRole] = useState<Exclude<Role, 'ops'>>('adv');
   const [toDeactivate, setToDeactivate] = useState<Member | null>(null);
+  const [inviting, setInviting] = useState(false);
 
   const patch = (m: Member, p: Partial<Pick<Member, 'role' | 'canApprove' | 'canValidateDocs' | 'active'>>, okText: string) =>
     report(act((s, c) => updateMember(s, { memberId: m.id, patch: p, byId: c.byId, at: c.at })), okText);
@@ -34,6 +35,7 @@ export function UsersScreen() {
     if (sent) {
       setName('');
       setEmail('');
+      setInviting(false);
     }
   };
 
@@ -47,8 +49,20 @@ export function UsersScreen() {
 
   return (
     <>
-      <PageHeader title="Usuários e permissões" subtitle="Quem acessa o escritório e o que cada pessoa pode fazer. Toda alteração entra na trilha de auditoria." />
-      <FeedbackNotice feedback={feedback} />
+      <PageHeader
+        title="Usuários e permissões"
+        subtitle="Quem acessa o escritório e o que cada pessoa pode fazer. Toda alteração entra na trilha de auditoria."
+        actions={
+          <Button
+            onClick={() => {
+              clear();
+              setInviting(true);
+            }}
+          >Convidar pessoa
+          </Button>
+        }
+      />
+      {!inviting && <FeedbackNotice feedback={feedback} />}
 
       <Card title="Pessoas do escritório">
         <div className="adm-tablewrap">
@@ -58,8 +72,7 @@ export function UsersScreen() {
               <tr>
                 <th scope="col">Pessoa</th>
                 <th scope="col">Papel</th>
-                <th scope="col">Pode aprovar minuta</th>
-                <th scope="col">Pode validar documentos</th>
+                <th scope="col">Pode aprovar minuta e validar documentos</th>
                 <th scope="col">Situação</th>
               </tr>
             </thead>
@@ -94,36 +107,35 @@ export function UsersScreen() {
                       {hasRoleChangeRisk(m) && !platform && <div className="app-hint">Cuidado ao mudar o seu próprio papel.</div>}
                     </td>
                     <td>
-                      <label className={`adm-check${platform || apoio ? ' adm-check--off' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={m.canApprove}
-                          disabled={platform || apoio}
-                          aria-describedby={apoio ? `apoio-${m.id}` : undefined}
-                          onChange={(e) => patch(m, { canApprove: e.target.checked }, `${m.name}: aprovar minuta ${e.target.checked ? 'liberado' : 'retirado'}.`)}
-                        />
-                        <span>{m.canApprove ? 'Sim' : 'Não'}</span>
-                      </label>
+                      <div className="adm-checks">
+                        <label className={`adm-check${platform || apoio ? ' adm-check--off' : ''}`}>
+                          <input
+                            type="checkbox"
+                            checked={m.canApprove}
+                            disabled={platform || apoio}
+                            aria-describedby={apoio ? `apoio-${m.id}` : undefined}
+                            onChange={(e) => patch(m, { canApprove: e.target.checked }, `${m.name}: aprovar minuta ${e.target.checked ? 'liberado' : 'retirado'}.`)}
+                          />
+                          <span>Pode aprovar minuta</span>
+                        </label>
+                        <label className={`adm-check${platform ? ' adm-check--off' : ''}`}>
+                          <input
+                            type="checkbox"
+                            checked={m.canValidateDocs}
+                            disabled={platform}
+                            onChange={(e) => patch(m, { canValidateDocs: e.target.checked }, `${m.name}: validar documentos ${e.target.checked ? 'liberado' : 'retirado'}.`)}
+                          />
+                          <span>Pode validar documentos</span>
+                        </label>
+                      </div>
                       {apoio && (
                         <div id={`apoio-${m.id}`} className="app-hint">
-                          Apoio nunca aprova minuta.
+                          Apoio nunca aprova minuta. Validar documentos é configurável; o padrão é não.
                         </div>
                       )}
                     </td>
                     <td>
-                      <label className={`adm-check${platform ? ' adm-check--off' : ''}`}>
-                        <input
-                          type="checkbox"
-                          checked={m.canValidateDocs}
-                          disabled={platform}
-                          onChange={(e) => patch(m, { canValidateDocs: e.target.checked }, `${m.name}: validar documentos ${e.target.checked ? 'liberado' : 'retirado'}.`)}
-                        />
-                        <span>{m.canValidateDocs ? 'Sim' : 'Não'}</span>
-                      </label>
-                      {apoio && <div className="app-hint">Configurável; o padrão é não.</div>}
-                    </td>
-                    <td>
-                      <div className="app-row">
+                      <div className="adm-cell-stack">
                         <StatusBadge tone={m.active ? 'success' : 'neutral'}>{m.active ? 'Ativo' : 'Inativo'}</StatusBadge>
                         {!platform &&
                           (m.active ? (
@@ -145,8 +157,37 @@ export function UsersScreen() {
         </div>
       </Card>
 
-      <Card title="Convidar pessoa">
-        <form className="adm-form" onSubmit={invite} noValidate>
+      <details className="adm-more">
+        <summary>Como as permissões funcionam</summary>
+        <div className="adm-more__body">
+          <ul className="adm-list">
+            {MATRIX.map((r) => (
+              <li key={r.who}>
+                <strong>{r.who}.</strong> {r.can}
+              </li>
+            ))}
+          </ul>
+          <Notice tone="info">A IA não tem papel no escritório: ela propõe e cita a fonte; a pessoa confere, aprova e assume. Ninguém desativa o próprio acesso.</Notice>
+        </div>
+      </details>
+
+      <Dialog
+        open={inviting}
+        title="Convidar pessoa"
+        onClose={() => setInviting(false)}
+        footer={
+          <>
+            <Button variant="secondary" onClick={() => setInviting(false)}>
+              Cancelar
+            </Button>
+            <Button type="submit" form="adm-invite-form">
+              Enviar convite
+            </Button>
+          </>
+        }
+      >
+        <form id="adm-invite-form" className="app-stack" onSubmit={invite} noValidate>
+          <FeedbackNotice feedback={feedback} />
           <Field label="Nome">{(id) => <input id={id} className="app-input" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />}</Field>
           <Field label="E-mail" hint="O convite é enviado a este endereço.">
             {(id) => <input id={id} className="app-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" />}
@@ -162,23 +203,9 @@ export function UsersScreen() {
               </select>
             )}
           </Field>
-          <div>
-            <Button type="submit">Enviar convite</Button>
-          </div>
+          <p className="app-hint">A pessoa convidada entra sem permissão de aprovar minuta. Quem libera essa permissão é você, depois do convite.</p>
         </form>
-        <p className="app-hint">A pessoa convidada entra sem permissão de aprovar minuta. Quem libera essa permissão é você, depois do convite.</p>
-      </Card>
-
-      <Card title="Como as permissões funcionam">
-        <ul className="adm-list">
-          {MATRIX.map((r) => (
-            <li key={r.who}>
-              <strong>{r.who}.</strong> {r.can}
-            </li>
-          ))}
-        </ul>
-        <Notice tone="info">A IA não tem papel no escritório: ela propõe e cita a fonte; a pessoa confere, aprova e assume. Ninguém desativa o próprio acesso.</Notice>
-      </Card>
+      </Dialog>
 
       <Dialog
         open={toDeactivate !== null}

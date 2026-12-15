@@ -91,7 +91,7 @@ export function HojeView({ state, brief, now }: { state: AppState; brief: Brief;
       )}
       {brief.candidates.length > 0 && (
         <Card title={`Candidatos a prazo (${brief.candidates.length})`} tone="warning">
-          <p className="app-sub">Candidato não é prazo. Só uma pessoa confirma, na caixa de candidatos.</p>
+          <p className="app-sub">Candidato não é prazo: só uma pessoa confirma.</p>
           <ul className="mb-list">
             {brief.candidates.map((d) => (
               <DeadlineRow key={d.id} state={state} d={d} now={now} />
@@ -102,7 +102,7 @@ export function HojeView({ state, brief, now }: { state: AppState; brief: Brief;
           </Link>
         </Card>
       )}
-      {nothing && <EmptyState title="Nada pendente para hoje" hint="Sem prazos vencidos ou próximos, documentos a conferir ou candidatos." />}
+      {nothing && <EmptyState title="Nada pendente para hoje" hint="Sem prazos vencidos ou próximos." />}
     </div>
   );
 }
@@ -121,10 +121,8 @@ export function AvisosView({ m, brief, onChange, onTest, testMessage }: { m: Mob
     <div className="mb-stack">
       <Card title="Avisos no celular">
         <Notice tone="warning">
-          Simulação. Esta demonstração não tem servidor, então nenhum aviso real é enviado ao seu aparelho. O que você escolher aqui fica só neste navegador.
+          Simulação. Esta demonstração não tem servidor, então nenhum aviso real é enviado ao seu aparelho. O que você escolher fica só neste navegador.
         </Notice>
-        <p>Como seria no produto: o navegador pediria a sua autorização, e só depois chegariam avisos. Você pode recusar e continuar usando o Lastro normalmente.</p>
-        <p>Os avisos trariam apenas quantidades, como "2 prazos vencem hoje", sem nome de cliente nem título de prazo, para não aparecer na tela bloqueada.</p>
         <p className="mb-status" role="status">
           {m.permission === 'not_asked' && 'Você ainda não respondeu.'}
           {m.permission === 'accepted' && 'Você aceitou os avisos (simulado).'}
@@ -147,6 +145,7 @@ export function AvisosView({ m, brief, onChange, onTest, testMessage }: { m: Mob
             </button>
           )}
         </div>
+        <p className="app-sub">Os avisos trariam só quantidades, sem nome de cliente nem título de prazo, para não aparecer na tela bloqueada.</p>
       </Card>
       <Card title="O que avisar">
         <ul className="mb-list">
@@ -159,29 +158,31 @@ export function AvisosView({ m, brief, onChange, onTest, testMessage }: { m: Mob
             </li>
           ))}
         </ul>
-      </Card>
-      <Card title="Horário de silêncio">
-        <label className="mb-check">
-          <input type="checkbox" checked={m.prefs.quiet.enabled} onChange={(e) => onChange(setQuiet(m, { enabled: e.target.checked }))} />
-          <span>Não avisar neste horário</span>
-        </label>
-        <div className="mb-times">
-          <label className="mb-time">
-            <span className="app-label">Das</span>
-            <input type="time" className="mb-input" value={m.prefs.quiet.start} disabled={!m.prefs.quiet.enabled} onChange={(e) => e.target.value && onChange(setQuiet(m, { start: e.target.value }))} />
+        <details className="mb-more">
+          <summary>Horário de silêncio</summary>
+          <label className="mb-check">
+            <input type="checkbox" checked={m.prefs.quiet.enabled} onChange={(e) => onChange(setQuiet(m, { enabled: e.target.checked }))} />
+            <span>Não avisar neste horário</span>
           </label>
-          <label className="mb-time">
-            <span className="app-label">Até</span>
-            <input type="time" className="mb-input" value={m.prefs.quiet.end} disabled={!m.prefs.quiet.enabled} onChange={(e) => e.target.value && onChange(setQuiet(m, { end: e.target.value }))} />
-          </label>
-        </div>
+          <div className="mb-times">
+            <label className="mb-time">
+              <span className="app-label">Das</span>
+              <input type="time" className="mb-input" value={m.prefs.quiet.start} disabled={!m.prefs.quiet.enabled} onChange={(e) => e.target.value && onChange(setQuiet(m, { start: e.target.value }))} />
+            </label>
+            <label className="mb-time">
+              <span className="app-label">Até</span>
+              <input type="time" className="mb-input" value={m.prefs.quiet.end} disabled={!m.prefs.quiet.enabled} onChange={(e) => e.target.value && onChange(setQuiet(m, { end: e.target.value }))} />
+            </label>
+          </div>
+        </details>
       </Card>
       <Card title="Testar (simulado)">
-        <p className="app-sub">Mostra aqui, na tela, o texto que seria enviado agora. Não envia nada ao aparelho.</p>
         <p className="app-sub">Prévia hoje: {notificationTexts(brief, m).join(' ') || 'nada a avisar com as categorias escolhidas.'}</p>
-        <button type="button" className="mb-btn" onClick={onTest}>
-          Simular um aviso agora
-        </button>
+        <div className="mb-actions">
+          <button type="button" className="mb-btn" onClick={onTest}>
+            Simular um aviso agora
+          </button>
+        </div>
         {testMessage && (
           <p className={testMessage.ok ? 'mb-ok' : 'app-error'} role="status">
             {testMessage.text}

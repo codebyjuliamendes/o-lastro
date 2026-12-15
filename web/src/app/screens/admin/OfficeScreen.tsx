@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../../../components';
 import { updateTenant } from '../../domain/rules';
 import { useApp } from '../../domain/store';
-import { Card, Field, Notice, PageHeader } from '../../ui/kit';
+import { Card, Field, PageHeader } from '../../ui/kit';
 import { FeedbackNotice, useFeedback } from './feedback';
 
 const CHANNELS = ['Portal do cliente', 'E-mail', 'WhatsApp'] as const;
@@ -32,20 +32,18 @@ export function OfficeScreen() {
 
   return (
     <>
-      <PageHeader title="Configuração do escritório" subtitle="Dados cadastrais, horário dos lembretes e canais mostrados ao cliente." />
+      <PageHeader title="Configuração do escritório" subtitle="Nome, horário dos lembretes e canais mostrados ao cliente." actions={<Button type="submit" form="adm-office-form">Salvar configuração</Button>} />
       <FeedbackNotice feedback={feedback} />
-      <form onSubmit={submit} noValidate className="app-stack">
+      <form id="adm-office-form" onSubmit={submit} noValidate className="app-stack">
         <Card title="Dados do escritório">
-          <Field label="Nome do escritório" error={errors.name}>
+          <Field label="Nome do escritório" error={errors.name} hint="Os tipos de caso são definidos pela plataforma na implantação e não são editados aqui.">
             {(id) => <input id={id} className="app-input" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={errors.name ? true : undefined} />}
           </Field>
-          <Notice tone="info">Os tipos de caso do escritório são definidos pela plataforma na implantação e não são editados aqui.</Notice>
         </Card>
 
         <Card title="Janela de lembretes (horário comercial)">
-          <p className="app-sub">Lembretes ao cliente só saem dentro desta janela.</p>
           <div className="adm-form">
-            <Field label="Início" error={errors.window}>
+            <Field label="Início" error={errors.window} hint="Lembretes ao cliente só saem dentro desta janela.">
               {(id) => <input id={id} className="app-input" type="time" value={start} onChange={(e) => setStart(e.target.value)} aria-invalid={errors.window ? true : undefined} />}
             </Field>
             <Field label="Fim">{(id) => <input id={id} className="app-input" type="time" value={end} onChange={(e) => setEnd(e.target.value)} />}</Field>
@@ -62,12 +60,8 @@ export function OfficeScreen() {
               </label>
             ))}
           </fieldset>
-          <Notice tone="warning">Pré-visualização local: a escolha de canais ainda não é gravada nesta demonstração, porque o cadastro do escritório não tem este campo.</Notice>
+          <p className="app-hint adm-tight">Pré-visualização local: a escolha de canais ainda não é gravada nesta demonstração.</p>
         </Card>
-
-        <div>
-          <Button type="submit">Salvar configuração</Button>
-        </div>
       </form>
     </>
   );

@@ -20,13 +20,13 @@ describe('Telas do administrador (renderização estática)', () => {
     assert.match(h, /IA: IA \(assistente\)/);
     assert.match(h, /Pessoa: /);
     assert.doesNotMatch(h, /Editar|Apagar|Excluir/);
-    assert.ok((h.match(/<th scope="col"/g) ?? []).length >= 7);
+    assert.ok((h.match(/<th scope="col"/g) ?? []).length >= 5);
   });
   it('Usuários: matriz de permissões e regra do apoio', () => {
     const h = html(<UsersScreen />);
     assert.match(h, /Apoio nunca aprova minuta\./);
     assert.match(h, /Pode aprovar minuta/);
-    assert.match(h, /Enviar convite/);
+    assert.match(h, /Convidar pessoa/);
   });
   it('Fluxos e checklists: aviso, seção de não habilitados e sem botão de habilitar', () => {
     const h = html(<TemplatesScreen />);

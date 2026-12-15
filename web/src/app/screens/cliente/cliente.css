@@ -22,3 +22,12 @@
 .cl-plain { font-size: 16px; line-height: 26px; max-width: 62ch; }
 .cl-plain li { margin-bottom: var(--space-1); }
 @media (prefers-reduced-motion: reduce) { .cl-step * { transition: none; } }
+.cl-more > summary { cursor: pointer; min-height: var(--size-target-min); display: flex; align-items: center; font: 600 16px/22px var(--font-sans); color: var(--foreground); border-radius: var(--radius-sm); }
+.cl-more[open] > summary { margin-bottom: var(--space-2); }
+.cl-inline > summary { cursor: pointer; min-height: var(--size-target-min); display: inline-flex; align-items: center; color: var(--primary); font: 500 13px/18px var(--font-sans); border-radius: var(--radius-sm); }
+.cl-more > summary:focus-visible, .cl-inline > summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.cl-more > summary::before, .cl-inline > summary::before { content: '▸'; margin-right: var(--space-2); font-size: 12px; }
+.cl-more[open] > summary::before, .cl-inline[open] > summary::before { content: '▾'; }
+.cl-wrap { overflow-x: auto; contain: inline-size; }
+.cl-wrap > .cl-table { display: table; }
+.cl-wrap:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }

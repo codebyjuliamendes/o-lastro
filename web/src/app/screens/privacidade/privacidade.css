@@ -4,7 +4,7 @@
 .prv-tag--warn { border-color: var(--warning); background: var(--warning-bg); color: var(--warning); }
 .prv-tag--danger { border-color: var(--destructive); background: var(--destructive-bg); color: var(--destructive); }
 .prv-tag--muted { color: var(--muted-foreground); }
-.prv-wrap { overflow-x: auto; }
+.prv-wrap { overflow-x: auto; contain: inline-size; }
 .prv-form { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); align-items: end; }
 .prv-check { display: inline-flex; align-items: center; gap: var(--space-2); min-height: var(--size-target-min); cursor: pointer; }
 .prv-check input { width: 18px; height: 18px; margin: 0; }
@@ -17,3 +17,39 @@
 .prv-num { width: 100px; }
 .prv-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 details.prv-details > summary { cursor: pointer; min-height: var(--size-target-min); display: inline-flex; align-items: center; color: var(--muted-foreground); }
+
+/* Refatoração: cartões de número, avisos recolhidos, formulários dobráveis, filtros em linha. */
+.prv-page { display: flex; flex-direction: column; gap: var(--space-5); }
+.prv-kpis { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); }
+.prv-kpi { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-5); border-radius: 24px; background: var(--card); box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent); color: var(--foreground); text-decoration: none; min-height: var(--size-target-min); }
+a.prv-kpi:hover { background: var(--primary-subtle); }
+.prv-kpi__n { font: 800 40px/44px var(--font-sans); font-variant-numeric: tabular-nums; color: var(--primary); }
+.prv-kpi--alert .prv-kpi__n { color: var(--destructive); }
+[data-theme="dark"] .prv-kpi__n { color: var(--foreground); }
+[data-theme="dark"] .prv-kpi--alert .prv-kpi__n { color: var(--destructive); }
+.prv-kpi__label { font: 600 14px/20px var(--font-sans); }
+.prv-kpi__sub { font: 400 13px/18px var(--font-sans); color: var(--muted-foreground); }
+.prv-fold { border: 1px solid var(--separator); border-radius: var(--radius-lg); background: var(--card); padding: 0 var(--space-4); }
+.prv-fold > summary, .prv-minuta > summary, .prv-how > summary { cursor: pointer; min-height: var(--size-target-min); display: flex; align-items: center; font: 600 14px/20px var(--font-sans); }
+.prv-fold[open] { padding-bottom: var(--space-4); }
+.prv-fold[open] > summary { margin-bottom: var(--space-2); }
+.prv-minuta, .prv-how { font: 400 13px/18px var(--font-sans); color: var(--muted-foreground); }
+.prv-minuta > summary, .prv-how > summary { font-weight: 500; color: var(--muted-foreground); }
+.prv-minuta p, .prv-how p { margin: 0 0 var(--space-2); }
+.prv-how > div { display: flex; flex-direction: column; gap: var(--space-2); padding-bottom: var(--space-2); }
+.prv-filters { display: flex; gap: var(--space-3); align-items: end; flex-wrap: wrap; }
+.prv-filters .app-field { flex: 1 1 180px; min-width: 0; }
+.prv-cell-sub { display: block; font: 400 13px/18px var(--font-sans); color: var(--muted-foreground); }
+.prv-cell-sub.app-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.prv-cell-actions { display: flex; flex-direction: column; gap: var(--space-2); align-items: flex-start; }
+.prv-inline { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; }
+.prv-pagehead-note { margin: 0; }
+.prv-subtle-card > summary { list-style: none; }
+.prv-table th, .prv-table td { vertical-align: top; }
+.prv-link-btn { text-decoration: none; display: inline-flex; align-items: center; }
+.prv-page, .prv-page > *, .prv-page .app-card { min-width: 0; max-width: 100%; }
+.prv-wrap .app-table { display: table; }
+.prv-cell-actions .app-select { min-width: 170px; max-width: 100%; } .prv-cell-sub.app-mono { white-space: nowrap; }
+.prv-table .app-select { min-width: 150px; } .prv-table tbody th { min-width: 190px; }
+.prv-table .app-select { min-width: 175px; }
+@media (max-width: 600px) { .prv-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); } .prv-kpi { padding: var(--space-4); } .prv-kpi__n { font-size: 32px; line-height: 36px; } }

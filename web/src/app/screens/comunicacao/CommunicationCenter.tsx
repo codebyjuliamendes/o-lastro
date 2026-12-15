@@ -30,7 +30,7 @@ export function CommunicationCenter({ initialTab = 'notificacoes' }: { initialTa
 
   return (
     <>
-      <PageHeader title="Comunicação" subtitle="Notificações da equipe, lembretes de pendência e mensagens aos clientes." />
+      <PageHeader title="Comunicação" subtitle="Avisos da equipe, lembretes e mensagens aos clientes." />
       <Tabs
         label="Seções da comunicação"
         value={tab}
@@ -49,10 +49,10 @@ export function CommunicationCenter({ initialTab = 'notificacoes' }: { initialTa
         <div aria-live="polite">{msg && <Notice tone="success">{msg}</Notice>}</div>
         {tab === 'notificacoes' &&
           (notes.length === 0 ? (
-            <EmptyState title="Nenhuma notificação" hint="Avisos sobre prazos a confirmar, minutas em revisão e solicitações vencidas aparecem aqui." />
+            <EmptyState title="Nenhuma notificação" hint="Prazos a confirmar e minutas em revisão aparecem aqui." />
           ) : (
             <Card
-              title="Notificações"
+              title={unread.length > 0 ? `${unread.length} ${unread.length === 1 ? 'nova' : 'novas'}` : 'Tudo em dia'}
               actions={unread.length > 0 ? <Button variant="secondary" onClick={() => read(unread.map((n) => n.id))}>Marcar todas como lidas</Button> : undefined}
             >
               <ul className="com-list">
@@ -81,7 +81,7 @@ export function CommunicationCenter({ initialTab = 'notificacoes' }: { initialTa
           ))}
         {tab === 'lembretes' &&
           (queue.length === 0 ? (
-            <EmptyState title="Nenhuma pendência para lembrar" hint="Solicitações enviadas com documento pendente aparecem aqui para você preparar o lembrete." />
+            <EmptyState title="Nenhuma pendência para lembrar" hint="Documentos pendentes em solicitações enviadas aparecem aqui." />
           ) : (
             <Card title="Pendências com lembrete possível">
               <table className="app-table">
@@ -111,7 +111,7 @@ export function CommunicationCenter({ initialTab = 'notificacoes' }: { initialTa
           ))}
         {tab === 'historico' &&
           (all.length === 0 ? (
-            <EmptyState title="Nenhuma mensagem registrada" hint="Abra um caso e use a aba Comunicação para registrar o primeiro envio simulado." />
+            <EmptyState title="Nenhuma mensagem registrada" hint="Abra um caso e use Nova mensagem na aba Comunicação." />
           ) : (
             <Card title="Todas as mensagens">
               <MessageTable messages={all} showCase={caseLabel} />
@@ -119,18 +119,16 @@ export function CommunicationCenter({ initialTab = 'notificacoes' }: { initialTa
           ))}
         {tab === 'modelos' && (
           <Card title="Modelos de mensagem">
-            <Notice tone="info">Catálogo sintético. No WhatsApp só saem modelos aprovados; a aprovação na Meta não é simulada aqui.</Notice>
+            <p className="app-sub">Catálogo sintético. No WhatsApp só saem modelos aprovados; a aprovação na Meta não é simulada aqui.</p>
             <div className="com-models">
               {MODELS.map((m) => (
-                <section key={m.id} aria-labelledby={`m-${m.id}`}>
-                  <h3 id={`m-${m.id}`} className="app-h2">
-                    {m.name}
-                  </h3>
-                  <p className="app-hint">
-                    Categoria: utilidade · {m.kind === 'reminder' ? 'Lembrete' : 'Mensagem'}
-                  </p>
+                <details key={m.id} className="com-model">
+                  <summary>
+                    <span id={`m-${m.id}`}>{m.name}</span>
+                    <span className="app-hint"> · {m.kind === 'reminder' ? 'Lembrete' : 'Mensagem'}</span>
+                  </summary>
                   <p className="com-preview">{m.body}</p>
-                </section>
+                </details>
               ))}
             </div>
           </Card>

@@ -17,52 +17,55 @@ export function ReviewerQueue() {
   const drafts = state.drafts.filter((d) => OPEN.has(d.status));
   return (
     <>
-      <PageHeader title="Revisor assistivo" subtitle="Checagens determinísticas sobre as minutas abertas. O revisor sugere; a aprovação é do advogado." />
+      <PageHeader title="Revisor assistivo" subtitle="Checagens sobre as minutas abertas. O revisor sugere; a aprovação é do advogado." />
       {drafts.length === 0 ? (
         <EmptyState title="Nenhuma minuta aberta" hint="Quando houver rascunho ou minuta em revisão, ela aparece aqui." />
       ) : (
         <Card>
-          <table className="app-table">
-            <caption className="app-hint">Minutas abertas e estado da última revisão</caption>
-            <thead>
-              <tr>
-                <th scope="col">Caso</th>
-                <th scope="col">Versão</th>
-                <th scope="col">Última revisão</th>
-                <th scope="col">Achados sem destino</th>
-                <th scope="col">Relatório</th>
-              </tr>
-            </thead>
-            <tbody>
-              {drafts.map((d) => {
-                const c = state.cases.find((x) => x.id === d.caseId);
-                const r = latestReview(slice, d.id);
-                const pend = pendingFindings(slice, d.id);
-                const n = countBySeverity(pend);
-                return (
-                  <tr key={d.id}>
-                    <td>{c ? `${c.code} · ${c.title}` : d.caseId}</td>
-                    <td>v{d.versionNo}</td>
-                    <td>{r ? `${fmtDateTime(r.at)}${isStale(r, state) ? ' (desatualizada)' : ''}` : 'Não executada'}</td>
-                    <td>
-                      {r ? (
-                        pend.length === 0 ? (
-                          <StatusBadge tone="success">Nenhum pendente</StatusBadge>
+          <div className="rev-scroll">
+            <table className="app-table">
+              <caption className="app-hint">Minutas abertas e estado da última revisão</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Caso</th>
+                  <th scope="col">Última revisão</th>
+                  <th scope="col">Achados sem destino</th>
+                  <th scope="col">Relatório</th>
+                </tr>
+              </thead>
+              <tbody>
+                {drafts.map((d) => {
+                  const c = state.cases.find((x) => x.id === d.caseId);
+                  const r = latestReview(slice, d.id);
+                  const pend = pendingFindings(slice, d.id);
+                  const n = countBySeverity(pend);
+                  return (
+                    <tr key={d.id}>
+                      <td>
+                        {c ? `${c.code} · ${c.title}` : d.caseId}
+                        <span className="rev-sub">Minuta v{d.versionNo}</span>
+                      </td>
+                      <td>{r ? `${fmtDateTime(r.at)}${isStale(r, state) ? ' (desatualizada)' : ''}` : 'Não executada'}</td>
+                      <td>
+                        {r ? (
+                          pend.length === 0 ? (
+                            <StatusBadge tone="success">Nenhum pendente</StatusBadge>
+                          ) : (
+                            <StatusBadge tone={n.high > 0 ? 'danger' : 'warning'}>{`${pend.length} pendentes (${n.high} altos)`}</StatusBadge>
+                          )
                         ) : (
-                          <StatusBadge tone={n.high > 0 ? 'danger' : 'warning'}>{`${pend.length} pendentes (${n.high} altos)`}</StatusBadge>
-                        )
-                      ) : (
-                        '—'
-                      )}
-                    </td>
-                    <td>
-                      <Link to={`/revisor/${d.id}`}>Abrir relatório</Link>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                          '—'
+                        )}
+                      </td>
+                      <td>
+                        <Link to={`/revisor/${d.id}`}>Abrir relatório</Link>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
         </Card>
       )}
     </>

@@ -88,6 +88,15 @@ function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?
   );
 }
 
+function How({ children, label = 'Como funciona' }: { children: ReactNode; label?: string }) {
+  return (
+    <details className="fin-how">
+      <summary>{label}</summary>
+      <div className="fin-how__body">{children}</div>
+    </details>
+  );
+}
+
 function Money({ cents, strong }: { cents: number; strong?: boolean }) {
   return <span className={['fin-num', strong && 'fin-num--strong'].filter(Boolean).join(' ')}>{fmtBRL(cents)}</span>;
 }
@@ -312,7 +321,7 @@ export function ContractDialog({ cases, fixedCaseId, app, today, actions, onClos
 
 function InstallmentsTable({ rows, canPay, onPay }: { rows: InstallmentView[]; canPay: boolean; onPay: (i: InstallmentView) => void }) {
   return (
-    <div className="fin-wrap">
+    <div className="fin-wrap" role="region" aria-label="Tabela (role para o lado se necessário)" tabIndex={0}>
       <table className="app-table">
         <caption className="fin-sr">Parcelas do contrato de honorários</caption>
         <thead>
@@ -320,8 +329,6 @@ function InstallmentsTable({ rows, canPay, onPay }: { rows: InstallmentView[]; c
             <th scope="col">Parcela</th>
             <th scope="col">Vencimento</th>
             <th scope="col" className="fin-r">Valor</th>
-            <th scope="col" className="fin-r">Recebido</th>
-            <th scope="col" className="fin-r">Saldo</th>
             <th scope="col">Situação</th>
             {canPay && <th scope="col"><span className="fin-sr">Ação</span></th>}
           </tr>
@@ -331,15 +338,16 @@ function InstallmentsTable({ rows, canPay, onPay }: { rows: InstallmentView[]; c
             <tr key={i.id}>
               <td>{i.number}</td>
               <td>{fmtDay(i.dueDate)}</td>
-              <td className="fin-r"><Money cents={i.amountCents} /></td>
-              <td className="fin-r"><Money cents={i.paidCents} /></td>
-              <td className="fin-r"><Money cents={i.openCents} /></td>
+              <td className="fin-r">
+                <Money cents={i.amountCents} strong />
+                <div className="app-hint">Recebido <Money cents={i.paidCents} /> · saldo <Money cents={i.openCents} /></div>
+              </td>
               <td><StatusBadge tone={STATUS_TONE[i.status]}>{i.status === 'overdue' ? `${INSTALLMENT_LABEL.overdue} (${i.daysOverdue} d)` : INSTALLMENT_LABEL[i.status]}</StatusBadge></td>
               {canPay && (
                 <td>
                   {i.openCents > 0 && (
                     <Button variant="secondary" onClick={() => onPay(i)} aria-label={`Registrar recebimento da parcela ${i.number}`}>
-                      Registrar recebimento
+                      Receber
                     </Button>
                   )}
                 </td>
@@ -353,20 +361,17 @@ function InstallmentsTable({ rows, canPay, onPay }: { rows: InstallmentView[]; c
 }
 
 export function LedgerTable({ app, entries, onReverse }: { app: AppState; entries: (Entry & { reversed: boolean })[]; onReverse?: (e: Entry) => void }) {
-  if (entries.length === 0) return <EmptyState title="Nenhum lançamento ainda" hint="Os recebimentos registrados e os estornos aparecem aqui, do mais recente para o mais antigo." />;
+  if (entries.length === 0) return <EmptyState title="Nenhum lançamento ainda" hint="Recebimentos e estornos aparecem aqui." />;
   return (
-    <div className="fin-wrap">
+    <div className="fin-wrap" role="region" aria-label="Tabela (role para o lado se necessário)" tabIndex={0}>
       <table className="app-table">
         <caption className="fin-sr">Lançamentos de honorários</caption>
         <thead>
           <tr>
             <th scope="col">Data</th>
             <th scope="col">Caso</th>
-            <th scope="col">Tipo</th>
+            <th scope="col">Lançamento</th>
             <th scope="col" className="fin-r">Valor</th>
-            <th scope="col">Forma</th>
-            <th scope="col">Recibo</th>
-            <th scope="col">Por</th>
             <th scope="col">Situação</th>
             {onReverse && <th scope="col"><span className="fin-sr">Ação</span></th>}
           </tr>
@@ -374,13 +379,16 @@ export function LedgerTable({ app, entries, onReverse }: { app: AppState; entrie
         <tbody>
           {entries.map((e) => (
             <tr key={e.id}>
-              <td>{fmtDay(e.date)}</td>
+              <td>
+                {fmtDay(e.date)}
+                <div className="app-hint">{e.receiptNo ?? '—'}</div>
+              </td>
               <td>{caseOf(app, e.caseId)?.code ?? e.caseId}</td>
-              <td>{e.kind === 'payment' ? 'Recebimento' : 'Estorno'}</td>
+              <td>
+                {e.kind === 'payment' ? 'Recebimento' : 'Estorno'}
+                <div className="app-hint">{e.method ? METHOD_LABEL[e.method] : '—'} · por {memberName(app, e.byId)}</div>
+              </td>
               <td className="fin-r">{e.kind === 'reversal' ? '−' : ''}<Money cents={e.amountCents} /></td>
-              <td>{e.method ? METHOD_LABEL[e.method] : '—'}</td>
-              <td>{e.receiptNo ?? '—'}</td>
-              <td>{memberName(app, e.byId)}</td>
               <td>{e.reversed ? <StatusBadge tone="warning">Estornado</StatusBadge> : e.kind === 'reversal' ? <span title={e.reason}>{e.reason}</span> : <StatusBadge tone="success">Válido</StatusBadge>}</td>
               {onReverse && (
                 <td>
@@ -403,12 +411,12 @@ export function LedgerTable({ app, entries, onReverse }: { app: AppState; entrie
 
 export function UsagePanel({ plan, usage }: { plan: PlanDef; usage: MetricCounts }) {
   const rows = usageRows(plan, usage);
-  const worst = rows.filter((r) => r.level !== 'ok');
+  const worst = rows.filter((r) => r.level === 'full');
   return (
     <div className="app-stack">
       {worst.map((r) => (
-        <Notice key={r.metric} tone={r.level === 'full' ? 'danger' : 'warning'} live={r.level === 'full'}>
-          {r.level === 'full' ? `${r.label}: limite do plano atingido (${r.used} de ${r.limit}). ${OVERAGE_POLICY}` : `${r.label}: ${r.pct}% do limite usado (${r.used} de ${r.limit}). Perto de esgotar.`}
+        <Notice key={r.metric} tone="danger" live>
+          {`${r.label}: limite do plano atingido (${r.used} de ${r.limit}). ${OVERAGE_POLICY}`}
         </Notice>
       ))}
       <ul className="fin-usage">
@@ -433,23 +441,23 @@ export function UsagePanel({ plan, usage }: { plan: PlanDef; usage: MetricCounts
 export function PlanCard({ plan }: { plan: PlanDef }) {
   return (
     <Card title={`${plan.name} · ${DEMO_LABEL}`}>
-      <p>{plan.description}</p>
-      <p className="app-sub">Mensalidade de referência: {fmtBRL(plan.monthlyCents)}.</p>
-      <p className="app-sub">{LICENSE_NOTE}</p>
+      <p className="app-sub">{plan.description} Mensalidade de referência: {fmtBRL(plan.monthlyCents)}.</p>
+      <How label="Sobre a licença">
+        <p className="app-sub">{LICENSE_NOTE}</p>
+      </How>
     </Card>
   );
 }
 
 export function InvoiceTable({ invoices }: { invoices: Invoice[] }) {
-  if (invoices.length === 0) return <EmptyState title="Nenhuma fatura simulada" hint="Quando uma fatura de demonstração for gerada, ela aparece aqui." />;
+  if (invoices.length === 0) return <EmptyState title="Nenhuma fatura simulada" hint="Faturas de demonstração aparecem aqui." />;
   return (
-    <div className="fin-wrap">
+    <div className="fin-wrap" role="region" aria-label="Tabela (role para o lado se necessário)" tabIndex={0}>
       <table className="app-table">
         <caption className="fin-sr">Faturas simuladas</caption>
         <thead>
           <tr>
             <th scope="col">Fatura</th>
-            <th scope="col">Período</th>
             <th scope="col">Itens</th>
             <th scope="col" className="fin-r">Total</th>
             <th scope="col">Situação</th>
@@ -458,14 +466,19 @@ export function InvoiceTable({ invoices }: { invoices: Invoice[] }) {
         <tbody>
           {[...invoices].reverse().map((i) => (
             <tr key={i.id}>
-              <td>{i.number}</td>
-              <td>{fmtPeriod(i.period)}</td>
               <td>
-                <ul className="fin-lines">
-                  {i.lines.map((l) => (
-                    <li key={l.label}>{l.quantity > 1 ? `${l.quantity} × ` : ''}{l.label}: {fmtBRL(l.amountCents)}</li>
-                  ))}
-                </ul>
+                {i.number}
+                <div className="app-hint">{fmtPeriod(i.period)}</div>
+              </td>
+              <td>
+                <details className="fin-inline">
+                  <summary>{i.lines.length} {i.lines.length === 1 ? 'item' : 'itens'}</summary>
+                  <ul className="fin-lines">
+                    {i.lines.map((l) => (
+                      <li key={l.label}>{l.quantity > 1 ? `${l.quantity} × ` : ''}{l.label}: {fmtBRL(l.amountCents)}</li>
+                    ))}
+                  </ul>
+                </details>
               </td>
               <td className="fin-r"><Money cents={i.totalCents} strong /></td>
               <td><StatusBadge tone="info">Simulada · {DEMO_LABEL}</StatusBadge></td>
@@ -515,7 +528,15 @@ export function PortfolioView({ app, fin, me, today, actions, initialTab = 'cart
           ) : undefined
         }
       />
-      <Notice tone="info">{FEES_SCOPE_NOTE}</Notice>
+      <How>
+        <p className="app-sub">{FEES_SCOPE_NOTE}</p>
+      </How>
+      <div className="fin-kpis">
+        <Kpi label="Contratado" value={fmtBRL(p.contractedCents)} hint={`${p.rows.length} ${p.rows.length === 1 ? 'caso' : 'casos'}`} />
+        <Kpi label="Recebido" value={fmtBRL(p.receivedCents)} tone="success" />
+        <Kpi label="Em aberto" value={fmtBRL(p.openCents)} />
+        <Kpi label="Vencido" value={fmtBRL(p.overdueCents)} tone={p.overdueCents > 0 ? 'danger' : undefined} hint={p.openCents > 0 ? `${fmtBp(p.overdueRateBp)} do em aberto · ${p.overdueCases} ${p.overdueCases === 1 ? 'caso' : 'casos'}` : 'Sem saldo em aberto'} />
+      </div>
       <Tabs<Tab>
         label="Áreas do financeiro"
         value={tab}
@@ -528,20 +549,50 @@ export function PortfolioView({ app, fin, me, today, actions, initialTab = 'cart
       />
       {tab === 'carteira' && (
         <div role="tabpanel" aria-label="Carteira" className="app-stack">
-          <div className="fin-kpis">
-            <Kpi label="Contratado" value={fmtBRL(p.contractedCents)} hint={`${p.rows.length} ${p.rows.length === 1 ? 'caso' : 'casos'} com honorários`} />
-            <Kpi label="Recebido" value={fmtBRL(p.receivedCents)} tone="success" />
-            <Kpi label="Em aberto" value={fmtBRL(p.openCents)} />
-            <Kpi label="Vencido" value={fmtBRL(p.overdueCents)} tone={p.overdueCents > 0 ? 'danger' : undefined} hint={p.openCents > 0 ? `${fmtBp(p.overdueRateBp)} do saldo em aberto · ${p.overdueCases} ${p.overdueCases === 1 ? 'caso' : 'casos'}` : 'Sem saldo em aberto'} />
-          </div>
           {p.rows.length === 0 ? (
-            <EmptyState title="Nenhum honorário registrado" hint="Registre o valor contratado e as parcelas de um caso para acompanhar o recebimento." action={without.length > 0 ? <Button onClick={() => setContractOpen(true)}>Registrar honorários</Button> : undefined} />
+            <EmptyState title="Nenhum honorário registrado" hint="Registre o valor e as parcelas de um caso." action={without.length > 0 ? <Button onClick={() => setContractOpen(true)}>Registrar honorários</Button> : undefined} />
           ) : (
             <>
-              <Card title="Inadimplência por tempo de atraso">
-                {p.overdueCents === 0 ? (
-                  <p className="app-sub">Nenhuma parcela vencida e em aberto.</p>
-                ) : (
+              <div className="fin-wrap" role="region" aria-label="Tabela (role para o lado se necessário)" tabIndex={0}>
+                <table className="app-table">
+                  <caption className="fin-sr">Honorários por caso, mais atrasados primeiro</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Caso</th>
+                      <th scope="col">Recebimento</th>
+                      <th scope="col" className="fin-r">Em aberto</th>
+                      <th scope="col">Situação</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {p.rows.map((r) => {
+                      const c = caseOf(app, r.caseId);
+                      return (
+                        <tr key={r.caseId}>
+                          <td>
+                            <Link to={`/financeiro/casos/${r.caseId}`}>{c?.code ?? r.caseId}</Link>
+                            <div className="app-hint">{c?.title} · {clientName(app, c)}</div>
+                          </td>
+                          <td className="fin-bar">
+                            <SplitBar f={r} />
+                            <div className="app-hint">de <Money cents={r.contractedCents} /></div>
+                          </td>
+                          <td className="fin-r">
+                            <Money cents={r.openCents} strong />
+                            {r.nextDue && <div className="app-hint">vence {fmtDay(r.nextDue)}</div>}
+                          </td>
+                          <td><CaseStatus f={r} /></td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+              <p className="app-hint fin-legend">
+                <span className="fin-dot fin-dot--ok" /> Recebido <span className="fin-dot fin-dot--open" /> A vencer <span className="fin-dot fin-dot--late" /> Vencido
+              </p>
+              {p.overdueCents > 0 && (
+                <How label="Inadimplência por tempo de atraso">
                   <table className="app-table">
                     <caption className="fin-sr">Saldo vencido por faixa de atraso</caption>
                     <thead>
@@ -561,56 +612,18 @@ export function PortfolioView({ app, fin, me, today, actions, initialTab = 'cart
                       ))}
                     </tbody>
                   </table>
-                )}
-              </Card>
-              <div className="fin-wrap">
-                <table className="app-table">
-                  <caption className="fin-sr">Honorários por caso, mais atrasados primeiro</caption>
-                  <thead>
-                    <tr>
-                      <th scope="col">Caso</th>
-                      <th scope="col">Cliente</th>
-                      <th scope="col" className="fin-r">Contratado</th>
-                      <th scope="col">Recebimento</th>
-                      <th scope="col" className="fin-r">Em aberto</th>
-                      <th scope="col">Próximo vencimento</th>
-                      <th scope="col">Situação</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {p.rows.map((r) => {
-                      const c = caseOf(app, r.caseId);
-                      return (
-                        <tr key={r.caseId}>
-                          <td>
-                            <Link to={`/financeiro/casos/${r.caseId}`}>{c?.code ?? r.caseId}</Link>
-                            <div className="app-hint">{c?.title}</div>
-                          </td>
-                          <td>{clientName(app, c)}</td>
-                          <td className="fin-r"><Money cents={r.contractedCents} /></td>
-                          <td className="fin-bar"><SplitBar f={r} /></td>
-                          <td className="fin-r"><Money cents={r.openCents} /></td>
-                          <td>{r.nextDue ? fmtDay(r.nextDue) : '—'}</td>
-                          <td><CaseStatus f={r} /></td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <p className="app-hint fin-legend">
-                <span className="fin-dot fin-dot--ok" /> Recebido <span className="fin-dot fin-dot--open" /> A vencer <span className="fin-dot fin-dot--late" /> Vencido
-              </p>
+                </How>
+              )}
             </>
           )}
           {without.length > 0 && (
-            <Card title={`Casos sem honorários registrados (${without.length})`}>
+            <How label={`Casos sem honorários registrados (${without.length})`}>
               <ul className="fin-plain">
                 {without.map((c) => (
                   <li key={c.id}>{c.code} · {c.title}</li>
                 ))}
               </ul>
-            </Card>
+            </How>
           )}
         </div>
       )}
@@ -621,7 +634,6 @@ export function PortfolioView({ app, fin, me, today, actions, initialTab = 'cart
       )}
       {tab === 'plano' && (
         <div role="tabpanel" aria-label="Plano e uso" className="app-stack">
-          <Notice tone="info">{NO_PAYMENT_NOTE}</Notice>
           <PlanCard plan={fin.plan} />
           <Card title="Uso do plano">
             <UsagePanel plan={fin.plan} usage={usage} />
@@ -629,6 +641,7 @@ export function PortfolioView({ app, fin, me, today, actions, initialTab = 'cart
           <Card title="Faturas simuladas">
             <InvoiceTable invoices={fin.invoices} />
           </Card>
+          <p className="app-hint">{NO_PAYMENT_NOTE}</p>
         </div>
       )}
       {contractOpen && <ContractDialog cases={without} app={app} today={today} actions={actions} onClose={() => setContractOpen(false)} />}
@@ -654,7 +667,7 @@ export function CaseFinanceView({ app, fin, me, caseId, today, actions }: { app:
         title={`Honorários · ${c.code}`}
         subtitle={
           <>
-            {c.title} · {clientName(app, c)} · <Link to="/financeiro">Voltar à carteira</Link> · <Link to={`/casos/${c.id}`}>Abrir caso</Link>
+            {c.title} · {clientName(app, c)} · <Link to="/financeiro">Carteira</Link> · <Link to={`/casos/${c.id}`}>Abrir caso</Link>
           </>
         }
         actions={f && f.openCents > 0 ? <Button onClick={() => setPay({})}>Registrar recebimento</Button> : undefined}
@@ -667,14 +680,14 @@ export function CaseFinanceView({ app, fin, me, caseId, today, actions }: { app:
             <Kpi label="Contratado" value={fmtBRL(f.contractedCents)} />
             <Kpi label="Recebido" value={fmtBRL(f.receivedCents)} tone="success" />
             <Kpi label="Em aberto" value={fmtBRL(f.openCents)} />
-            <Kpi label="Vencido" value={fmtBRL(f.overdueCents)} tone={f.overdueCents > 0 ? 'danger' : undefined} hint={f.overdueCents > 0 ? `${f.maxDaysOverdue} dias de atraso na parcela mais antiga` : undefined} />
+            <Kpi label="Vencido" value={fmtBRL(f.overdueCents)} tone={f.overdueCents > 0 ? 'danger' : undefined} hint={f.overdueCents > 0 ? `${f.maxDaysOverdue} dias na parcela mais antiga` : undefined} />
           </div>
           <Card title="Parcelas">
             <InstallmentsTable rows={f.installments} canPay onPay={(i) => setPay({ installmentId: i.id })} />
           </Card>
-          <Card title="Lançamentos do caso">
+          <How label={`Lançamentos do caso (${entries.length})`}>
             <LedgerTable app={app} entries={entries} onReverse={canReverse(me) ? setReversing : undefined} />
-          </Card>
+          </How>
         </>
       )}
       {pay && f && <PaymentDialog app={app} caseId={caseId} installments={f.installments} initialInstallmentId={pay.installmentId} today={today} actions={actions} onClose={() => setPay(null)} />}
@@ -710,19 +723,23 @@ export function PlatformBillingView({ tenantName, plan, usage, invoices, period,
     <>
       <PageHeader title="Faturamento do escritório" subtitle={`Escritório: ${tenantName} · ${DEMO_LABEL}`} actions={canGenerate ? <Button onClick={() => setOpen(true)} disabled={exists} aria-describedby={exists ? 'fin-exists' : undefined}>Gerar fatura simulada</Button> : undefined} />
       {exists && <span id="fin-exists" className="app-hint">Já existe fatura simulada para {fmtPeriod(period)}.</span>}
-      <Notice tone="info">Console da plataforma: esta área mostra apenas plano, contagens de uso e faturas simuladas. Casos, clientes, documentos e honorários do escritório não aparecem aqui.</Notice>
-      <Notice tone="warning">{NO_PAYMENT_NOTE}</Notice>
+      <How>
+        <p className="app-sub">Esta área mostra apenas plano, contagens de uso e faturas simuladas. Casos, clientes, documentos e honorários do escritório não aparecem aqui.</p>
+        <p className="app-sub">{NO_PAYMENT_NOTE}</p>
+      </How>
       <PlanCard plan={plan} />
       <Card title="Uso no período (contagens)">
         <UsagePanel plan={plan} usage={usage} />
       </Card>
       <Card title={`Prévia da fatura de ${fmtPeriod(period)} (simulada)`}>
-        <ul className="fin-lines">
-          {preview.lines.map((l) => (
-            <li key={l.label}>{l.quantity > 1 ? `${l.quantity} × ` : ''}{l.label}: {fmtBRL(l.amountCents)}</li>
-          ))}
-        </ul>
         <p><strong>Total: <Money cents={preview.totalCents} strong /></strong></p>
+        <How label="Ver itens da prévia">
+          <ul className="fin-lines">
+            {preview.lines.map((l) => (
+              <li key={l.label}>{l.quantity > 1 ? `${l.quantity} × ` : ''}{l.label}: {fmtBRL(l.amountCents)}</li>
+            ))}
+          </ul>
+        </How>
       </Card>
       <Card title="Faturas simuladas">
         <InvoiceTable invoices={invoices} />

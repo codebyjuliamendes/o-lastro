@@ -8,7 +8,7 @@ import { classifyError } from '../api/errors';
 import type { PortalCase } from '../api/types';
 import { STAGE_ORDER, stageLabel } from '../stages';
 import { STR } from '../strings';
-import { ErrorPanel, PortalPage, Skeleton, type ErrorInfo } from './common';
+import { ErrorPanel, PortalPage, Skeleton, type ErrorInfo, PortalHeading } from './common';
 
 export type CaseLoad = { status: 'loading' } | { status: 'ready'; data: PortalCase } | { status: 'error'; error: ErrorInfo };
 
@@ -66,7 +66,7 @@ export function CaseProgressView({ state, onRetry, onSendDocuments, onCopySuppor
   const pending = c.pendingRequests;
   return (
     <PortalPage>
-      <h1 className="pj-portal__h2">{c.code ? `${c.title} · ${c.code}` : c.title}</h1>
+      <PortalHeading className="pj-portal__h2">{c.code ? `${c.title} · ${c.code}` : c.title}</PortalHeading>
       <section className="pj-portal__card pj-portal__card--info" aria-labelledby="pj-stage-h">
         <p id="pj-stage-h" className="pj-portal__label pj-portal__label--info">
           {STR.caseCurrentStage}

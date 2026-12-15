@@ -66,14 +66,16 @@ export function Workspace({ caseId }: { caseId: string }) {
           <span>Responsável: {responsible?.name ?? 'sem responsável'}</span>
           <span>{kase.idleDays === 0 ? 'Atualizado hoje' : `Parado há ${kase.idleDays} ${kase.idleDays === 1 ? 'dia' : 'dias'}`}</span>
         </p>
-        <div className="cs-prep">
+        <div className="cs-prepbar">
           <span className="app-label">Índice de Preparação</span>
           <PrepMeter score={rd.score} />
           <span className="app-hint">Mede etapas operacionais concluídas, não mérito nem chance de êxito.</span>
         </div>
       </header>
       {query.get('novo') === '1' && tab === 'solicitacoes' && <Notice tone="success">Caso criado. Revise a solicitação de documentos abaixo e envie ao cliente quando estiver pronta.</Notice>}
-      <Tabs label="Abas do processo" tabs={tabs} value={tab} onChange={(id) => navigate(`/casos/${caseId}?aba=${id}`)} />
+      <div className="cs-tabswrap">
+        <Tabs label="Abas do processo" tabs={tabs} value={tab} onChange={(id) => navigate(`/casos/${caseId}?aba=${id}`)} />
+      </div>
       <div role="tabpanel" aria-label={tabs.find((t) => t.id === tab)?.label}>
         {tab === 'visao' && <VisaoGeralTab caseId={caseId} />}
         {tab === 'solicitacoes' && <SolicitacoesTab caseId={caseId} />}

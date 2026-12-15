@@ -220,7 +220,7 @@ body { font: 400 14px/22px var(--font-sans); -webkit-font-smoothing: antialiased
   .app-pill { width: 100%; justify-content: space-between; }
   .app-drop__panel { position: static; box-shadow: none; margin-top: var(--space-1); }
   .app-top .app-demo, .app-top .app-newcase span { display: none; }
-  .app-body { flex-direction: column; gap: 0; }
+  .app-body { flex-direction: column; align-items: stretch; gap: 0; }
   .app-side { position: static; width: auto; max-height: none; margin: var(--space-3); }
   .app-content--settings { margin: 0 auto; }
 }

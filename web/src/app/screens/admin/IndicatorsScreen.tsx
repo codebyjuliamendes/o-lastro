@@ -17,44 +17,38 @@ export function IndicatorsScreen() {
   return (
     <>
       <PageHeader title="Indicadores e Índice de Preparação" subtitle="Visão da equipe. Sem ranking e sem metas por pessoa." />
-      <Notice tone="info">O Índice de Preparação mede etapas operacionais concluídas, não mérito nem chance de êxito.</Notice>
 
-      <div className="app-grid">
-        <Card>
-          <div className="adm-stat">
-            <span className="app-sub">Casos abertos</span>
-            <span className="adm-stat__n">{team.openCases}</span>
-            <span className="app-hint">de {team.totalCases} no total</span>
-          </div>
-        </Card>
-        <Card>
-          <div className="adm-stat">
-            <span className="app-sub">Tempo médio parado</span>
-            <span className="adm-stat__n">{dash(team.avgIdleDays, ' dias')}</span>
-            <span className="app-hint">dias sem movimento, casos abertos</span>
-          </div>
-        </Card>
-        <Card>
-          <div className="adm-stat">
-            <span className="app-sub">Preparação média</span>
-            <span className="adm-stat__n">{dash(team.avgReadiness, '%')}</span>
-            <span className="app-hint">média dos casos abertos</span>
-          </div>
-        </Card>
+      <div className="adm-kpis">
+        <div className="adm-kpi">
+          <span className="adm-kpi__n">{team.openCases}</span>
+          <span className="adm-kpi__l">Casos abertos</span>
+          <span className="adm-kpi__h">de {team.totalCases} no total</span>
+        </div>
+        <div className="adm-kpi">
+          <span className="adm-kpi__n">{dash(team.avgIdleDays, ' dias')}</span>
+          <span className="adm-kpi__l">Tempo médio parado</span>
+          <span className="adm-kpi__h">dias sem movimento, casos abertos</span>
+        </div>
+        <div className="adm-kpi">
+          <span className="adm-kpi__n">{dash(team.avgReadiness, '%')}</span>
+          <span className="adm-kpi__l">Preparação média</span>
+          <span className="adm-kpi__h">média dos casos abertos</span>
+        </div>
       </div>
+      <p className="app-hint adm-tight">O Índice de Preparação mede etapas operacionais concluídas, não mérito nem chance de êxito.</p>
 
-      <Card title="Exibição por pessoa">
+      <div className="app-row">
         <label className="adm-check">
           <input type="checkbox" checked={perPerson} onChange={(e) => setPerPerson(e.target.checked)} />
           <span>Mostrar por pessoa</span>
         </label>
-        <p className="app-hint">Desligada por padrão. A escolha vale só nesta tela e não é gravada.</p>
-        {perPerson && (
-          <Notice tone="warning">
-            A exibição individual depende de política do escritório e deve ser comunicada à equipe. Use para distribuir carga, não para comparar ou classificar pessoas. As pessoas aparecem em ordem alfabética.
-          </Notice>
-        )}
-      </Card>
+        <span className="app-hint">Desligado por padrão; vale só nesta tela.</span>
+      </div>
+      {perPerson && (
+        <Notice tone="warning">
+          A exibição individual depende de política do escritório e deve ser comunicada à equipe. Use para distribuir carga, não para comparar ou classificar pessoas. As pessoas aparecem em ordem alfabética.
+        </Notice>
+      )}
 
       {perPerson && (
         <Card title="Volume por advogado">
@@ -67,8 +61,7 @@ export function IndicatorsScreen() {
                 <thead>
                   <tr>
                     <th scope="col">Pessoa</th>
-                    <th scope="col" className="adm-th-num">Casos abertos</th>
-                    <th scope="col" className="adm-th-num">Total de casos</th>
+                    <th scope="col" className="adm-th-num">Casos abertos (total)</th>
                     <th scope="col" className="adm-th-num">Tempo médio parado</th>
                     <th scope="col" className="adm-th-num">Preparação média</th>
                   </tr>
@@ -77,8 +70,9 @@ export function IndicatorsScreen() {
                   {people.map((p) => (
                     <tr key={p.memberId}>
                       <th scope="row">{p.name}</th>
-                      <td className="adm-num">{p.openCases}</td>
-                      <td className="adm-num">{p.totalCases}</td>
+                      <td className="adm-num">
+                        {p.openCases} <span className="app-hint">de {p.totalCases}</span>
+                      </td>
                       <td className="adm-num">{dash(p.avgIdleDays, ' dias')}</td>
                       <td className="adm-num">{dash(p.avgReadiness, '%')}</td>
                     </tr>
@@ -103,7 +97,6 @@ export function IndicatorsScreen() {
                   {perPerson && <th scope="col">Responsável</th>}
                   <th scope="col" className="adm-th-num">Parado há</th>
                   <th scope="col">Preparação</th>
-                  <th scope="col">Etapas</th>
                 </tr>
               </thead>
               <tbody>
@@ -122,15 +115,16 @@ export function IndicatorsScreen() {
                           <span style={{ width: `${r.score}%` }} />
                         </div>
                         <strong>{r.score}%</strong>
-                      </td>
-                      <td>
-                        <ul className="adm-list">
-                          {r.parts.map((p) => (
-                            <li key={p.label} className="app-hint">
-                              {p.label}: {p.done} de {p.total}
-                            </li>
-                          ))}
-                        </ul>
+                        <details className="adm-more adm-more--inline">
+                          <summary>Etapas</summary>
+                          <ul className="adm-list">
+                            {r.parts.map((p) => (
+                              <li key={p.label} className="app-hint">
+                                {p.label}: {p.done} de {p.total}
+                              </li>
+                            ))}
+                          </ul>
+                        </details>
                       </td>
                     </tr>
                   );

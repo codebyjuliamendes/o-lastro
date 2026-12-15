@@ -54,7 +54,7 @@ export function NovoCaso() {
 
   return (
     <>
-      <PageHeader title="Novo caso" subtitle="Três passos: cliente, tipo de caso e responsável. A solicitação de documentos nasce do checklist do tipo escolhido." />
+      <PageHeader title="Novo caso" subtitle="Cliente, tipo de caso e responsável. O checklist de documentos nasce do tipo escolhido." />
       <form className="cs-wizard app-stack" onSubmit={onSubmit} noValidate>
         {error && (
           <Notice tone="danger" live>
@@ -62,65 +62,43 @@ export function NovoCaso() {
           </Notice>
         )}
         <Card>
-          <div className="cs-step">
-            <h2 className="app-h2">
-              <span className="cs-step__n" aria-hidden="true">
-                1
-              </span>
-              Cliente
-            </h2>
-            <Field label="Cliente" hint="CPF aparece sempre mascarado.">
-              {(id) => (
-                <select id={id} className="app-select" required value={clientId} onChange={(e) => setClientId(e.target.value)}>
-                  <option value="">Escolha o cliente</option>
-                  {state.clients.map((c) => (
-                    <option key={c.id} value={c.id}>
-                      {c.name} (CPF {c.cpfMasked})
-                    </option>
-                  ))}
-                </select>
-              )}
-            </Field>
-          </div>
-        </Card>
-        <Card>
-          <div className="cs-step">
-            <h2 className="app-h2">
-              <span className="cs-step__n" aria-hidden="true">
-                2
-              </span>
-              Tipo de caso
-            </h2>
-            {choice.mode === 'fixed' ? (
-              <>
-                <p className="cs-fixed">Tipo de caso: {choice.template.name}</p>
-                <p className="app-sub">{choice.template.description} Este é o único tipo habilitado para o escritório.</p>
-              </>
-            ) : (
-              <Field label="Tipo de caso" hint="Tipos habilitados para o escritório. A escolha é sua; o sistema não classifica o caso por conta própria.">
+          <div className="cs-formgrid">
+            <div className="cs-full">
+              <Field label="Cliente" hint="CPF aparece sempre mascarado.">
                 {(id) => (
-                  <select id={id} className="app-select" required value={chosenId} onChange={(e) => setChosenId(e.target.value)}>
-                    <option value="">Escolha o tipo de caso</option>
-                    {choice.options.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.name}
+                  <select id={id} className="app-select" required value={clientId} onChange={(e) => setClientId(e.target.value)}>
+                    <option value="">Escolha o cliente</option>
+                    {state.clients.map((c) => (
+                      <option key={c.id} value={c.id}>
+                        {c.name} (CPF {c.cpfMasked})
                       </option>
                     ))}
                   </select>
                 )}
               </Field>
-            )}
-            {template && choice.mode === 'choose' && <p className="app-sub">{template.description}</p>}
-          </div>
-        </Card>
-        <Card>
-          <div className="cs-step">
-            <h2 className="app-h2">
-              <span className="cs-step__n" aria-hidden="true">
-                3
-              </span>
-              Responsável e título
-            </h2>
+            </div>
+            <div className="cs-full">
+              {choice.mode === 'fixed' ? (
+                <>
+                  <p className="cs-fixed">Tipo de caso: {choice.template.name}</p>
+                  <p className="app-sub">{choice.template.description}</p>
+                </>
+              ) : (
+                <Field label="Tipo de caso" hint="A escolha é sua; o sistema não classifica o caso por conta própria.">
+                  {(id) => (
+                    <select id={id} className="app-select" required value={chosenId} onChange={(e) => setChosenId(e.target.value)}>
+                      <option value="">Escolha o tipo de caso</option>
+                      {choice.options.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
+                </Field>
+              )}
+              {template && choice.mode === 'choose' && <p className="app-sub">{template.description}</p>}
+            </div>
             <Field label="Advogado responsável">
               {(id) => (
                 <select id={id} className="app-select" required value={responsibleId} onChange={(e) => setResponsibleId(e.target.value)}>
@@ -132,7 +110,7 @@ export function NovoCaso() {
                 </select>
               )}
             </Field>
-            <Field label="Título do caso" hint="Sugerido a partir do tipo e do cliente; edite se quiser.">
+            <Field label="Título do caso" hint="Sugerido; edite se quiser.">
               {(id) => <input id={id} className="app-input" value={shownTitle} onChange={(e) => setTitle(e.target.value)} />}
             </Field>
           </div>

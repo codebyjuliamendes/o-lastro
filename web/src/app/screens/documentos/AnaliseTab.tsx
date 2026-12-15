@@ -17,10 +17,22 @@ export function provenanceOf(f: Fact): ProvenanceKey {
 export function FactSourceChip({ fact, doc, caseId }: { fact: Fact; doc: CaseDocument | undefined; caseId: string }) {
   const label = sourceLabel(doc, fact);
   if (!label || !fact.evidence) {
-    return <SourceChip state="no-source" onClick={() => navigate(viewerPath(caseId, fact.documentId))} aria-label={`Campo ${fact.field}: sem fonte verificada. Abrir documento`} />;
+    return (
+      <SourceChip
+        state="no-source"
+        onClick={() => navigate(viewerPath(caseId, fact.documentId))}
+        aria-label={`Campo ${fact.field}: sem fonte verificada. Abrir documento`}
+      />
+    );
   }
   const ev = fact.evidence;
-  return <SourceChip label={label} onClick={() => navigate(viewerPath(caseId, fact.documentId, ev.page, ev.lineIndex))} aria-label={`Campo ${fact.field}: abrir ${label}`} />;
+  return (
+    <SourceChip
+      label={label}
+      onClick={() => navigate(viewerPath(caseId, fact.documentId, ev.page, ev.lineIndex))}
+      aria-label={`Campo ${fact.field}: abrir ${label}`}
+    />
+  );
 }
 
 /** Aba "Análise" do workspace do caso = TLA-ADV-013 Triagem citada. */
@@ -54,7 +66,8 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
             {inconsistencies.map((g) => (
               <li key={g.field}>
                 <p className="doc-warn">
-                  <Icon name="alert" /> Divergência no campo "{g.field}": valores diferentes em {g.entries.length} documentos. Confira nos documentos antes de usar.
+                  <Icon name="alert" /> Divergência no campo "{g.field}": valores diferentes em {g.entries.length} documentos. Confira nos documentos antes de
+                  usar.
                 </p>
                 <ul className="doc-list">
                   {g.entries.map((e) => (
@@ -73,7 +86,10 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
       )}
 
       {docs.length === 0 ? (
-        <EmptyState title="Nenhum documento para analisar" hint="Quando o cliente enviar documentos, a IA sugere os campos e eles aparecem aqui para conferência." />
+        <EmptyState
+          title="Nenhum documento para analisar"
+          hint="Quando o cliente enviar documentos, a IA sugere os campos e eles aparecem aqui para conferência."
+        />
       ) : (
         docs.map((d) => {
           const own = facts.filter((f) => f.documentId === d.id);

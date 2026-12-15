@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 import type { Result } from '../../domain/rules';
+import { Link } from '../../router';
 import { Notice } from '../../ui/kit';
 import { MINUTA, type DeadlineState } from './logic';
 
@@ -31,13 +32,69 @@ export function FeedbackNotice({ feedback }: { feedback: Feedback | null }) {
   );
 }
 
-/** Aviso fixo de toda tela da área: texto jurídico é minuta, nunca garantia. */
+/** Aviso fixo de toda tela da área: texto jurídico é minuta, nunca garantia. Recolhido em uma linha; o texto completo fica no detalhe. */
 export function MinutaNotice({ extra }: { extra?: ReactNode }) {
+  const [head, ...rest] = MINUTA.split('. ');
   return (
-    <Notice tone="warning">
-      <strong>{MINUTA}</strong> Esta área organiza o registro e os prazos; não afirma conformidade nem substitui a assessoria jurídica.
-      {extra && <> {extra}</>}
-    </Notice>
+    <details className="prv-minuta">
+      <summary>{head}</summary>
+      <p>
+        {rest.join('. ')} Esta área organiza o registro e os prazos; não afirma conformidade nem substitui a assessoria jurídica.
+        {extra && <> {extra}</>}
+      </p>
+    </details>
+  );
+}
+
+/** "Como funciona": explicações longas e raras, recolhidas por padrão (o texto continua no DOM). */
+export function HowItWorks({ title = 'Como funciona', children }: { title?: string; children: ReactNode }) {
+  return (
+    <details className="prv-how">
+      <summary>{title}</summary>
+      <div>{children}</div>
+    </details>
+  );
+}
+
+/** Cartão de número grande. Com `to`, o cartão inteiro é um link. */
+export function Kpi({ label, value, sub, to, alert }: { label: string; value: ReactNode; sub?: ReactNode; to?: string; alert?: boolean }) {
+  const body = (
+    <>
+      <span className="prv-kpi__n">{value}</span>
+      <span className="prv-kpi__label">{label}</span>
+      {sub && <span className="prv-kpi__sub">{sub}</span>}
+    </>
+  );
+  const cls = ['prv-kpi', alert && 'prv-kpi--alert'].filter(Boolean).join(' ');
+  return (
+    <li>{to ? <Link to={to} className={cls}>{body}</Link> : <div className={cls}>{body}</div>}</li>
+  );
+}
+
+export function Kpis({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <ul className="prv-kpis" aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
+/** Formulário dobrável; `open` controlado para o botão de ação do cabeçalho poder abri-lo. */
+export function Fold({ title, open, onOpenChange, children }: { title: string; open: boolean; onOpenChange: (o: boolean) => void; children: ReactNode }) {
+  return (
+    <details className="prv-fold" open={open} onToggle={(e) => onOpenChange(e.currentTarget.open)}>
+      <summary>{title}</summary>
+      {children}
+    </details>
+  );
+}
+
+/** Link com cara de botão em pílula (ação de navegação no canto do cabeçalho). */
+export function PillLink({ to, children }: { to: string; children: ReactNode }) {
+  return (
+    <Link to={to} className="pj-btn pj-btn--primary prv-link-btn">
+      <span>{children}</span>
+    </Link>
   );
 }
 

@@ -1,6 +1,6 @@
-.fin-kpis { display: grid; gap: var(--space-3); grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
-.fin-kpi { border: 1px solid var(--separator); border-radius: var(--radius-lg); padding: var(--space-3); background: var(--muted); display: flex; flex-direction: column; gap: var(--space-1); }
-.fin-kpi__value { font: 600 24px/30px var(--font-sans); font-variant-numeric: tabular-nums; }
+.fin-kpis { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.fin-kpi { border-radius: 24px; padding: var(--space-5); background: var(--card); box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent); display: flex; flex-direction: column; gap: var(--space-1); }
+.fin-kpi__value { font: 700 32px/38px var(--font-sans); color: var(--foreground); font-variant-numeric: tabular-nums; }
 .fin-kpi__value--danger { color: var(--destructive); }
 .fin-kpi__value--success { color: var(--success); }
 .fin-num { font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -31,3 +31,15 @@
 .fin-dl { display: grid; grid-template-columns: max-content 1fr; gap: var(--space-1) var(--space-4); margin: 0; }
 .fin-dl dt { color: var(--muted-foreground); }
 .fin-dl dd { margin: 0; }
+.fin-how { border-radius: var(--radius-lg); }
+.fin-how summary, .fin-inline summary { cursor: pointer; min-height: var(--size-target-min); display: inline-flex; align-items: center; color: var(--primary); font: 500 14px/20px var(--font-sans); border-radius: var(--radius-sm); }
+.fin-how summary:focus-visible, .fin-inline summary:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.fin-how__body { display: flex; flex-direction: column; gap: var(--space-2); padding: var(--space-2) 0 var(--space-3); }
+.fin-inline[open] summary { margin-bottom: var(--space-1); }
+@media (max-width: 480px) { .fin-kpis { grid-template-columns: 1fr 1fr; } .fin-kpi { padding: var(--space-4); } .fin-kpi__value { font-size: 20px; line-height: 28px; white-space: nowrap; } }
+.fin-how summary::before, .fin-inline summary::before { content: '▸'; margin-right: var(--space-2); font-size: 12px; }
+.fin-how[open] > summary::before, .fin-inline[open] > summary::before { content: '▾'; }
+.fin-wrap > .app-table { display: table; }
+.fin-wrap:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: var(--radius-lg); }
+.fin-wrap { contain: inline-size; }
+.fin-wrap { position: relative; }

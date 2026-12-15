@@ -62,7 +62,7 @@ export function AuditScreen() {
         subtitle="A trilha é somente de inclusão: correções geram novo registro."
         actions={
           <>
-            <Button variant="secondary" onClick={verify}>
+            <Button onClick={verify}>
               Verificar integridade da cadeia
             </Button>
             <Button variant="secondary" onClick={exportCsv} disabled={rows.length === 0} aria-describedby={rows.length === 0 ? 'audit-export-hint' : undefined}>
@@ -86,9 +86,9 @@ export function AuditScreen() {
         )}
       </div>
 
-      <Card title="Filtros">
-        <div className="adm-form">
-          <Field label="Pessoa ou ator">
+      <Card>
+        <div className="adm-filters" role="group" aria-label="Filtros da auditoria">
+          <Field label="Pessoa">
             {(id) => (
               <select id={id} className="app-select" value={f.actorId} onChange={(e) => set('actorId', e.target.value)}>
                 <option value="">Todos</option>
@@ -100,7 +100,7 @@ export function AuditScreen() {
               </select>
             )}
           </Field>
-          <Field label="Tipo de ator">
+          <Field label="Tipo">
             {(id) => (
               <select id={id} className="app-select" value={f.actorType} onChange={(e) => set('actorType', e.target.value as ActorType | '')}>
                 <option value="">Todos</option>
@@ -155,16 +155,14 @@ export function AuditScreen() {
       ) : (
         <div className="adm-tablewrap">
           <table className="app-table">
-            <caption className="app-sub">Trilha de auditoria encadeada por hash (mais recente primeiro).</caption>
+            <caption className="app-sub">Trilha encadeada por hash, mais recente primeiro. Somente leitura.</caption>
             <thead>
               <tr>
-                <th scope="col">Nº</th>
                 <th scope="col">Data e hora</th>
                 <th scope="col">Ator</th>
                 <th scope="col">Ação</th>
                 <th scope="col">Objeto</th>
                 <th scope="col">Resumo</th>
-                <th scope="col">Hash anterior e hash</th>
               </tr>
             </thead>
             <tbody>
@@ -173,8 +171,10 @@ export function AuditScreen() {
                 .slice(0, MAX_ROWS)
                 .map((e) => (
                   <tr key={e.seq}>
-                    <th scope="row">{e.seq}</th>
-                    <td>{fmtDateTime(e.at)}</td>
+                    <th scope="row">
+                      {fmtDateTime(e.at)}
+                      <div className="app-hint">Nº {e.seq}</div>
+                    </th>
                     <td>
                       <ActorTag type={e.actorType} name={actorName(state.members, e)} />
                     </td>
@@ -183,16 +183,19 @@ export function AuditScreen() {
                       {e.objectType}
                       <div className="app-mono app-muted">{e.objectId}</div>
                     </td>
-                    <td>{e.summary}</td>
                     <td>
-                      <span className="adm-hash app-mono">
-                        <span className="app-muted">anterior: </span>
-                        {e.prevHash}
-                      </span>
-                      <span className="adm-hash app-mono">
-                        <span className="app-muted">hash: </span>
-                        {e.hash}
-                      </span>
+                      {e.summary}
+                      <details className="adm-more adm-more--inline">
+                        <summary>Hashes</summary>
+                        <span className="adm-hash app-mono">
+                          <span className="app-muted">anterior: </span>
+                          {e.prevHash}
+                        </span>
+                        <span className="adm-hash app-mono">
+                          <span className="app-muted">hash: </span>
+                          {e.hash}
+                        </span>
+                      </details>
                     </td>
                   </tr>
                 ))}

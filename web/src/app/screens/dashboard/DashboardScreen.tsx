@@ -8,8 +8,24 @@ import { deadlineKind, longDate } from '../casos/logic';
 import { buildDashboard } from './logic';
 import './dashboard.css';
 
-const MAX_ALERTS = 8;
-const MAX_DEADLINES = 8;
+const MAX_ALERTS = 5;
+const MAX_LIST = 4;
+
+/** Lista curta com o restante recolhido: nada some, só espera ser aberto. */
+function ShortList<T>({ items, render, keyOf }: { items: T[]; render: (i: T) => React.ReactNode; keyOf: (i: T) => string }) {
+  const rest = items.slice(MAX_LIST);
+  return (
+    <>
+      <ul className="db-list">{items.slice(0, MAX_LIST).map((i) => <li key={keyOf(i)}>{render(i)}</li>)}</ul>
+      {rest.length > 0 && (
+        <details className="db-more">
+          <summary>Ver mais {rest.length}</summary>
+          <ul className="db-list">{rest.map((i) => <li key={keyOf(i)}>{render(i)}</li>)}</ul>
+        </details>
+      )}
+    </>
+  );
+}
 
 /** TLA-ADM-001 Dashboard geral (administração e apoio) e visão inicial do advogado (casos sob sua responsabilidade). */
 export function DashboardScreen() {
@@ -17,108 +33,115 @@ export function DashboardScreen() {
   const data = useMemo(() => buildDashboard(state, me, new Date()), [state, me]);
   const office = data.scope === 'office';
   const hiddenAlerts = Math.max(0, data.alerts.length - MAX_ALERTS);
+  const alertRow = (a: (typeof data.alerts)[number]) => (
+    <li key={a.id} className="db-alert">
+      <span>
+        <StatusBadge tone={a.tone === 'info' ? 'info' : a.tone}>{a.tone === 'danger' ? 'Urgente' : a.tone === 'warning' ? 'Atenção' : 'Aviso'}</StatusBadge> {a.text}
+      </span>
+      <Link to={`/casos/${a.caseId}?aba=${a.tab}`} className="db-link">Abrir</Link>
+    </li>
+  );
 
   return (
     <>
-      <PageHeader title="Início" subtitle={office ? 'Visão do escritório: o que pede atenção hoje.' : `Seus casos, ${me.name}: o que pede atenção hoje.`} />
+      <PageHeader title="Início" subtitle={office ? 'O que pede atenção hoje no escritório.' : `O que pede atenção hoje, ${me.name}.`}
+        actions={
+          <Link to={office ? '/processos' : '/carteira'} className="pj-btn pj-btn--primary" style={{ textDecoration: 'none' }}>
+            <span>{office ? 'Ver processos' : 'Abrir carteira'}</span>
+          </Link>
+        }
+      />
 
       <section aria-label="Resumo" className="db-stats">
-        <Card>
-          <div className="db-stat">
-            <span className="db-stat__n">{data.counts.active}</span>
-            <span>{office ? 'Casos ativos' : 'Seus casos ativos'}</span>
-          </div>
-        </Card>
-        <Card>
-          <div className="db-stat">
-            <span className="db-stat__n">{data.counts.awaitingDocs}</span>
-            <span>Aguardando documentos</span>
-          </div>
-        </Card>
-        <Card>
-          <div className="db-stat">
-            <span className="db-stat__n">{data.counts.draftsInReview}</span>
-            <span>Minutas aguardando aprovação</span>
-          </div>
-        </Card>
-        <Card>
-          <div className="db-stat">
-            <span className="db-stat__n">{data.counts.deadlinesSoon}</span>
-            <span>Prazos confirmados vencidos ou nos próximos 7 dias</span>
-          </div>
-        </Card>
+        {[
+          { n: data.counts.active, l: office ? 'Casos ativos' : 'Seus casos ativos' },
+          { n: data.counts.awaitingDocs, l: 'Aguardando documentos' },
+          { n: data.counts.draftsInReview, l: 'Minutas para aprovar' },
+          { n: data.counts.deadlinesSoon, l: 'Prazos em até 7 dias' },
+        ].map((k) => (
+          <Card key={k.l}>
+            <div className="db-stat">
+              <span className="db-stat__n">{k.n}</span>
+              <span className="db-stat__l">{k.l}</span>
+            </div>
+          </Card>
+        ))}
       </section>
 
       <Card title="Alertas prioritários" tone={data.alerts.some((a) => a.tone === 'danger') ? 'danger' : undefined}>
         {data.alerts.length === 0 ? (
-          <EmptyState title="Nenhum alerta agora" hint="Nada vencido, nenhum candidato a prazo esperando você e nenhum reenvio pendente." />
+          <EmptyState title="Nenhum alerta agora" hint="Nada vencido nem esperando você." />
         ) : (
-          <ul className="db-list">
-            {data.alerts.slice(0, MAX_ALERTS).map((a) => (
-              <li key={a.id} className="db-alert">
-                <span>
-                  <StatusBadge tone={a.tone === 'info' ? 'info' : a.tone}>{a.tone === 'danger' ? 'Urgente' : a.tone === 'warning' ? 'Atenção' : 'Aviso'}</StatusBadge> {a.text}
-                </span>
-                <Link to={`/casos/${a.caseId}?aba=${a.tab}`}>Abrir</Link>
-              </li>
-            ))}
-          </ul>
+          <>
+            <ul className="db-list">{data.alerts.slice(0, MAX_ALERTS).map(alertRow)}</ul>
+            {hiddenAlerts > 0 && (
+              <details className="db-more">
+                <summary>Ver mais {hiddenAlerts} {hiddenAlerts === 1 ? 'alerta' : 'alertas'}</summary>
+                <ul className="db-list">{data.alerts.slice(MAX_ALERTS).map(alertRow)}</ul>
+              </details>
+            )}
+          </>
         )}
-        {hiddenAlerts > 0 && <p className="app-sub">Mais {hiddenAlerts} {hiddenAlerts === 1 ? 'alerta' : 'alertas'} não exibidos. Resolva os primeiros para ver os demais.</p>}
       </Card>
 
       <div className="db-cols">
         <Card title="Processos aguardando documentos">
           {data.awaitingDocs.length === 0 ? (
-            <EmptyState title="Nenhum processo aguardando documentos" hint="Quando um caso tiver item obrigatório pendente, ele aparece aqui." />
+            <EmptyState title="Nenhum processo aguardando documentos" hint="Casos com item obrigatório pendente aparecem aqui." />
           ) : (
-            <ul className="db-list">
-              {data.awaitingDocs.map((r) => (
-                <li key={r.kase.id}>
+            <ShortList
+              items={data.awaitingDocs}
+              keyOf={(r) => r.kase.id}
+              render={(r) => (
+                <>
                   <Link to={`/casos/${r.kase.id}?aba=solicitacoes`}>
                     {r.kase.code}: {r.client?.name ?? 'Cliente removido'}
                   </Link>
                   <span className="app-sub">
-                    {r.missing} {r.missing === 1 ? 'item obrigatório faltante' : 'itens obrigatórios faltantes'}; parado há {r.kase.idleDays} dias{office ? `; responsável: ${r.responsible?.name ?? 'sem responsável'}` : ''}.
+                    {r.missing} {r.missing === 1 ? 'item faltante' : 'itens faltantes'} · parado há {r.kase.idleDays} dias{office ? ` · ${r.responsible?.name ?? 'sem responsável'}` : ''}
                   </span>
-                </li>
-              ))}
-            </ul>
+                </>
+              )}
+            />
           )}
         </Card>
 
         <Card title="Minutas aguardando aprovação">
           {data.draftsInReview.length === 0 ? (
-            <EmptyState title="Nenhuma minuta aguardando aprovação" hint="Minutas enviadas para revisão aparecem aqui. A aprovação é sempre de advogado com permissão." />
+            <EmptyState title="Nenhuma minuta aguardando aprovação" hint="A aprovação é sempre de advogado com permissão." />
           ) : (
-            <ul className="db-list">
-              {data.draftsInReview.map(({ draft, row }) => (
-                <li key={draft.id}>
+            <ShortList
+              items={data.draftsInReview}
+              keyOf={(x) => x.draft.id}
+              render={({ draft, row }) => (
+                <>
                   <Link to={`/casos/${row.kase.id}?aba=dossie`}>
                     {row.kase.code}: versão {draft.versionNo}
                   </Link>
                   <span className="app-sub">
-                    {row.client?.name ?? 'Cliente removido'}; responsável: {row.responsible?.name ?? 'sem responsável'}.
+                    {row.client?.name ?? 'Cliente removido'} · {row.responsible?.name ?? 'sem responsável'}
                   </span>
-                </li>
-              ))}
-            </ul>
+                </>
+              )}
+            />
           )}
         </Card>
 
-        <Card title="Prazos e tarefas">
+        <Card title="Prazos">
           {data.deadlines.length === 0 ? (
-            <EmptyState title="Nenhum prazo registrado" hint="Registre prazos internos na aba Prazos de cada caso." />
+            <EmptyState title="Nenhum prazo registrado" hint="Registre na aba Prazos de cada caso." />
           ) : (
-            <ul className="db-list">
-              {data.deadlines.slice(0, MAX_DEADLINES).map(({ deadline, row, urgency }) => (
-                <li key={deadline.id}>
+            <ShortList
+              items={data.deadlines}
+              keyOf={(x) => x.deadline.id}
+              render={({ deadline, row, urgency }) => (
+                <>
                   <Link to={`/casos/${row.kase.id}?aba=prazos`}>{deadline.title}</Link>
                   <DeadlineBadge kind={deadlineKind(deadline)} urgency={deadline.status === 'candidate' ? 'normal' : urgency} dateLabel={longDate(deadline.dueDate)} />
                   <span className="app-sub">Caso {row.kase.code}</span>
-                </li>
-              ))}
-            </ul>
+                </>
+              )}
+            />
           )}
         </Card>
       </div>
@@ -128,9 +151,9 @@ export function DashboardScreen() {
           {data.carteiras.length === 0 ? (
             <EmptyState title="Nenhum advogado ativo" hint="Convide advogados em Administração para distribuir casos." />
           ) : (
-            <div className="cs-tablewrap">
+            <div className="cs-tablewrap" tabIndex={0} role="region" aria-label="Casos ativos por advogado responsável">
               <table className="app-table">
-                <caption className="app-sub" style={{ textAlign: 'left', paddingBottom: 'var(--space-2)' }}>
+                <caption className="db-sr">
                   Casos ativos por advogado responsável
                 </caption>
                 <thead>
@@ -160,9 +183,6 @@ export function DashboardScreen() {
               </table>
             </div>
           )}
-          <p className="app-sub">
-            <Link to="/processos">Ver todos os processos</Link>
-          </p>
         </Card>
       )}
     </>

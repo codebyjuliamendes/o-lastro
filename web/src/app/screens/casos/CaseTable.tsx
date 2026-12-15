@@ -19,21 +19,14 @@ export function PrepMeter({ score }: { score: number }) {
 export function CaseTable({ rows, showResponsible, caption, empty }: { rows: CaseRow[]; showResponsible: boolean; caption: string; empty: { title: string; hint: string; action?: React.ReactNode } }) {
   if (rows.length === 0) return <EmptyState title={empty.title} hint={empty.hint} action={empty.action} />;
   return (
-    <div className="cs-tablewrap">
+    <div className="cs-tablewrap" tabIndex={0} role="region" aria-label={caption}>
       <table className="app-table cs-table">
-        <caption className="app-sub" style={{ textAlign: 'left', padding: '0 0 var(--space-2)' }}>
-          {caption}
-        </caption>
+        <caption className="cs-sr">{caption}</caption>
         <thead>
           <tr>
             <th scope="col">Caso</th>
             <th scope="col">Cliente</th>
-            <th scope="col">Tipo de caso</th>
-            {showResponsible && <th scope="col">Responsável</th>}
             <th scope="col">Estado</th>
-            <th scope="col" className="cs-num">
-              Dias parado
-            </th>
             <th scope="col" className="cs-num">
               Itens faltantes
             </th>
@@ -48,20 +41,18 @@ export function CaseTable({ rows, showResponsible, caption, empty }: { rows: Cas
                   {r.kase.code}
                 </Link>
                 <div className="app-sub">{r.kase.title}</div>
+                {showResponsible && <div className="app-sub">Responsável: {r.responsible?.name ?? 'sem responsável'}</div>}
               </th>
               <td>
                 {r.client?.name ?? 'Cliente removido'}
-                {r.client && <div className="app-sub">CPF {r.client.cpfMasked}</div>}
+                <div className="app-sub">
+                  {r.template?.name ?? 'Modelo removido'} · {r.specialtyName}
+                </div>
               </td>
-              <td>
-                {r.template?.name ?? 'Modelo removido'}
-                <div className="app-sub">{r.specialtyName}</div>
-              </td>
-              {showResponsible && <td>{r.responsible?.name ?? 'Sem responsável'}</td>}
               <td>
                 <StatusBadge tone={STAGE_TONE[r.kase.stage]}>{STAGE_LABEL[r.kase.stage]}</StatusBadge>
+                <div className="app-sub">{r.kase.idleDays === 0 ? 'Atualizado hoje' : `Parado há ${r.kase.idleDays} ${r.kase.idleDays === 1 ? 'dia' : 'dias'}`}</div>
               </td>
-              <td className="cs-num">{r.kase.idleDays}</td>
               <td className="cs-num">
                 {r.missing}
                 {r.rejected > 0 && <div className="app-sub">{r.rejected} para reenviar</div>}

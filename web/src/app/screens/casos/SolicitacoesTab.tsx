@@ -31,7 +31,7 @@ export function SolicitacoesTab({ caseId }: { caseId: string }) {
     setConfirming(null);
   };
 
-  if (requests.length === 0) return <EmptyState title="Nenhuma solicitação neste caso" hint="As solicitações nascem do checklist do tipo de caso. Este caso ainda não tem nenhuma." />;
+  if (requests.length === 0) return <EmptyState title="Nenhuma solicitação neste caso" hint="Elas nascem do checklist do tipo de caso." />;
 
   return (
     <div className="app-stack">
@@ -53,8 +53,8 @@ export function SolicitacoesTab({ caseId }: { caseId: string }) {
               <div>
                 <h2 className="app-h2">{req.title}</h2>
                 <p className="app-sub">
-                  Prazo para o cliente: {fmtDate(req.dueAt)}
-                  {req.sentAt ? `; enviada em ${fmtDate(req.sentAt)}` : ''}. {missing} {missing === 1 ? 'item obrigatório faltante' : 'itens obrigatórios faltantes'}.
+                  Cliente até {fmtDate(req.dueAt)}
+                  {req.sentAt ? ` · enviada em ${fmtDate(req.sentAt)}` : ''} · {missing} {missing === 1 ? 'obrigatório faltante' : 'obrigatórios faltantes'}
                 </p>
               </div>
               <div className="app-row">
@@ -64,26 +64,23 @@ export function SolicitacoesTab({ caseId }: { caseId: string }) {
             </div>
             <div className="cs-tablewrap">
               <table className="app-table cs-table">
-                <caption className="app-sub" style={{ textAlign: 'left', paddingBottom: 'var(--space-2)' }}>
-                  Itens da solicitação
-                </caption>
+                <caption className="cs-sr">Itens da solicitação</caption>
                 <thead>
                   <tr>
                     <th scope="col">Item</th>
-                    <th scope="col">Obrigatoriedade</th>
                     <th scope="col">Situação</th>
-                    <th scope="col">Observação</th>
                   </tr>
                 </thead>
                 <tbody>
                   {req.items.map((it) => (
                     <tr key={it.id}>
-                      <th scope="row">{it.name}</th>
-                      <td>{it.isRequired ? 'Obrigatório' : 'Opcional'}</td>
+                      <th scope="row">
+                        {it.name} <span className="cs-optional">{it.isRequired ? 'Obrigatório' : 'Opcional'}</span>
+                        {it.status === 'rejected' && <div className="cs-reason">Motivo do reenvio: {it.rejectionReason ?? 'não informado'}</div>}
+                      </th>
                       <td>
                         <StatusBadge tone={ITEM_STATUS_TONE[it.status]}>{ITEM_STATUS_LABEL[it.status]}</StatusBadge>
                       </td>
-                      <td>{it.status === 'rejected' ? <span className="cs-reason">Motivo do reenvio: {it.rejectionReason ?? 'não informado'}</span> : <span className="app-muted">-</span>}</td>
                     </tr>
                   ))}
                 </tbody>

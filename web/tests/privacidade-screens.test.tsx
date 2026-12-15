@@ -51,7 +51,7 @@ describe('Privacidade: telas (renderização estática, seed sintética)', () =>
     assert.match(h, /A IA não atende, decide nem responde pedidos de titulares \(RI-1\)/);
     assert.match(h, /a trilha de auditoria é preservada \(RI-5\)/);
     assert.match(h, /Trilha \(1\)/);
-    assert.ok((h.match(/<th scope="col"/g) ?? []).length >= 7);
+    assert.ok((h.match(/<th scope="col"/g) ?? []).length >= 5);
     assert.doesNotMatch(h, /\d{3}\.\d{3}\.\d{3}-\d{2}/);
   });
   it('Retenção: sintética, sugestão não validada, trilha fixa e legal hold', () => {

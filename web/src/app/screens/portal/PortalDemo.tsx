@@ -29,12 +29,19 @@ export function PortalDemoView({
   const allowed = can(me, 'work_case');
   return (
     <>
-      <PageHeader title="Portal do cliente" subtitle="Esta é a visão que o cliente tem no celular (largura de 360 px). O acesso é por link, sem senha e sem o menu da equipe." />
+      <PageHeader
+        title="Portal do cliente"
+        subtitle="A visão do cliente no celular (360 px): acesso por link, sem senha e sem o menu da equipe."
+        actions={
+          allowed ? (
+            <Button onClick={onClientSent} disabled={!pending}>
+              Cliente enviou um documento
+            </Button>
+          ) : undefined
+        }
+      />
       <div className="pv-demo">
         <div className="app-stack">
-          <Notice tone="info">
-            O portal ao lado usa dados fictícios próprios da demonstração. Ele não mostra resultado de IA ao cliente e não exibe prazo processual.
-          </Notice>
           {allowed ? (
             <Card title="Fechar o ciclo da demonstração">
               <p>
@@ -42,15 +49,9 @@ export function PortalDemoView({
                   ? `Próximo item pendente: ${pending.itemName}, do caso "${pending.caseTitle}".`
                   : 'Não há item pendente em caso que aguarda documentos.'}
               </p>
-              <p className="app-sub">
-                O botão abaixo simula o cliente enviando o documento: o documento chega ao caso, a IA propõe campos com documento e página e nada nasce aprovado. Depois, confira em Documentos e Casos.
-              </p>
               {error && <Notice tone="danger" live>{error}</Notice>}
               {message && <Notice tone="success">{message}</Notice>}
-              <div className="app-row">
-                <Button onClick={onClientSent} disabled={!pending}>
-                  Cliente enviou um documento
-                </Button>
+              <div className="pv-demo-actions">
                 <Button variant="secondary" onClick={onRestart}>
                   Reiniciar o portal
                 </Button>
@@ -59,6 +60,17 @@ export function PortalDemoView({
           ) : (
             <Notice tone="warning">Como operador da plataforma você não acessa casos nem documentos de escritórios. O portal ao lado é só a demonstração visual.</Notice>
           )}
+          <details className="pv-howto">
+            <summary>Como funciona</summary>
+            <p className="app-sub">
+              O portal ao lado usa dados fictícios próprios da demonstração. Ele não mostra resultado de IA ao cliente e não exibe prazo processual.
+            </p>
+            {allowed && (
+              <p className="app-sub">
+                O botão "Cliente enviou um documento" simula o envio: o documento chega ao caso, a IA propõe campos com documento e página e nada nasce aprovado. Depois, confira em Documentos e Casos.
+              </p>
+            )}
+          </details>
         </div>
         <div className="pv-frame" role="region" aria-label="Portal do cliente, visão de celular">
           <div className="pv-frame__bar">Celular do cliente (360 px)</div>

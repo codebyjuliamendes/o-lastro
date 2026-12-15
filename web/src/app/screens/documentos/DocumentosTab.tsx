@@ -67,7 +67,15 @@ export function DocumentosTab({ caseId }: { caseId: string }) {
     let received = 0;
     let proposed = 0;
     for (const t of targets) {
-      const r = act((s, ctx) => receiveDocument(s, { caseId, requestItemId: t.item.id, name: syntheticFileName(t.item.name), pages: buildSyntheticPages(t.item.name, t.expectedFields), at: ctx.at }));
+      const r = act((s, ctx) =>
+        receiveDocument(s, {
+          caseId,
+          requestItemId: t.item.id,
+          name: syntheticFileName(t.item.name),
+          pages: buildSyntheticPages(t.item.name, t.expectedFields),
+          at: ctx.at,
+        }),
+      );
       if (!r.ok) return setError(r.message);
       received += 1;
       const docId = r.value.id;
@@ -79,6 +87,10 @@ export function DocumentosTab({ caseId }: { caseId: string }) {
     setInfo(`${received} documento(s) recebido(s). A IA sugeriu ${proposed} campo(s): todos aguardam conferência humana.`);
   };
 
+  const waiting = docs.filter((d) => d.validation !== 'approved' && d.validation !== 'resubmission_requested').length;
+  const resubmit = docs.filter((d) => d.validation === 'resubmission_requested').length;
+  const conferred = docs.filter((d) => d.validation === 'approved').length;
+
   return (
     <div className="app-stack">
       <div aria-live="polite">{info && <Notice tone="success">{info}</Notice>}</div>
@@ -86,6 +98,22 @@ export function DocumentosTab({ caseId }: { caseId: string }) {
         <Notice tone="danger" live>
           {error}
         </Notice>
+      )}
+      {docs.length > 0 && (
+        <div className="doc-kpis">
+          <div className="doc-kpi">
+            <span className="doc-kpi__n">{waiting}</span>
+            <span className="doc-kpi__l">Aguardando conferência</span>
+          </div>
+          <div className="doc-kpi">
+            <span className="doc-kpi__n">{conferred}</span>
+            <span className="doc-kpi__l">Conferidos</span>
+          </div>
+          <div className="doc-kpi">
+            <span className="doc-kpi__n">{resubmit}</span>
+            <span className="doc-kpi__l">Reenvio pedido</span>
+          </div>
+        </div>
       )}
       <Card
         title="Documentos do caso"
@@ -96,89 +124,93 @@ export function DocumentosTab({ caseId }: { caseId: string }) {
         }
       >
         <p id="doc-sim-hint" className="app-hint">
-          {targets.length > 0 ? `Demonstração: simula o cliente enviando ${targets.length} item(ns) pendente(s) do checklist.` : 'Demonstração: não há itens pendentes do checklist para simular.'}
+          {targets.length > 0
+            ? `Demonstração: simula o cliente enviando ${targets.length} item(ns) pendente(s) do checklist.`
+            : 'Demonstração: não há itens pendentes do checklist para simular.'}
         </p>
         {!mayValidate && <Notice tone="info">Seu perfil não confere documentos. Você pode ver os documentos, mas não decidir sobre eles.</Notice>}
         {docs.length === 0 ? (
           <EmptyState title="Nenhum documento recebido" hint="Quando o cliente enviar pelo portal, os documentos aparecem aqui." />
         ) : (
-          <table className="app-table">
-            <caption className="doc-sr">Documentos recebidos do caso {c.code}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Documento</th>
-                <th scope="col">Tipo</th>
-                <th scope="col">Recebido em</th>
-                <th scope="col">Validação</th>
-                <th scope="col">Ações</th>
-              </tr>
-            </thead>
-            <tbody>
-              {docs.map((d) => {
-                const v = VALIDATION_LABEL[d.validation];
-                return (
-                  <tr key={d.id}>
-                    <th scope="row" className="doc-rowhead">
-                      {d.name}
-                      {d.flaggedHiddenText && (
-                        <p className="doc-warn">
-                          <Icon name="alert" /> Texto oculto detectado: não enviado à IA. Revise o documento manualmente.
-                        </p>
-                      )}
-                    </th>
-                    <td>{typeLabel(d)}</td>
-                    <td>{fmtDateTime(d.receivedAt)}</td>
-                    <td>
-                      <StatusBadge tone={v.tone}>{v.text}</StatusBadge>
-                    </td>
-                    <td>
-                      <div className="app-row">
-                        <Link to={viewerPath(caseId, d.id)} className="doc-link" aria-label={`Ver documento ${d.name}`}>
-                          Ver documento
-                        </Link>
-                        {mayValidate && d.validation !== 'approved' && (
-                          <Button variant="secondary" onClick={() => confirmDoc(d)} aria-label={`Conferir documento ${d.name}`}>
-                            Conferir documento
-                          </Button>
+          <div className="doc-scroll">
+            <table className="app-table">
+              <caption className="doc-sr">Documentos recebidos do caso {c.code}</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Documento</th>
+                  <th scope="col">Recebido em</th>
+                  <th scope="col">Validação</th>
+                  <th scope="col">Ações</th>
+                </tr>
+              </thead>
+              <tbody>
+                {docs.map((d) => {
+                  const v = VALIDATION_LABEL[d.validation];
+                  return (
+                    <tr key={d.id}>
+                      <th scope="row" className="doc-rowhead">
+                        {d.name}
+                        <span className="doc-sub">{typeLabel(d)}</span>
+                        {d.flaggedHiddenText && (
+                          <p className="doc-warn">
+                            <Icon name="alert" /> Texto oculto detectado: não enviado à IA. Revise o documento manualmente.
+                          </p>
                         )}
-                        {mayValidate && d.validation !== 'resubmission_requested' && (
-                          <Button
-                            variant="ghost"
-                            onClick={() => {
-                              setReason('');
-                              setError(null);
-                              setRejecting(d);
-                            }}
-                            aria-label={`Pedir reenvio de ${d.name}`}
-                          >
-                            Pedir reenvio
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
+                      </th>
+                      <td>{fmtDateTime(d.receivedAt)}</td>
+                      <td>
+                        <StatusBadge tone={v.tone}>{v.text}</StatusBadge>
+                      </td>
+                      <td>
+                        <div className="doc-actions-cell">
+                          <Link to={viewerPath(caseId, d.id)} className="doc-link" aria-label={`Ver documento ${d.name}`}>
+                            Ver documento
+                          </Link>
+                          {mayValidate && d.validation !== 'approved' && (
+                            <Button variant="secondary" onClick={() => confirmDoc(d)} aria-label={`Conferir documento ${d.name}`}>
+                              Conferir documento
+                            </Button>
+                          )}
+                          {mayValidate && d.validation !== 'resubmission_requested' && (
+                            <Button
+                              variant="ghost"
+                              onClick={() => {
+                                setReason('');
+                                setError(null);
+                                setRejecting(d);
+                              }}
+                              aria-label={`Pedir reenvio de ${d.name}`}
+                            >
+                              Pedir reenvio
+                            </Button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
+        {items.length > 0 && (
+          <details className="doc-details">
+            <summary>Itens do checklist ({items.length})</summary>
+            <ul className="doc-list">
+              {items.map((i) => (
+                <li key={i.id}>
+                  <span>
+                    {i.name}
+                    {i.isRequired ? '' : ' (opcional)'}
+                  </span>
+                  <span className="app-muted"> · {ITEM_STATUS[i.status]}</span>
+                  {i.status === 'rejected' && i.rejectionReason && <span className="app-muted"> · Motivo: {i.rejectionReason}</span>}
+                </li>
+              ))}
+            </ul>
+          </details>
         )}
       </Card>
-      {items.length > 0 && (
-        <Card title="Itens do checklist">
-          <ul className="doc-list">
-            {items.map((i) => (
-              <li key={i.id}>
-                <span>
-                  {i.name}
-                  {i.isRequired ? '' : ' (opcional)'}
-                </span>
-                <span className="app-muted"> · {ITEM_STATUS[i.status]}</span>
-                {i.status === 'rejected' && i.rejectionReason && <span className="app-muted"> · Motivo: {i.rejectionReason}</span>}
-              </li>
-            ))}
-          </ul>
-        </Card>
-      )}
       <Dialog
         open={rejecting !== null}
         title="Pedir reenvio ao cliente"

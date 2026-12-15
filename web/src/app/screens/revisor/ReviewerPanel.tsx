@@ -34,7 +34,6 @@ function FindingRow({ draftId, f, canWork }: { draftId: string; f: Finding; canW
       <p className="rev-finding__reason">{f.reason}</p>
       <div className="app-row">
         {f.source ? <Link to={f.source.route}>{`Ver fonte: ${f.source.label}`}</Link> : <span className="rev-meta">Sem fonte para abrir</span>}
-        <span className="rev-meta">Sugestão da IA, não verificada por pessoa</span>
       </div>
       {disp ? (
         <Notice tone="success">
@@ -42,25 +41,28 @@ function FindingRow({ draftId, f, canWork }: { draftId: string; f: Finding; canW
           {disp.note ? `: ${disp.note}` : '.'}
         </Notice>
       ) : canWork ? (
-        <div className="rev-dispose">
-          <Field label="Destino do achado">
-            {(id) => (
-              <select id={id} className="rev-select" value={status} onChange={(e) => setStatus(e.target.value as DispositionStatus)}>
-                {(Object.keys(DISPOSITION_LABEL) as DispositionStatus[]).map((s) => (
-                  <option key={s} value={s}>
-                    {DISPOSITION_LABEL[s]}
-                  </option>
-                ))}
-              </select>
-            )}
-          </Field>
-          <Field label="Nota" hint={status === 'treated' ? 'Opcional.' : 'Obrigatória para justificar ou dispensar.'} error={err}>
-            {(id) => <input id={id} className="rev-note" value={note} onChange={(e) => setNote(e.target.value)} />}
-          </Field>
-          <Button variant="secondary" onClick={submit}>
-            Registrar destino
-          </Button>
-        </div>
+        <details className="rev-details">
+          <summary>Dar destino ao achado</summary>
+          <div className="rev-dispose">
+            <Field label="Destino do achado">
+              {(id) => (
+                <select id={id} className="rev-select" value={status} onChange={(e) => setStatus(e.target.value as DispositionStatus)}>
+                  {(Object.keys(DISPOSITION_LABEL) as DispositionStatus[]).map((s) => (
+                    <option key={s} value={s}>
+                      {DISPOSITION_LABEL[s]}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </Field>
+            <Field label="Nota" hint={status === 'treated' ? 'Opcional.' : 'Obrigatória para justificar ou dispensar.'} error={err}>
+              {(id) => <input id={id} className="rev-note" value={note} onChange={(e) => setNote(e.target.value)} />}
+            </Field>
+            <Button variant="secondary" onClick={submit}>
+              Registrar destino
+            </Button>
+          </div>
+        </details>
       ) : (
         <span className="rev-meta">Seu perfil só acompanha: tratar o achado é de quem trabalha o caso.</span>
       )}
@@ -103,23 +105,41 @@ export function ReviewerPanel({ draftId }: { draftId: string }) {
           {err}
         </Notice>
       )}
-      <p className="rev-semantic">{SEMANTIC_LABEL}</p>
+      <details className="rev-details">
+        <summary>Como funciona</summary>
+        <p className="rev-semantic">{SEMANTIC_LABEL}</p>
+      </details>
       {!review ? (
-        <EmptyState title="Revisor ainda não executado nesta minuta" hint={canWork ? 'Execute antes de enviar para aprovação. As seis checagens são determinísticas, feitas em código.' : 'Quem trabalha o caso pode executar o revisor.'} />
+        <EmptyState
+          title="Revisor ainda não executado nesta minuta"
+          hint={
+            canWork
+              ? 'Execute antes de enviar para aprovação. As seis checagens são determinísticas, feitas em código.'
+              : 'Quem trabalha o caso pode executar o revisor.'
+          }
+        />
       ) : (
         <>
-          <div className="rev-summary">
-            <span>
-              v{review.versionNo} revisada em {fmtDateTime(review.at)}: {review.findings.length} achados
-            </span>
-            {n && (
-              <>
-                <StatusBadge tone="danger">{`${n.high} altos`}</StatusBadge>
-                <StatusBadge tone="warning">{`${n.medium} médios`}</StatusBadge>
-                <StatusBadge tone="info">{`${n.low} baixos`}</StatusBadge>
-              </>
-            )}
-          </div>
+          <p className="app-sub">
+            v{review.versionNo} revisada em {fmtDateTime(review.at)}: {review.findings.length} {review.findings.length === 1 ? 'achado' : 'achados'}. Sugestões
+            da IA, não verificadas por pessoa.
+          </p>
+          {n && (
+            <div className="rev-kpis">
+              <div className="rev-kpi rev-kpi--high">
+                <span className="rev-kpi__n">{n.high}</span>
+                <span className="rev-kpi__l">Altos</span>
+              </div>
+              <div className="rev-kpi rev-kpi--medium">
+                <span className="rev-kpi__n">{n.medium}</span>
+                <span className="rev-kpi__l">Médios</span>
+              </div>
+              <div className="rev-kpi rev-kpi--low">
+                <span className="rev-kpi__n">{n.low}</span>
+                <span className="rev-kpi__l">Baixos</span>
+              </div>
+            </div>
+          )}
           {isStale(review, state) && <Notice tone="warning">A minuta mudou depois desta revisão. Execute de novo antes de confiar na lista.</Notice>}
           {review.findings.length === 0 ? (
             <Notice tone="success">Nenhum achado nas seis checagens. Isso não substitui a conferência do advogado.</Notice>

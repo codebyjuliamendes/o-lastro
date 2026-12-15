@@ -4,7 +4,7 @@ import { addInternalDeadline, can, decideDeadline } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { AppState, Deadline } from '../../domain/types';
 import { Link } from '../../router';
-import { Card, EmptyState, Field, Notice, PageHeader } from '../../ui/kit';
+import { Card, Dialog, EmptyState, Field, Notice, PageHeader } from '../../ui/kit';
 import { agendaItems, badgeKind, candidateItems, groupByDate, internalList, longDate, proceduralList, urgencyOf, type Scope } from './agenda-logic';
 
 const caseLabel = (state: AppState, caseId: string): string => {
@@ -25,33 +25,58 @@ function MineFilter({ checked, onChange }: { checked: boolean; onChange: (v: boo
   );
 }
 
+const Kpi = ({ n, label }: { n: number; label: string }) => (
+  <div className="pv-kpi">
+    <span className="pv-kpi__n">{n}</span>
+    <span className="pv-kpi__l">{label}</span>
+  </div>
+);
+
 // ---------- TLA-ADV-008 Agenda ----------
 
 export function AgendaView({ state, now, scope, filter }: { state: AppState; now: string; scope: Scope; filter?: ReactNode }) {
-  const groups = groupByDate(agendaItems(state, scope));
+  const items = agendaItems(state, scope);
+  const groups = groupByDate(items);
   const pending = candidateItems(state, scope).length;
+  const count = (u: string) => items.filter((d) => urgencyOf(d.dueDate, now) === u).length;
   return (
     <>
-      <PageHeader title="Agenda" subtitle="Audiências e prazos internos e processuais confirmados, por data." />
-      {filter}
+      <PageHeader
+        title="Agenda"
+        subtitle="Audiências e prazos confirmados, por data."
+        actions={
+          <Link to="/prazos" className="pj-btn pj-btn--primary">
+            Novo prazo interno
+          </Link>
+        }
+      />
+      <div className="pv-kpis">
+        <Kpi n={count('overdue')} label="Vencidos" />
+        <Kpi n={count('today')} label="Vencem hoje" />
+        <Kpi n={count('soon')} label="Próximos 3 dias" />
+      </div>
+      {filter && <div className="pv-filter">{filter}</div>}
       {pending > 0 && (
         <Notice tone="warning">
           {pending === 1 ? '1 candidato a prazo aguarda' : `${pending} candidatos a prazo aguardam`} decisão de uma pessoa e não aparece na agenda até ser confirmado. <Link to="/candidatos">Abrir a caixa de candidatos</Link>
         </Notice>
       )}
       {groups.length === 0 ? (
-        <EmptyState title="Nenhum prazo confirmado na agenda" hint="Prazos internos criados pela equipe e prazos processuais confirmados por uma pessoa aparecem aqui. Para criar um prazo interno, use a tela Prazos." action={<Link to="/prazos">Ir para Prazos</Link>} />
+        <EmptyState title="Nenhum prazo confirmado na agenda" hint="Prazos internos e processuais confirmados aparecem aqui." action={<Link to="/prazos">Ir para Prazos</Link>} />
       ) : (
         groups.map((g) => (
           <section key={g.date} className="pv-agenda-day" aria-label={longDate(g.date)}>
-            <h2 className="app-h2" style={{ textTransform: 'capitalize' }}>{longDate(g.date)}</h2>
+            <h2 className="app-h2 pv-day-title">{longDate(g.date)}</h2>
             <ul className="pv-list">
               {g.items.map((d) => (
                 <li key={d.id} className="pv-item">
-                  <p className="pv-item__title">{d.title}</p>
-                  <Badge d={d} now={now} />
-                  <span className="app-sub">{caseLabel(state, d.caseId)}</span>
-                  <span className="app-sub">Origem: {d.source}</span>
+                  <div className="pv-item__row">
+                    <p className="pv-item__title">{d.title}</p>
+                    <Badge d={d} now={now} />
+                  </div>
+                  <span className="pv-sub">
+                    {caseLabel(state, d.caseId)} · Origem: {d.source}
+                  </span>
                 </li>
               ))}
             </ul>
@@ -86,24 +111,28 @@ export function CandidatesView({
   const items = candidateItems(state, scope);
   return (
     <>
-      <PageHeader title="Caixa de candidatos a prazo" subtitle="Andamentos e intimações recebidos por qualquer fonte, para confirmar ou descartar." />
-      {filter}
-      <Notice tone="info">
-        Um candidato nunca vira prazo sozinho. Nenhuma fonte, automática ou não, confirma prazo processual: só uma pessoa confirma, depois de conferir a origem. Enquanto não for confirmado, o candidato não conta como prazo nem aparece na agenda.
-      </Notice>
+      <PageHeader title="Caixa de candidatos a prazo" subtitle="Andamentos e intimações recebidos, para confirmar ou descartar." />
+      <div className="pv-kpis">
+        <Kpi n={items.length} label="Aguardando decisão" />
+      </div>
+      {filter && <div className="pv-filter">{filter}</div>}
+      <Notice tone="info">Um candidato nunca vira prazo sozinho: só uma pessoa confirma, depois de conferir a origem. Até lá, ele não conta como prazo nem aparece na agenda.</Notice>
       {error && <Notice tone="danger" live>{error}</Notice>}
       {message && <Notice tone="success">{message}</Notice>}
       {!canAct && <Notice tone="warning">Seu perfil não confirma nem descarta prazos. Peça a um advogado ou à administração.</Notice>}
       {items.length === 0 ? (
-        <EmptyState title="Nenhum candidato a prazo" hint="Quando um andamento ou intimação chegar por qualquer fonte, ele aparece aqui para decisão. Nada a fazer agora." />
+        <EmptyState title="Nenhum candidato a prazo" hint="Quando um andamento ou intimação chegar, ele aparece aqui para decisão." />
       ) : (
         <ul className="pv-list">
           {items.map((d) => (
             <li key={d.id} className="pv-item pv-item--candidate">
-              <p className="pv-item__title">{d.title}</p>
-              <Badge d={d} now={now} />
-              <span className="app-sub">{caseLabel(state, d.caseId)}</span>
-              <span className="app-sub">Fonte: {d.source}</span>
+              <div className="pv-item__row">
+                <p className="pv-item__title">{d.title}</p>
+                <Badge d={d} now={now} />
+              </div>
+              <span className="pv-sub">
+                {caseLabel(state, d.caseId)} · Fonte: {d.source}
+              </span>
               <div className="app-row">
                 <Button onClick={() => onDecide(d.id, 'confirm')} disabled={!canAct}>
                   Confirmar como prazo processual
@@ -122,7 +151,7 @@ export function CandidatesView({
 
 // ---------- TLA-ADM-007 Prazos ----------
 
-function AddInternalForm({ state, onAdd }: { state: AppState; onAdd: (caseId: string, title: string, dueDate: string) => string | null }) {
+function AddInternalForm({ state, onAdd, onDone }: { state: AppState; onAdd: (caseId: string, title: string, dueDate: string) => string | null; onDone: () => void }) {
   const [caseId, setCaseId] = useState(state.cases[0]?.id ?? '');
   const [title, setTitle] = useState('');
   const [due, setDue] = useState('');
@@ -138,28 +167,30 @@ function AddInternalForm({ state, onAdd }: { state: AppState; onAdd: (caseId: st
         if (!r) {
           setTitle('');
           setDue('');
+          onDone();
         }
       }}
     >
-      <div className="pv-form">
-        <Field label="Caso">
-          {(id) => (
-            <select id={id} className="app-select" value={caseId} onChange={(e) => setCaseId(e.target.value)}>
-              {state.cases.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.code} · {c.title}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        <Field label="Título do prazo interno">{(id) => <input id={id} className="app-input" value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
-        <Field label="Data">{(id) => <input id={id} type="date" className="app-input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
-        <div>
-          <Button type="submit">Adicionar prazo interno</Button>
-        </div>
-      </div>
+      <Field label="Caso">
+        {(id) => (
+          <select id={id} className="app-select" value={caseId} onChange={(e) => setCaseId(e.target.value)}>
+            {state.cases.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.code} · {c.title}
+              </option>
+            ))}
+          </select>
+        )}
+      </Field>
+      <Field label="Título do prazo interno">{(id) => <input id={id} className="app-input" value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
+      <Field label="Data">{(id) => <input id={id} type="date" className="app-input" value={due} onChange={(e) => setDue(e.target.value)} />}</Field>
       {error && <Notice tone="danger" live>{error}</Notice>}
+      <div className="app-row">
+        <Button variant="secondary" onClick={onDone}>
+          Cancelar
+        </Button>
+        <Button type="submit">Salvar prazo interno</Button>
+      </div>
     </form>
   );
 }
@@ -167,25 +198,26 @@ function AddInternalForm({ state, onAdd }: { state: AppState; onAdd: (caseId: st
 function DeadlineTable({ state, now, items, caption, empty }: { state: AppState; now: string; items: Deadline[]; caption: string; empty: string }) {
   if (items.length === 0) return <EmptyState title={empty} />;
   return (
-    <div style={{ overflowX: 'auto' }}>
+    <div className="pv-table-wrap" role="region" aria-label={caption} tabIndex={0}>
       <table className="app-table">
         <caption className="app-sub">{caption}</caption>
         <thead>
           <tr>
             <th scope="col">Prazo</th>
             <th scope="col">Tipo e data</th>
-            <th scope="col">Caso</th>
             <th scope="col">Origem</th>
           </tr>
         </thead>
         <tbody>
           {items.map((d) => (
             <tr key={d.id}>
-              <th scope="row">{d.title}</th>
+              <th scope="row">
+                {d.title}
+                <span className="pv-cell-sub">{caseLabel(state, d.caseId)}</span>
+              </th>
               <td>
                 <Badge d={d} now={now} />
               </td>
-              <td>{caseLabel(state, d.caseId)}</td>
               <td>{d.source}</td>
             </tr>
           ))}
@@ -212,23 +244,40 @@ export function PrazosView({
   onToggleMine: (v: boolean) => void;
   onAdd: (caseId: string, title: string, dueDate: string) => string | null;
 }) {
+  const [adding, setAdding] = useState(false);
+  const internal = internalList(state, scope);
+  const procedural = proceduralList(state, scope);
   return (
     <>
-      <PageHeader title="Prazos" subtitle="Duas listas separadas: internos (organização do escritório) e processuais (somente confirmados e candidatos)." />
-      <MineFilter checked={onlyMine} onChange={onToggleMine} />
+      <PageHeader
+        title="Prazos"
+        subtitle="Internos (organização do escritório) e processuais (confirmados e candidatos), em listas separadas."
+        actions={canAct ? <Button onClick={() => setAdding(true)}>Adicionar prazo interno</Button> : undefined}
+      />
+      <div className="pv-kpis">
+        <Kpi n={internal.length} label="Prazos internos" />
+        <Kpi n={procedural.filter((d) => d.status === 'confirmed').length} label="Processuais confirmados" />
+        <Kpi n={procedural.filter((d) => d.status === 'candidate').length} label="Candidatos a decidir" />
+      </div>
+      <div className="pv-filter">
+        <MineFilter checked={onlyMine} onChange={onToggleMine} />
+        <span className="pv-filter__spacer" />
+        <Link to="/candidatos" className="pj-btn pj-btn--ghost">
+          Abrir a caixa de candidatos
+        </Link>
+      </div>
+      {!canAct && <Notice tone="warning">Seu perfil não cria prazos.</Notice>}
       <div className="pv-grid2">
         <Card title="Prazos internos">
-          <p className="app-sub">Criados pela equipe para organizar o trabalho. Não são prazos de tribunal.</p>
-          <DeadlineTable state={state} now={now} items={internalList(state, scope)} caption="Prazos internos, por data" empty="Nenhum prazo interno" />
-          {canAct ? <AddInternalForm state={state} onAdd={onAdd} /> : <Notice tone="warning">Seu perfil não cria prazos.</Notice>}
+          <DeadlineTable state={state} now={now} items={internal} caption="Prazos internos, por data" empty="Nenhum prazo interno" />
         </Card>
         <Card title="Prazos processuais">
-          <p className="app-sub">
-            Só aparecem os confirmados por uma pessoa e os candidatos que aguardam decisão. Candidatos são decididos na <Link to="/candidatos">caixa de candidatos</Link>.
-          </p>
-          <DeadlineTable state={state} now={now} items={proceduralList(state, scope)} caption="Prazos processuais, por data" empty="Nenhum prazo processual" />
+          <DeadlineTable state={state} now={now} items={procedural} caption="Prazos processuais, por data" empty="Nenhum prazo processual" />
         </Card>
       </div>
+      <Dialog open={adding} title="Adicionar prazo interno" onClose={() => setAdding(false)} footer={null}>
+        <AddInternalForm state={state} onAdd={onAdd} onDone={() => setAdding(false)} />
+      </Dialog>
     </>
   );
 }

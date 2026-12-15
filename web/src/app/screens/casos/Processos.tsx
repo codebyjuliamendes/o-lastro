@@ -20,8 +20,8 @@ export function Processos() {
 
   return (
     <>
-      <PageHeader title="Processos" subtitle="Visão global do escritório. Por padrão mostra os casos ativos." />
-      <div className="cs-filters" role="search" aria-label="Filtros de processos">
+      <PageHeader title="Processos" subtitle={`${rows.length} de ${all.length} ${all.length === 1 ? 'processo' : 'processos'} do escritório.`} />
+      <div className="cs-filters cs-filters--inline" role="search" aria-label="Filtros de processos">
         <Field label="Estado">
           {(id) => (
             <select id={id} className="app-select" value={f.status} onChange={(e) => set('status', e.target.value as StatusFilter)}>
@@ -77,9 +77,6 @@ export function Processos() {
           </button>
         )}
       </div>
-      <p className="app-sub" role="status">
-        {rows.length} de {all.length} {all.length === 1 ? 'processo' : 'processos'}.
-      </p>
       <CaseTable
         rows={rows}
         showResponsible

@@ -27,21 +27,24 @@ export function AiPolicyScreen() {
 
   return (
     <>
-      <PageHeader title="Política de IA, termos e consentimentos" subtitle="Como o escritório usa IA e o que o cliente vê antes de aceitar." />
+      <PageHeader
+        title="Política de IA, termos e consentimentos"
+        subtitle="Como o escritório usa IA e o que o cliente vê antes de aceitar."
+        actions={
+          policy.aiEnabled ? (
+            <Button variant="secondary" onClick={() => setConfirmOff(true)}>
+              Desligar IA
+            </Button>
+          ) : (
+            <Button onClick={() => save({ ...policy, aiEnabled: true }, 'IA ligada para o escritório. A mudança foi registrada na auditoria.')}>Ligar IA</Button>
+          )
+        }
+      />
       <FeedbackNotice feedback={feedback} />
 
       <Card title="Política do escritório">
         <div className="app-row">
           <span className={`adm-tag ${policy.aiEnabled ? 'adm-tag--on' : 'adm-tag--off'}`}>{policy.aiEnabled ? 'IA ligada no escritório' : 'IA desligada no escritório'}</span>
-          {policy.aiEnabled ? (
-            <Button variant="secondary" onClick={() => setConfirmOff(true)}>
-              Desligar IA
-            </Button>
-          ) : (
-            <Button variant="secondary" onClick={() => save({ ...policy, aiEnabled: true }, 'IA ligada para o escritório. A mudança foi registrada na auditoria.')}>
-              Ligar IA
-            </Button>
-          )}
         </div>
         <label className="adm-check">
           <input
@@ -51,28 +54,31 @@ export function AiPolicyScreen() {
           />
           <span>Exigir a ciência do cliente sobre o uso de IA</span>
         </label>
-        <p className="app-hint">Nesta demonstração, a chave registra a política e a trilha; o efeito sobre o processamento é do servidor.</p>
+        <p className="app-hint adm-tight">Nesta demonstração, a chave registra a política e a trilha; o efeito sobre o processamento é do servidor.</p>
       </Card>
 
-      <Card title="Limites da IA (fixos, valem para todos os escritórios)" tone="ai">
+      <Card title="Limites da IA" tone="ai">
         <ul className="adm-list">
           {AI_LIMITS.map((l) => (
             <li key={l}>{l}</li>
           ))}
         </ul>
-        <p className="app-hint">Estes limites não são configuráveis: são regras do produto.</p>
+        <p className="app-hint adm-tight">Fixos: valem para todos os escritórios e não são configuráveis.</p>
       </Card>
 
-      <Card title="Prévia: termo de ciência mostrado ao cliente">
-        {policy.clientNoticeRequired ? (
-          <>
-            <blockquote className="adm-quote">{AI_TERM_TEXT}</blockquote>
-            <p className="app-hint">O cliente aceita ou recusa por item e pode ler o texto por inteiro. O aceite fica registrado e arquivado. Texto-modelo sujeito a revisão jurídica do escritório.</p>
-          </>
-        ) : (
-          <Notice tone="warning">A ciência de IA não está sendo exigida do cliente. Ative a opção acima para exibir o termo.</Notice>
-        )}
-      </Card>
+      <details className="adm-more">
+        <summary>Prévia do termo de ciência mostrado ao cliente</summary>
+        <div className="adm-more__body">
+          {policy.clientNoticeRequired ? (
+            <>
+              <blockquote className="adm-quote">{AI_TERM_TEXT}</blockquote>
+              <p className="app-hint adm-tight">O cliente aceita ou recusa por item e pode ler o texto por inteiro. O aceite fica registrado e arquivado. Texto-modelo sujeito a revisão jurídica do escritório.</p>
+            </>
+          ) : (
+            <Notice tone="warning">A ciência de IA não está sendo exigida do cliente. Ative a opção acima para exibir o termo.</Notice>
+          )}
+        </div>
+      </details>
 
       <Dialog
         open={confirmOff}

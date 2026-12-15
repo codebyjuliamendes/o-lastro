@@ -37,25 +37,24 @@ export function Assinaturas() {
     <>
       <PageHeader
         title="Assinaturas"
-        subtitle="Pedidos de assinatura dos documentos do escritório com o cliente: contrato, procuração e declarações."
+        subtitle="Contratos, procurações e declarações para o cliente assinar."
         actions={canWork && <Button onClick={() => setCreating(true)}>Criar pedido de assinatura</Button>}
       />
       <DemoBanner />
       {creating && <NovoPacote onDone={() => setCreating(false)} />}
       <Tabs label="Filtrar pedidos por situação" tabs={tabs} value={filter} onChange={setFilter} />
       {list.length === 0 ? (
-        <EmptyState title="Nenhum pedido nesta lista" hint="Quando você criar um pedido de assinatura, ele aparece aqui com a situação de cada pessoa." />
+        <EmptyState title="Nenhum pedido nesta lista" hint="Crie um pedido para ver a situação de cada pessoa." />
       ) : (
-        <div className="cs-tablewrap">
+        <div className="cl-wrap" role="region" aria-label="Tabela (role para o lado se necessário)" tabIndex={0}>
           <table className="app-table cl-table">
             <caption className="app-sub">Pedidos de assinatura, do mais novo ao mais antigo</caption>
             <thead>
               <tr>
                 <th scope="col">Pedido</th>
-                <th scope="col">Cliente e caso</th>
+                <th scope="col">Cliente</th>
                 <th scope="col">Situação</th>
                 <th scope="col">Assinaram</th>
-                <th scope="col">Criado em</th>
               </tr>
             </thead>
             <tbody>
@@ -66,7 +65,7 @@ export function Assinaturas() {
                   <tr key={p.id}>
                     <td>
                       <Link to={`/assinaturas/${p.id}`}>{p.title}</Link>
-                      <div className="app-sub">{p.docs.map((d) => d.title).join(', ')}</div>
+                      <div className="app-sub">{p.docs.map((d) => d.title).join(', ')} · criado em {fmtDateTime(p.createdAt)}</div>
                     </td>
                     <td>
                       {client?.name ?? 'Caso não encontrado'}
@@ -78,7 +77,6 @@ export function Assinaturas() {
                     <td>
                       {p.signers.filter((s) => s.state === 'signed').length} de {p.signers.length}
                     </td>
-                    <td>{fmtDateTime(p.createdAt)}</td>
                   </tr>
                 );
               })}
@@ -186,9 +184,6 @@ function NovoPacote({ onDone }: { onDone: () => void }) {
           <input type="checkbox" checked={withLawyer} onChange={(e) => setWithLawyer(e.target.checked)} />
           <span>O advogado responsável também assina, depois do cliente</span>
         </label>
-        <Notice tone="info">
-          A ordem é: primeiro o cliente, depois o advogado. É uma simulação: {`"`}Demonstração, sem validade jurídica{`"`}.
-        </Notice>
         {serverError && (
           <Notice tone="danger" live>
             {serverError}
@@ -200,7 +195,7 @@ function NovoPacote({ onDone }: { onDone: () => void }) {
           </Button>
           <Button type="submit">Criar pedido como rascunho</Button>
         </div>
-        <p className="app-sub">Criado por {me.name}. O pedido só sai depois que você escolher enviar.</p>
+        <p className="app-sub">Primeiro assina o cliente, depois o advogado. Criado por {me.name}; o pedido só sai quando você escolher enviar.</p>
       </form>
     </Card>
   );

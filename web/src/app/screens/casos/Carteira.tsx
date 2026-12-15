@@ -22,14 +22,14 @@ export function Carteira() {
     <>
       <PageHeader
         title="Minha carteira"
-        subtitle="Casos ordenados por pendência: primeiro os com mais itens faltantes e mais dias parados."
+        subtitle={`${rows.length} ${rows.length === 1 ? 'caso' : 'casos'}, ${withPending} com itens obrigatórios faltantes. Os mais pendentes primeiro.`}
         actions={
           <Link to="/casos/novo" className="pj-btn pj-btn--primary" style={{ textDecoration: 'none' }}>
             <span>Novo caso</span>
           </Link>
         }
       />
-      <div className="cs-filters">
+      <div className="cs-filters cs-filters--inline">
         <Field label="Exibir">
           {(id) => (
             <select id={id} className="app-select" value={scope} onChange={(e) => setScope(e.target.value === 'all' ? 'all' : 'mine')}>
@@ -38,14 +38,11 @@ export function Carteira() {
             </select>
           )}
         </Field>
-        <label className="app-row" style={{ minHeight: 'var(--size-target-min)' }}>
+        <label className="app-row cs-check">
           <input type="checkbox" checked={showClosed} onChange={(e) => setShowClosed(e.target.checked)} />
           <span>Incluir casos encerrados</span>
         </label>
       </div>
-      <p className="app-sub" role="status">
-        {rows.length} {rows.length === 1 ? 'caso' : 'casos'}; {withPending} com itens obrigatórios faltantes.
-      </p>
       <CaseTable
         rows={rows}
         showResponsible={scope === 'all'}

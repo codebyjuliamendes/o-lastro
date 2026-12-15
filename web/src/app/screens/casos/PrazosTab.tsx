@@ -55,8 +55,8 @@ export function PrazosTab({ caseId }: { caseId: string }) {
   };
 
   const row = (d: Deadline) => (
-    <li key={d.id} className="app-card" style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap' }}>
-      <div className="app-stack" style={{ gap: 'var(--space-1)' }}>
+    <li key={d.id} className="cs-row">
+      <div className="cs-row__main">
         <strong>{d.title}</strong>
         <DeadlineBadge kind={deadlineKind(d)} urgency={d.status === 'candidate' ? 'normal' : urgencyOf(d.dueDate, now)} dateLabel={longDate(d.dueDate)} />
         <span className="app-sub">Origem: {d.source}</span>
@@ -85,20 +85,23 @@ export function PrazosTab({ caseId }: { caseId: string }) {
         </Notice>
       )}
       <Card title="Prazos processuais">
-        <p className="app-sub">Contados a partir de andamentos do processo. Só valem depois de confirmados por advogado ou pessoa autorizada; a plataforma e a IA apenas sugerem candidatos.</p>
-        {processuais.length === 0 ? <EmptyState title="Nenhum prazo processual" hint="Quando um andamento gerar um candidato a prazo, ele aparecerá aqui para confirmação." /> : <ul className="cs-list">{processuais.map(row)}</ul>}
+        <p className="app-sub">Só valem depois de confirmados por advogado ou pessoa autorizada; a IA apenas sugere candidatos.</p>
+        {processuais.length === 0 ? <EmptyState title="Nenhum prazo processual" hint="Candidatos a prazo aparecem aqui para confirmação." /> : <ul className="cs-list">{processuais.map(row)}</ul>}
       </Card>
       <Card title="Prazos internos">
-        <p className="app-sub">Combinados dentro do escritório (por exemplo, protocolar um requerimento). Não são prazos processuais.</p>
-        {internos.length === 0 ? <EmptyState title="Nenhum prazo interno" hint="Use o formulário abaixo para registrar o primeiro." /> : <ul className="cs-list">{internos.map(row)}</ul>}
+        <p className="app-sub">Combinados dentro do escritório; não são prazos processuais.</p>
+        {internos.length === 0 ? <EmptyState title="Nenhum prazo interno" hint="Registre o primeiro abaixo." /> : <ul className="cs-list">{internos.map(row)}</ul>}
         {canWork && (
-          <form className="cs-form" onSubmit={add} aria-label="Novo prazo interno">
-            <Field label="Título do prazo interno">{(id) => <input id={id} className="app-input" value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
-            <Field label="Data">{(id) => <input id={id} type="date" className="app-input" value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
-            <div>
-              <Button type="submit">Adicionar prazo interno</Button>
-            </div>
-          </form>
+          <details className="cs-more">
+            <summary>Adicionar prazo interno</summary>
+            <form className="cs-form" onSubmit={add} aria-label="Novo prazo interno">
+              <Field label="Título do prazo interno">{(id) => <input id={id} className="app-input" value={title} onChange={(e) => setTitle(e.target.value)} />}</Field>
+              <Field label="Data">{(id) => <input id={id} type="date" className="app-input" value={date} onChange={(e) => setDate(e.target.value)} />}</Field>
+              <div>
+                <Button type="submit">Adicionar prazo interno</Button>
+              </div>
+            </form>
+          </details>
         )}
       </Card>
       <Dialog

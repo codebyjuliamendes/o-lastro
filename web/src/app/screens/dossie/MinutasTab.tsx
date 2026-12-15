@@ -109,10 +109,13 @@ export function MinutasTab({ caseId }: { caseId: string }) {
           <>
             {draft.status === 'approved' && (
               <Notice tone="warning">
-                Esta versão está aprovada e selada. Salvar esta edição cria uma NOVA versão (rascunho); a v{draft.versionNo} aprovada continua selada e exportável.
+                Esta versão está aprovada e selada. Salvar esta edição cria uma NOVA versão (rascunho); a v{draft.versionNo} aprovada continua selada e
+                exportável.
               </Notice>
             )}
-            <Field label={`Texto de "${b.heading}"`}>{(id) => <textarea id={id} className="app-textarea" value={editText} onChange={(e) => setEditText(e.target.value)} />}</Field>
+            <Field label={`Texto de "${b.heading}"`}>
+              {(id) => <textarea id={id} className="app-textarea" value={editText} onChange={(e) => setEditText(e.target.value)} />}
+            </Field>
             <div className="app-row">
               <Button onClick={() => saveEdit(draft, b)}>{draft.status === 'approved' ? 'Salvar como nova versão' : 'Salvar edição'}</Button>
               <Button variant="secondary" onClick={() => setEditing(undefined)}>
@@ -172,19 +175,21 @@ export function MinutasTab({ caseId }: { caseId: string }) {
         </Notice>
       )}
 
-      <Card
-        title="Dossiê do caso"
-        actions={
-          canWork ? (
-            <Button variant={drafts.length === 0 ? 'primary' : 'secondary'} onClick={generate}>
-              Gerar dossiê a partir dos campos conferidos
-            </Button>
-          ) : undefined
-        }
-      >
-        <p className="app-sub">A IA apenas propõe o texto a partir dos campos que uma pessoa conferiu. Aprovar e exportar são atos de pessoas.</p>
-        {!canWork && <p className="app-hint">Seu perfil só consulta o dossiê.</p>}
-      </Card>
+      <div className="dos-head">
+        <div>
+          <h2 className="app-h2 dos-head__title">Dossiê do caso</h2>
+          <p className="app-sub">
+            {canWork
+              ? 'A IA propõe o texto; aprovar e exportar são atos de pessoas.'
+              : 'Seu perfil só consulta o dossiê. A IA propõe; aprovar e exportar são atos de pessoas.'}
+          </p>
+        </div>
+        {canWork && (
+          <Button variant={drafts.length === 0 ? 'primary' : 'secondary'} onClick={generate}>
+            Gerar dossiê a partir dos campos conferidos
+          </Button>
+        )}
+      </div>
 
       {!selected || !split ? (
         <EmptyState title="Nenhum dossiê gerado ainda" hint="Confira ao menos um campo na aba de documentos e gere o dossiê a partir dos campos conferidos." />
@@ -220,7 +225,7 @@ export function MinutasTab({ caseId }: { caseId: string }) {
 
             {split.inferences.length > 0 && (
               <Card tone="ai" title={INFERENCE_HEADING}>
-                <p className="app-sub">Sugestão da IA. Confira antes de usar. Estes itens não têm documento e página; não são fatos e não entram como afirmação verificada.</p>
+                <p className="app-sub">Sugestão da IA, sem documento e página: não é fato verificado. Confira antes de usar.</p>
                 {split.inferences.map((b) => renderBlock(selected, b))}
               </Card>
             )}
@@ -249,69 +254,6 @@ export function MinutasTab({ caseId }: { caseId: string }) {
           </div>
 
           <div className="app-stack">
-            <Card title="Versões">
-              <ul className="dos-versions">
-                {drafts.map((d) => (
-                  <li key={d.id} className={['dos-version', d.id === selected.id && 'dos-version--on'].filter(Boolean).join(' ')}>
-                    <button type="button" className="dos-version__btn" aria-current={d.id === selected.id ? 'true' : undefined} onClick={() => setSelectedId(d.id)}>
-                      Versão v{d.versionNo}
-                    </button>
-                    <StatusBadge tone={STATUS_TONE[d.status]}>{STATUS_LABEL[d.status]}</StatusBadge>
-                    <span className="app-hint">
-                      {author(d.createdById)} · {fmtDateTime(d.createdAt)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Card>
-
-            {drafts.length >= 2 && (
-              <Card title="Comparar versões">
-                <Field label="De">
-                  {(id) => (
-                    <select id={id} className="app-select" value={compareA} onChange={(e) => setCompareA(e.target.value)}>
-                      <option value="">Escolha a versão</option>
-                      {drafts.map((d) => (
-                        <option key={d.id} value={d.id}>{`v${d.versionNo} (${STATUS_LABEL[d.status].toLowerCase()})`}</option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-                <Field label="Para">
-                  {(id) => (
-                    <select id={id} className="app-select" value={compareB} onChange={(e) => setCompareB(e.target.value)}>
-                      <option value="">Escolha a versão</option>
-                      {drafts.map((d) => (
-                        <option key={d.id} value={d.id}>{`v${d.versionNo} (${STATUS_LABEL[d.status].toLowerCase()})`}</option>
-                      ))}
-                    </select>
-                  )}
-                </Field>
-                {!diff && <p className="app-hint">Escolha duas versões diferentes para ver a diferença por bloco.</p>}
-                {diff?.map((d, i) => (
-                  <div key={`${d.heading}-${i}`} className="app-stack">
-                    <p>
-                      <strong>{d.heading}</strong> <StatusBadge tone={d.kind === 'equal' ? 'neutral' : d.kind === 'removed' ? 'danger' : 'warning'}>{DIFF_LABEL[d.kind]}</StatusBadge>
-                    </p>
-                    {d.kind !== 'equal' && (
-                      <div className="dos-diff">
-                        <div className="dos-diff__cell">
-                          <span className="app-hint">Antes</span>
-                          <br />
-                          {d.before ?? 'Não existia'}
-                        </div>
-                        <div className="dos-diff__cell dos-diff__cell--after">
-                          <span className="app-hint">Depois</span>
-                          <br />
-                          {d.after ?? 'Removido'}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </Card>
-            )}
-
             <Card title="Exportar">
               {info.approved ? (
                 <>
@@ -331,7 +273,10 @@ export function MinutasTab({ caseId }: { caseId: string }) {
                   )}
                 </>
               ) : (
-                <p>Ainda não há versão aprovada. Só a última versão aprovada pode ser exportada: envie a minuta para aprovação e aguarde a decisão de quem tem a permissão.</p>
+                <p className="app-sub">
+                  Ainda não há versão aprovada. Só a última versão aprovada pode ser exportada: envie a minuta para aprovação e aguarde a decisão de quem tem a
+                  permissão.
+                </p>
               )}
               {receipt && (
                 <div className="app-stack">
@@ -350,6 +295,86 @@ export function MinutasTab({ caseId }: { caseId: string }) {
                     Baixar .txt de demonstração
                   </Button>
                 </div>
+              )}
+            </Card>
+
+            <Card title="Versões">
+              <p className="app-sub">
+                Em foco: v{selected.versionNo}.{' '}
+                {drafts.length === 1 ? 'Esta é a única versão.' : `${drafts.length - 1} ${drafts.length - 1 === 1 ? 'versão anterior' : 'versões anteriores'}.`}
+              </p>
+              {drafts.length > 1 && (
+                <details className="dos-details">
+                  <summary>Ver todas as versões ({drafts.length})</summary>
+                  <ul className="dos-versions">
+                    {drafts.map((d) => (
+                      <li key={d.id} className={['dos-version', d.id === selected.id && 'dos-version--on'].filter(Boolean).join(' ')}>
+                        <button
+                          type="button"
+                          className="dos-version__btn"
+                          aria-current={d.id === selected.id ? 'true' : undefined}
+                          onClick={() => setSelectedId(d.id)}
+                        >
+                          Versão v{d.versionNo}
+                        </button>
+                        <StatusBadge tone={STATUS_TONE[d.status]}>{STATUS_LABEL[d.status]}</StatusBadge>
+                        <span className="app-hint">
+                          {author(d.createdById)} · {fmtDateTime(d.createdAt)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </details>
+              )}
+              {drafts.length >= 2 && (
+                <details className="dos-details">
+                  <summary>Comparar versões</summary>
+                  <div className="app-stack">
+                    <Field label="De">
+                      {(id) => (
+                        <select id={id} className="app-select" value={compareA} onChange={(e) => setCompareA(e.target.value)}>
+                          <option value="">Escolha a versão</option>
+                          {drafts.map((d) => (
+                            <option key={d.id} value={d.id}>{`v${d.versionNo} (${STATUS_LABEL[d.status].toLowerCase()})`}</option>
+                          ))}
+                        </select>
+                      )}
+                    </Field>
+                    <Field label="Para">
+                      {(id) => (
+                        <select id={id} className="app-select" value={compareB} onChange={(e) => setCompareB(e.target.value)}>
+                          <option value="">Escolha a versão</option>
+                          {drafts.map((d) => (
+                            <option key={d.id} value={d.id}>{`v${d.versionNo} (${STATUS_LABEL[d.status].toLowerCase()})`}</option>
+                          ))}
+                        </select>
+                      )}
+                    </Field>
+                    {!diff && <p className="app-hint">Escolha duas versões diferentes para ver a diferença por bloco.</p>}
+                    {diff?.map((d, i) => (
+                      <div key={`${d.heading}-${i}`} className="app-stack">
+                        <p>
+                          <strong>{d.heading}</strong>{' '}
+                          <StatusBadge tone={d.kind === 'equal' ? 'neutral' : d.kind === 'removed' ? 'danger' : 'warning'}>{DIFF_LABEL[d.kind]}</StatusBadge>
+                        </p>
+                        {d.kind !== 'equal' && (
+                          <div className="dos-diff">
+                            <div className="dos-diff__cell">
+                              <span className="app-hint">Antes</span>
+                              <br />
+                              {d.before ?? 'Não existia'}
+                            </div>
+                            <div className="dos-diff__cell dos-diff__cell--after">
+                              <span className="app-hint">Depois</span>
+                              <br />
+                              {d.after ?? 'Removido'}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </details>
               )}
             </Card>
           </div>

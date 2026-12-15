@@ -7,7 +7,17 @@ import { Link } from '../../router';
 import { Card, EmptyState, PageHeader, fmtDateTime } from '../../ui/kit';
 import { provenanceOf } from './AnaliseTab';
 import { FactActions } from './FactActions';
-import { AI_SEAL, FACT_STATUS_LABEL, SOURCE_HELP, VALIDATION_LABEL, hasVerifiedSource, locateCitedLine, parseViewerQuery, sourceLabel, viewerPath } from './logic';
+import {
+  AI_SEAL,
+  FACT_STATUS_LABEL,
+  SOURCE_HELP,
+  VALIDATION_LABEL,
+  hasVerifiedSource,
+  locateCitedLine,
+  parseViewerQuery,
+  sourceLabel,
+  viewerPath,
+} from './logic';
 
 // ---------- posição na URL (?pagina=N&linha=M): a URL é a fonte única da posição ----------
 
@@ -39,7 +49,13 @@ export function DocumentViewer({ caseId, docId }: { caseId: string; docId: strin
   const c = getCase(state, caseId);
   const doc = state.documents.find((d) => d.id === docId && d.caseId === caseId);
   if (!c || !doc) {
-    return <EmptyState title="Documento não encontrado" hint="O documento não existe ou não pertence a este caso." action={<Link to={`/casos/${caseId}`}>Voltar ao caso</Link>} />;
+    return (
+      <EmptyState
+        title="Documento não encontrado"
+        hint="O documento não existe ou não pertence a este caso."
+        action={<Link to={`/casos/${caseId}`}>Voltar ao caso</Link>}
+      />
+    );
   }
   return <Viewer caseCode={c.code} caseTitle={c.title} doc={doc} />;
 }
@@ -150,7 +166,9 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
               <Icon name="spark" /> {AI_SEAL}
             </span>
             {facts.length === 0 ? (
-              <p className="app-sub">{doc.flaggedHiddenText ? 'Documento não enviado à IA: sem campos sugeridos.' : 'Nenhum campo extraído deste documento.'}</p>
+              <p className="app-sub">
+                {doc.flaggedHiddenText ? 'Documento não enviado à IA: sem campos sugeridos.' : 'Nenhum campo extraído deste documento.'}
+              </p>
             ) : (
               <ul className="doc-list">
                 {facts.map((f) => {
@@ -197,7 +215,8 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
                 </>
               ) : (
                 <p className="doc-warn">
-                  <Icon name="alert" /> Sem página verificada: este valor é uma inferência não verificada e não pode ser conferido como fato. Corrija ou rejeite.
+                  <Icon name="alert" /> Sem página verificada: este valor é uma inferência não verificada e não pode ser conferido como fato. Corrija ou
+                  rejeite.
                 </p>
               )}
               <div className="app-row">
@@ -207,7 +226,10 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
               </div>
               {open.confidence === 'low' && <p className="app-hint">Leitura com baixa confiança. Confira o valor no documento.</p>}
               <FactActions fact={open} hasSource={hasVerifiedSource(doc, open)} />
-              <p className="app-hint">{SOURCE_HELP}</p>
+              <details className="doc-details">
+                <summary>Como funciona a fonte</summary>
+                <p className="app-hint">{SOURCE_HELP}</p>
+              </details>
               <Button variant="secondary" onClick={closeSource}>
                 Fechar fonte
               </Button>

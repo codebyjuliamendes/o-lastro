@@ -22,7 +22,7 @@ import {
   type EmergencyRequest,
 } from './logic';
 
-/** Aviso fixo das telas da plataforma: o operador não vê conteúdo de clientes (doc 09 §11.2). */
+/** Aviso fixo das telas da plataforma: o operador não vê conteúdo de clientes (doc 09 §11.2). Uma linha. */
 function NoContentNote() {
   return <Notice tone="info">Console da plataforma: esta área mostra apenas contagens e saúde. Casos, documentos, campos extraídos e minutas dos escritórios não aparecem aqui.</Notice>;
 }
@@ -41,20 +41,55 @@ function OpsLinks() {
   );
 }
 
+function HowItWorks({ title = 'Como funciona', children }: { title?: string; children: ReactNode }) {
+  return (
+    <details className="ops-how">
+      <summary>{title}</summary>
+      <div>{children}</div>
+    </details>
+  );
+}
+
+function Kpis({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <ul className="ops-kpis" aria-label={label}>
+      {children}
+    </ul>
+  );
+}
+
+function Kpi({ label, value, sub, alert }: { label: string; value: ReactNode; sub?: ReactNode; alert?: boolean }) {
+  return (
+    <li>
+      <div className={['ops-kpi', alert && 'ops-kpi--alert'].filter(Boolean).join(' ')}>
+        <span className="ops-kpi__value">{value}</span>
+        <span className="ops-kpi__label">{label}</span>
+        {sub && <span className="ops-kpi__sub">{sub}</span>}
+      </div>
+    </li>
+  );
+}
+
 // ---------- TLA-OPS-001 ----------
 
 export function TenantConsoleView({ state }: { state: AppState }) {
   const o = tenantOverview(state);
+  const people = o.membersByRole.reduce((n, r) => n + r.count, 0);
   return (
-    <>
+    <div className="ops-page">
       <PageHeader title="Console do escritório" subtitle={`Escritório: ${o.tenantName}`} />
       <NoContentNote />
-      <Card title="Plano e estado">
-        <p>{o.planText}</p>
-        <p className="app-sub">
-          Tipos de caso habilitados: {o.enabledTemplates} de {o.totalTemplates}. <Link to="/plataforma/tipos">Definir tipos habilitados</Link>
-        </p>
-      </Card>
+      <Kpis label="Resumo do escritório">
+        <Kpi label="Pessoas ativas" value={people} />
+        <Kpi label="Casos no total" value={o.totalCases} />
+        <Kpi label="Tipos de caso habilitados" value={`${o.enabledTemplates} de ${o.totalTemplates}`} sub={<Link to="/plataforma/tipos">Definir tipos habilitados</Link>} />
+        <Kpi
+          label="Trilha de auditoria"
+          value={o.auditEvents}
+          sub={o.auditBrokenSeq === null ? <StatusBadge tone="success">Cadeia íntegra</StatusBadge> : <StatusBadge tone="danger">{`Cadeia quebrada no evento ${o.auditBrokenSeq}`}</StatusBadge>}
+          alert={o.auditBrokenSeq !== null}
+        />
+      </Kpis>
       <div className="app-grid">
         <Card title="Pessoas por papel">
           <div className="ops-table-wrap">
@@ -99,15 +134,12 @@ export function TenantConsoleView({ state }: { state: AppState }) {
           </div>
         </Card>
       </div>
-      <Card title="Integridade da trilha de auditoria">
-        <div className="app-row">
-          {o.auditBrokenSeq === null ? <StatusBadge tone="success">Cadeia íntegra</StatusBadge> : <StatusBadge tone="danger">{`Cadeia quebrada no evento ${o.auditBrokenSeq}`}</StatusBadge>}
-          <span>{o.auditEvents} eventos encadeados verificados</span>
-        </div>
-        <p className="app-sub">A verificação recalcula o encadeamento de hashes. O conteúdo dos eventos não é exibido aqui.</p>
-      </Card>
+      <HowItWorks title="Sobre o plano e a trilha">
+        <p>{o.planText}</p>
+        <p>{o.auditEvents} eventos encadeados verificados. A verificação recalcula o encadeamento de hashes. O conteúdo dos eventos não é exibido aqui.</p>
+      </HowItWorks>
       <OpsLinks />
-    </>
+    </div>
   );
 }
 
@@ -139,20 +171,37 @@ export function TemplatesView({
   const empty = selected.length === 0;
   const disabledReason = empty ? 'Habilite ao menos um tipo para salvar.' : !dirty ? 'Nenhuma alteração para salvar.' : undefined;
   return (
-    <>
-      <PageHeader title="Tipos de caso do escritório" subtitle={`A plataforma define quais modelos o escritório pode usar, antes de entregar o acesso. Escritório: ${state.tenant.name}`} />
+    <div className="ops-page">
+      <PageHeader
+        title="Tipos de caso do escritório"
+        subtitle={`Quais modelos o escritório pode usar. Escritório: ${state.tenant.name}`}
+        actions={
+          <div className="ops-headact">
+            <Button onClick={onSave} disabled={empty || !dirty} aria-describedby={disabledReason ? reasonId : undefined}>
+              Salvar tipos habilitados
+            </Button>
+            {disabledReason && (
+              <span id={reasonId} className="app-hint">
+                {disabledReason}
+              </span>
+            )}
+          </div>
+        }
+      />
       <NoContentNote />
+      {error && <Notice tone="danger" live>{error}</Notice>}
+      {savedMessage && <Notice tone="success">{savedMessage}</Notice>}
       {rows.length === 0 ? (
         <EmptyState title="Nenhum modelo cadastrado" hint="Cadastre modelos de caso na administração da plataforma para poder habilitá-los." />
       ) : (
         <Card title="Modelos disponíveis">
+          <Notice tone={empty ? 'warning' : 'info'}>{effectOfSelection(selected.length)}</Notice>
           <div className="ops-table-wrap">
             <table className="app-table">
               <caption className="app-sub">Marque os tipos que o escritório poderá usar</caption>
               <thead>
                 <tr>
                   <th scope="col">Habilitar</th>
-                  <th scope="col">Especialidade</th>
                   <th scope="col">Modelo</th>
                   <th scope="col" className="ops-num">Itens do checklist</th>
                   <th scope="col">Campos esperados</th>
@@ -167,10 +216,13 @@ export function TemplatesView({
                         <span>{selected.includes(r.id) ? 'Habilitado' : 'Não habilitado'}</span>
                       </label>
                     </td>
-                    <td>{r.specialty}</td>
-                    <th scope="row">{r.name}</th>
+                    <th scope="row">
+                      {r.name}
+                      <span className="ops-cell-sub">{r.specialty}</span>
+                    </th>
                     <td className="ops-num">
-                      {r.checklistCount} ({r.requiredCount} obrigatórios)
+                      {r.checklistCount}
+                      <span className="ops-cell-sub">{r.requiredCount} obrigatórios</span>
                     </td>
                     <td>{r.expectedFields.length > 0 ? r.expectedFields.join(', ') : 'Nenhum'}</td>
                   </tr>
@@ -178,24 +230,13 @@ export function TemplatesView({
               </tbody>
             </table>
           </div>
-          <Notice tone={empty ? 'warning' : 'info'}>{effectOfSelection(selected.length)}</Notice>
-          <p className="app-sub">{NO_AI_CLASSIFICATION_NOTE}</p>
-          {error && <Notice tone="danger" live>{error}</Notice>}
-          {savedMessage && <Notice tone="success">{savedMessage}</Notice>}
-          <div className="app-row">
-            <Button onClick={onSave} disabled={empty || !dirty} aria-describedby={disabledReason ? reasonId : undefined}>
-              Salvar tipos habilitados
-            </Button>
-            {disabledReason && (
-              <span id={reasonId} className="app-hint">
-                {disabledReason}
-              </span>
-            )}
-          </div>
+          <HowItWorks>
+            <p>{NO_AI_CLASSIFICATION_NOTE}</p>
+          </HowItWorks>
         </Card>
       )}
       <OpsLinks />
-    </>
+    </div>
   );
 }
 
@@ -256,11 +297,9 @@ export function EmergencyView({
     setJustification('');
   };
   return (
-    <>
-      <PageHeader title="Acesso emergencial auditado" subtitle={`Escritório: ${tenantName}`} />
-      <Notice tone="warning">
-        Pedido excepcional: exige justificativa e tem prazo limitado. O escritório será notificado do pedido e a trilha de auditoria o registra. Nesta demonstração o pedido só é registrado numa lista local: nenhum conteúdo de cliente é exibido.
-      </Notice>
+    <div className="ops-page">
+      <PageHeader title="Acesso emergencial auditado" subtitle={`Pedido excepcional, com prazo limitado. Escritório: ${tenantName}`} />
+      <Notice tone="warning">Pedido excepcional: exige justificativa e tem prazo limitado. O escritório será notificado do pedido e a trilha de auditoria o registra.</Notice>
       <Card title="Novo pedido">
         <Field label="Justificativa (obrigatória)" hint={`Mínimo de ${EMERGENCY_MIN_JUSTIFICATION} caracteres. Não escreva dados de clientes.`} {...(error !== undefined && { error })}>
           {(id) => <textarea id={id} className="app-textarea" value={justification} onChange={(e) => setJustification(e.target.value)} aria-invalid={error ? true : undefined} />}
@@ -280,6 +319,9 @@ export function EmergencyView({
         <div className="app-row">
           <Button onClick={submit}>Registrar pedido de acesso</Button>
         </div>
+        <HowItWorks>
+          <p>Nesta demonstração o pedido só é registrado numa lista local: nenhum conteúdo de cliente é exibido.</p>
+        </HowItWorks>
       </Card>
       <Card title="Pedidos desta sessão">
         {requests.length === 0 ? (
@@ -287,6 +329,7 @@ export function EmergencyView({
         ) : (
           <div className="ops-table-wrap">
             <table className="app-table">
+              <caption className="app-sub">Pedidos de acesso emergencial desta sessão</caption>
               <thead>
                 <tr>
                   <th scope="col">Registrado em</th>
@@ -312,7 +355,7 @@ export function EmergencyView({
         )}
       </Card>
       <OpsLinks />
-    </>
+    </div>
   );
 }
 
@@ -338,8 +381,12 @@ export function Emergency() {
 export function RolloutView({ done, onToggle }: { done: ReadonlySet<string>; onToggle: (id: string) => void }) {
   const p = rolloutProgress(done);
   return (
-    <>
-      <PageHeader title="Checklist de implantação e go-live" subtitle="Roteiro de 14 a 21 dias. O prazo é uma hipótese a medir com os primeiros escritórios." />
+    <div className="ops-page">
+      <PageHeader title="Checklist de implantação e go-live" subtitle="Roteiro de 14 a 21 dias, uma hipótese a medir com os primeiros escritórios." />
+      <Kpis label="Progresso da implantação">
+        <Kpi label="Concluído" value={`${p.percent}%`} sub={`${p.done} de ${p.total} etapas`} />
+        <Kpi label="Faltam" value={p.total - p.done} sub="etapas pendentes" />
+      </Kpis>
       <Card title={`Progresso: ${p.done} de ${p.total} etapas (${p.percent}%)`}>
         <div className="app-meter" role="progressbar" aria-label="Progresso da implantação" aria-valuemin={0} aria-valuemax={100} aria-valuenow={p.percent}>
           <span style={{ width: `${p.percent}%` }} />
@@ -350,7 +397,6 @@ export function RolloutView({ done, onToggle }: { done: ReadonlySet<string>; onT
             <thead>
               <tr>
                 <th scope="col">Concluída</th>
-                <th scope="col">Quando</th>
                 <th scope="col">Etapa</th>
                 <th scope="col">Entregável</th>
                 <th scope="col">Responsável</th>
@@ -365,8 +411,10 @@ export function RolloutView({ done, onToggle }: { done: ReadonlySet<string>; onT
                       <span>{done.has(i.id) ? 'Concluída' : 'Pendente'}</span>
                     </label>
                   </td>
-                  <td>{i.days}</td>
-                  <th scope="row">{i.step}</th>
+                  <th scope="row">
+                    {i.step}
+                    <span className="ops-cell-sub">{i.days}</span>
+                  </th>
                   <td>{i.deliverable}</td>
                   <td>{i.owner}</td>
                 </tr>
@@ -376,7 +424,7 @@ export function RolloutView({ done, onToggle }: { done: ReadonlySet<string>; onT
         </div>
       </Card>
       <OpsLinks />
-    </>
+    </div>
   );
 }
 
@@ -399,29 +447,36 @@ export function Rollout() {
 
 // ---------- TLA-OPS-003 ----------
 
+const HEALTH_ORDER: Record<ReturnType<typeof queueHealth>, number> = { failing: 0, slow: 1, ok: 2 };
+
 export function QueuesView({ tenantName }: { tenantName: string }): ReactNode {
-  const rows = queueRows(tenantName);
+  const rows = [...queueRows(tenantName)].sort((a, b) => HEALTH_ORDER[queueHealth(a)] - HEALTH_ORDER[queueHealth(b)]);
+  const waiting = rows.reduce((n, r) => n + r.waiting, 0);
+  const failed = rows.reduce((n, r) => n + r.failed, 0);
+  const problems = rows.filter((r) => queueHealth(r) !== 'ok').length;
   return (
-    <>
+    <div className="ops-page">
       <PageHeader title="Monitoramento de filas" subtitle="Trabalhos de OCR e de extração por escritório. Estados sintéticos de demonstração." />
       <NoContentNote />
+      <Kpis label="Resumo das filas">
+        <Kpi label="Aguardando" value={waiting} />
+        <Kpi label="Falhas" value={failed} alert={failed > 0} />
+        <Kpi label="Filas com atenção" value={problems} sub={`de ${rows.length} filas`} alert={problems > 0} />
+      </Kpis>
       <Card>
         {rows.length === 0 ? (
           <EmptyState title="Nenhuma fila ativa" hint="Quando houver documentos em processamento, as filas aparecem aqui." />
         ) : (
-          <div className="ops-table-wrap">
+          <div className="ops-table-wrap" tabIndex={0} role="region" aria-label="Tabela de filas, role para ver todas as colunas">
             <table className="app-table">
-              <caption className="app-sub">Contagens por escritório e fila (sem nomes de documentos nem de partes)</caption>
+              <caption className="app-sub">Contagens por escritório e fila (sem nomes de documentos nem de partes), das que mais precisam de atenção para as normais</caption>
               <thead>
                 <tr>
-                  <th scope="col">Escritório</th>
                   <th scope="col">Fila</th>
-                  <th scope="col" className="ops-num">Aguardando</th>
-                  <th scope="col" className="ops-num">Em execução</th>
-                  <th scope="col" className="ops-num">Falhas</th>
-                  <th scope="col" className="ops-num">Fila de erros</th>
-                  <th scope="col" className="ops-num">Espera mais antiga (min)</th>
                   <th scope="col">Estado</th>
+                  <th scope="col" className="ops-num">Aguardando</th>
+                  <th scope="col" className="ops-num">Falhas</th>
+                  <th scope="col" className="ops-num">Espera mais antiga (min)</th>
                 </tr>
               </thead>
               <tbody>
@@ -429,16 +484,22 @@ export function QueuesView({ tenantName }: { tenantName: string }): ReactNode {
                   const h = queueHealth(r);
                   return (
                     <tr key={`${r.tenant}-${r.queue}`}>
-                      <th scope="row">{r.tenant}</th>
-                      <td>{r.queue}</td>
-                      <td className="ops-num">{r.waiting}</td>
-                      <td className="ops-num">{r.running}</td>
-                      <td className="ops-num">{r.failed}</td>
-                      <td className="ops-num">{r.deadLetter}</td>
-                      <td className="ops-num">{r.oldestWaitMinutes}</td>
+                      <th scope="row">
+                        {r.queue}
+                        <span className="ops-cell-sub">{r.tenant}</span>
+                      </th>
                       <td>
                         <StatusBadge tone={h === 'ok' ? 'success' : h === 'slow' ? 'warning' : 'danger'}>{QUEUE_HEALTH_LABEL[h]}</StatusBadge>
                       </td>
+                      <td className="ops-num">
+                        {r.waiting}
+                        <span className="ops-cell-sub">{r.running} em execução</span>
+                      </td>
+                      <td className="ops-num">
+                        {r.failed}
+                        <span className="ops-cell-sub">{r.deadLetter} na fila de erros</span>
+                      </td>
+                      <td className="ops-num">{r.oldestWaitMinutes}</td>
                     </tr>
                   );
                 })}
@@ -448,7 +509,7 @@ export function QueuesView({ tenantName }: { tenantName: string }): ReactNode {
         )}
       </Card>
       <OpsLinks />
-    </>
+    </div>
   );
 }
 

@@ -44,7 +44,6 @@ export function DiffLegend() {
       <span>
         <del className="mod-del">− texto removido</del>
       </span>
-      <span>Cada bloco traz também o rótulo por escrito (Alterado, Incluído, Removido).</span>
     </p>
   );
 }
@@ -74,7 +73,7 @@ export function DiffPanel({ diffs, beforeLabel, afterLabel }: { diffs: BlockDiff
         return (
           <article key={`${d.heading}-${i}`} className="mod-diff__block" aria-label={`${d.heading}: ${BLOCK_LABEL[d.kind]}`}>
             <div className="mod-diff__head">
-              <h3 className="app-h2">{d.heading}</h3>
+              <h2 className="app-h2">{d.heading}</h2>
               <StatusBadge tone={TONE[d.kind]}>
                 {BLOCK_SIGN[d.kind]} {BLOCK_LABEL[d.kind]}
               </StatusBadge>
