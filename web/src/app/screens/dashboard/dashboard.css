@@ -8,3 +8,4 @@
 .db-alert { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
 .db-cols { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
 .db-num { font-variant-numeric: tabular-nums; text-align: right; }
+.db-list li.db-alert { flex-direction: row; align-items: baseline; justify-content: space-between; }

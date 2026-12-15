@@ -171,3 +171,64 @@ body { font: 400 14px/22px var(--font-sans); -webkit-font-smoothing: antialiased
 .app-navgroup--flat .app-navgroup__title { margin: 0 var(--space-3) var(--space-1); }
 .app-content--settings { max-width: 1040px; margin: 0; }
 @media (max-width: 960px) { .app-content--settings { margin: 0 auto; } }
+
+/* ===== Clima Miisy DEV (15/12/2026): barra superior azul-marinho, abas em pílula, cartões bem arredondados. Só tokens. ===== */
+.app-shell { display: flex; flex-direction: column; grid-template-columns: none; min-height: 100vh; }
+.app-top { --top-fg: var(--primary-foreground); background: var(--primary); color: var(--top-fg); border-bottom: 0; padding: var(--space-3) var(--space-6); gap: var(--space-5); justify-content: flex-start; min-height: 68px; }
+[data-theme="dark"] .app-top { --top-fg: var(--foreground); background: var(--card); border-bottom: 1px solid var(--separator); }
+.app-top .app-brand { border: 0; padding: 0; text-decoration: none; color: var(--top-fg); flex: none; }
+.app-top .app-brand__mark { background: var(--top-fg); color: var(--primary); }
+[data-theme="dark"] .app-top .app-brand__mark { color: var(--card); }
+.app-top .app-brand__text strong { font: 800 18px/22px var(--font-sans); letter-spacing: -.01em; }
+.app-top__title { margin: 0; font: 600 15px/20px var(--font-sans); opacity: .9; }
+.app-top__right { margin-left: auto; display: flex; align-items: center; gap: var(--space-3); }
+.app-topnav { flex: 1 1 auto; min-width: 0; }
+.app-topnav__list { list-style: none; margin: 0; padding: 0; display: flex; align-items: center; gap: var(--space-1); flex-wrap: wrap; }
+.app-pill { display: inline-flex; align-items: center; gap: var(--space-1); min-height: 44px; padding: 0 var(--space-4); border: 0; border-radius: 999px; background: transparent; color: var(--top-fg); font: 600 14px/20px var(--font-sans); text-decoration: none; cursor: pointer; }
+.app-pill:hover { background: color-mix(in srgb, var(--top-fg) 14%, transparent); }
+.app-pill[aria-current="page"], .app-pill[data-active] { background: var(--card); color: var(--primary); }
+[data-theme="dark"] .app-pill[aria-current="page"], [data-theme="dark"] .app-pill[data-active] { background: var(--primary); color: var(--primary-foreground); }
+.app-top a:focus-visible, .app-top button:focus-visible { outline: 2px solid var(--top-fg); outline-offset: 2px; }
+.app-drop { position: relative; }
+.app-drop__panel { position: absolute; left: 0; top: calc(100% + var(--space-2)); min-width: 240px; list-style: none; margin: 0; padding: var(--space-2); background: var(--card); color: var(--foreground); border: 1px solid var(--separator); border-radius: var(--radius-xl); box-shadow: 0 12px 32px color-mix(in srgb, var(--foreground) 18%, transparent); z-index: 30; }
+.app-drop__panel .app-menuitem { min-height: 44px; }
+.app-top .app-newcase { margin: 0; padding: 0 var(--space-4); border-radius: 999px; background: var(--accent-brand, #38bdf8); color: #04223f; min-height: 44px; font-weight: 700; }
+.app-top .app-demo { background: color-mix(in srgb, var(--top-fg) 16%, transparent); color: var(--top-fg); }
+.app-top .app-user__btn { color: var(--top-fg); border-color: color-mix(in srgb, var(--top-fg) 35%, transparent); }
+.app-top .app-user__btn:hover { background: color-mix(in srgb, var(--top-fg) 14%, transparent); }
+.app-top .app-user__who span { color: color-mix(in srgb, var(--top-fg) 75%, transparent); }
+.app-top .app-avatar { background: var(--top-fg); color: var(--primary); }
+.app-top .app-menubtn { color: var(--top-fg); border-color: color-mix(in srgb, var(--top-fg) 40%, transparent); border-radius: 999px; }
+.app-body { display: flex; align-items: flex-start; gap: var(--space-6); flex: 1; min-width: 0; padding: 0; }
+.app-body > .app-main { flex: 1; min-width: 0; }
+.app-side { position: sticky; top: 80px; height: auto; max-height: calc(100vh - 96px); width: 280px; flex: none; margin: var(--space-6) 0 var(--space-6) var(--space-6); border-radius: var(--radius-xl); background: var(--card); color: var(--foreground); --side-bg: var(--card); --side-fg: var(--foreground); border: 1px solid var(--separator); padding: var(--space-4) var(--space-3); box-shadow: 0 1px 2px color-mix(in srgb, var(--foreground) 6%, transparent); }
+.app-side .app-navlink[aria-current="page"] { background: var(--primary-subtle, var(--accent)); color: var(--primary); }
+.app-side .app-navlink[aria-current="page"]::before { left: -12px; background: var(--primary); }
+.app-side .app-navgroup__title { color: var(--muted-foreground); opacity: 1; }
+.app-content { padding-top: var(--space-6); }
+.app-card { border-radius: 24px; box-shadow: 0 2px 8px color-mix(in srgb, var(--foreground) 5%, transparent); border-color: transparent; }
+.app-h1 { font-weight: 800; letter-spacing: -.02em; color: var(--primary); }
+[data-theme="dark"] .app-h1 { color: var(--foreground); }
+.app-table { border-radius: 24px; border-color: transparent; }
+.app-btn, button.app-btn { border-radius: 999px; }
+.app-content--settings { margin: 0; max-width: 1040px; }
+@media (max-width: 960px) {
+  .app-top { flex-wrap: wrap; padding: var(--space-2) var(--space-3); gap: var(--space-2); }
+  .app-topnav { display: none; order: 3; flex-basis: 100%; }
+  .app-topnav--open { display: block; }
+  .app-topnav__list { flex-direction: column; align-items: stretch; }
+  .app-pill { width: 100%; justify-content: space-between; }
+  .app-drop__panel { position: static; box-shadow: none; margin-top: var(--space-1); }
+  .app-top .app-demo, .app-top .app-newcase span { display: none; }
+  .app-body { flex-direction: column; gap: 0; }
+  .app-side { position: static; width: auto; max-height: none; margin: var(--space-3); }
+  .app-content--settings { margin: 0 auto; }
+}
+
+.app-pill, .app-top .app-newcase, .app-demo { white-space: nowrap; }
+.app-topnav__list { flex-wrap: nowrap; }
+.app-drop__panel ul { list-style: none; margin: 0; padding: 0; }
+.app-drop__title { margin: var(--space-2) var(--space-3) var(--space-1); font: 700 11px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
+.app-drop__panel section + section { border-top: 1px solid var(--separator); margin-top: var(--space-1); padding-top: var(--space-1); }
+@media (max-width: 960px) { .app-topnav__list { flex-wrap: wrap; } }
+[data-theme="dark"] .app-top .app-avatar { color: var(--card); }

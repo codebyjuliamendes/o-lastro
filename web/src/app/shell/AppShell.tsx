@@ -81,8 +81,16 @@ export function AppShell() {
     () => ROUTES.filter((x) => x.nav && x.roles.includes(me.role) && SETTINGS_GROUPS.includes(x.nav.group)).sort((a, b) => SETTINGS_GROUPS.indexOf(a.nav!.group) - SETTINGS_GROUPS.indexOf(b.nav!.group) || (a.nav!.order ?? 0) - (b.nav!.order ?? 0)),
     [me.role],
   );
+  const menus = useMemo(() => {
+    const [first, ...rest] = groups;
+    const out: { name: string; sections: { title: string; items: (typeof groups)[number]['items'] }[] }[] = [];
+    if (first) out.push({ name: first.name, sections: [{ title: first.name, items: first.items }] });
+    if (rest.length > 0) out.push({ name: 'Mais', sections: rest.map((g) => ({ title: g.name, items: g.items })) });
+    return out;
+  }, [groups]);
   const canNewCase = ROUTES.some((r) => r.path === '/casos/novo' && r.roles.includes(me.role));
-  const [toggled, setToggled] = useState<Record<string, boolean>>({});
+  const [openGroup, setOpenGroup] = useState<string | null>(null);
+  const navRef = useRef<HTMLElement>(null);
 
   const hit = resolve(ROUTES, path);
   useEffect(() => {
@@ -101,21 +109,29 @@ export function AppShell() {
   useEffect(() => {
     setNavOpen(false);
     setUserOpen(false);
+    setOpenGroup(null);
   }, [path]);
   useEffect(() => {
     if (hit && !allowed) navigate(homeFor(me.role, ROUTES));
   }, [hit, allowed, me.role]);
   useEffect(() => {
-    if (!userOpen) return;
-    const onDown = (e: MouseEvent) => !userRef.current?.contains(e.target as Node) && setUserOpen(false);
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setUserOpen(false);
+    if (!userOpen && !openGroup) return;
+    const onDown = (e: MouseEvent) => {
+      if (!userRef.current?.contains(e.target as Node)) setUserOpen(false);
+      if (!navRef.current?.contains(e.target as Node)) setOpenGroup(null);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setUserOpen(false);
+      setOpenGroup(null);
+    };
     document.addEventListener('mousedown', onDown);
     document.addEventListener('keydown', onKey);
     return () => {
       document.removeEventListener('mousedown', onDown);
       document.removeEventListener('keydown', onKey);
     };
-  }, [userOpen]);
+  }, [userOpen, openGroup]);
 
   const enter = (id: string) => {
     switchUser(id);
@@ -161,201 +177,206 @@ export function AppShell() {
       <a className="app-skip" href="#conteudo">
         Ir para o conteúdo
       </a>
-      <aside className="app-side" aria-label="Navegação principal">
-        <div className="app-brand">
-          <span className="app-brand__mark" aria-hidden="true">
-            L
-          </span>
-          <div className="app-brand__text">
-            <strong>Lastro</strong>
-            <span>{state.tenant.name}</span>
+      <header className="app-top">
+          <Link to={homeFor(me.role, ROUTES)} className="app-brand" aria-label="Lastro, ir para o início">
+            <span className="app-brand__mark" aria-hidden="true">
+              L
+            </span>
+            <span className="app-brand__text">
+              <strong>Lastro</strong>
+            </span>
+          </Link>
+          {settingsMode ? (
+            <p className="app-top__title">Configurações</p>
+          ) : (
+            <nav id="app-nav" className={navOpen ? 'app-topnav app-topnav--open' : 'app-topnav'} aria-label="Navegação principal" ref={navRef}>
+              <ul className="app-topnav__list">
+                {primary.map((it) => (
+                  <li key={it.route.path}>
+                    <Link to={it.route.path} aria-current={isActive(it.route.path) ? 'page' : undefined} className="app-pill">
+                      {it.label}
+                    </Link>
+                  </li>
+                ))}
+                {menus.map((m) => {
+                  const hasActive = m.sections.some((s) => s.items.some((it) => isActive(it.route.path)));
+                  const open = openGroup === m.name;
+                  return (
+                    <li key={m.name} className="app-drop">
+                      <button type="button" className="app-pill" data-active={hasActive || undefined} aria-expanded={open} aria-haspopup="true" onClick={() => setOpenGroup(open ? null : m.name)}>
+                        {m.name}
+                        <Icon name="chevron" size={14} />
+                      </button>
+                      {open && (
+                        <div className="app-drop__panel">
+                          {m.sections.map((s) => (
+                            <section key={s.title}>
+                              {m.sections.length > 1 && <p className="app-drop__title">{s.title}</p>}
+                              <ul>
+                                {s.items.map((it) => (
+                                  <li key={it.route.path}>
+                                    <Link to={it.route.path} aria-current={isActive(it.route.path) ? 'page' : undefined} className="app-menuitem">
+                                      <Icon name={it.icon} />
+                                      <span>{it.label}</span>
+                                    </Link>
+                                  </li>
+                                ))}
+                              </ul>
+                            </section>
+                          ))}
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+          )}
+          <div className="app-top__right">
+            {canNewCase && !settingsMode && (
+              <Link to="/casos/novo" className="app-newcase" aria-label="Novo caso" aria-current={path === '/casos/novo' ? 'page' : undefined}>
+                <Icon name="plus" size={16} />
+                <span>Novo caso</span>
+              </Link>
+            )}
+            <p className="app-demo" role="note">
+              <span className="app-demo__dot" aria-hidden="true" />
+              Dados sintéticos
+            </p>
+            {!settingsMode && (
+              <button type="button" className="app-menubtn" aria-expanded={navOpen} aria-controls="app-nav" onClick={() => setNavOpen((v) => !v)}>
+                {navOpen ? 'Fechar' : 'Menu'}
+              </button>
+            )}
+            <div className="app-user" ref={userRef}>
+              <button type="button" className="app-user__btn" aria-label={`Perfil e configurações: ${me.name}, ${ROLE_LABEL[me.role]}`} aria-expanded={userOpen} aria-controls="app-user-panel" onClick={() => setUserOpen((v) => !v)}>
+                <span className="app-avatar" aria-hidden="true">
+                  {initials(me.name)}
+                </span>
+                <span className="app-user__who">
+                  <strong>{me.name}</strong>
+                  <span>{ROLE_LABEL[me.role]}</span>
+                </span>
+                <Icon name="chevron" size={16} />
+              </button>
+              {userOpen && (
+                <div id="app-user-panel" className="app-user__panel" role="group" aria-label="Perfil e preferências">
+                  <div className="app-user__head">
+                    <span className="app-avatar app-avatar--lg" aria-hidden="true">
+                      {initials(me.name)}
+                    </span>
+                    <div>
+                      <strong>{me.name}</strong>
+                      <p className="app-sub">{ROLE_LABEL[me.role]}</p>
+                    </div>
+                  </div>
+                  {settings.length > 0 && (
+                    <div className="app-user__sec">
+                      <Link to={settings[0]!.path} className="app-menuitem" aria-current={settingsMode ? 'page' : undefined}>
+                        <Icon name="list" />
+                        <span>Configurações</span>
+                      </Link>
+                    </div>
+                  )}
+                  <div className="app-user__sec">
+                    <label className="app-field">
+                      <span className="app-label">Tema</span>
+                      <select className="app-select" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
+                        {(Object.keys(THEME_LABEL) as Theme[]).map((k) => (
+                          <option key={k} value={k}>
+                            {THEME_LABEL[k]}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                  <details className="app-user__demo">
+                    <summary>Ferramentas da demonstração</summary>
+                    <label className="app-field">
+                      <span className="app-label">Entrar como</span>
+                      <select className="app-select" value={me.id} onChange={(e) => switchUser(e.target.value)}>
+                        {state.members
+                          .filter((m) => m.active)
+                          .map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.name} ({ROLE_LABEL[m.role]})
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                    <p className="app-hint">Regras que valem aqui como no produto: a IA sugere e pessoas decidem; sem página citada não é fato; só a última versão aprovada é exportada.</p>
+                    <button
+                      type="button"
+                      className="app-linkbtn"
+                      onClick={() => {
+                        if (window.confirm('Restaurar a demonstração apaga as alterações feitas aqui. Continuar?')) {
+                          reset();
+                          resetAllSlices();
+                          setUserOpen(false);
+                          navigate(homeFor('adv', ROUTES));
+                        }
+                      }}
+                    >
+                      Restaurar demonstração
+                    </button>
+                  </details>
+                  <button
+                    type="button"
+                    className="app-menuitem app-menuitem--out"
+                    onClick={() => {
+                      setUserOpen(false);
+                      setSignedOut(true);
+                    }}
+                  >
+                    <Icon name="external" />
+                    <span>Sair</span>
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
-          <button type="button" className="app-menubtn" aria-expanded={navOpen} aria-controls="app-nav" onClick={() => setNavOpen((v) => !v)}>
-            {navOpen ? 'Fechar' : 'Menu'}
-          </button>
-        </div>
-        {settingsMode ? (
-          <nav id="app-nav" className={navOpen ? 'app-nav--open' : undefined} aria-label="Configurações">
+      </header>
+      <div className="app-body">
+        {settingsMode && (
+          <aside className="app-side" aria-label="Configurações">
             <Link to={homeFor(me.role, ROUTES)} className="app-back">
               <Icon name="back" />
               <span>Voltar ao trabalho</span>
             </Link>
-            <h2 className="app-side__title">Configurações</h2>
-            {SETTINGS_GROUPS.map((g) => {
-              const items = settings.filter((r) => r.nav!.group === g);
-              if (items.length === 0) return null;
-              return (
-                <div key={g} className="app-navgroup app-navgroup--flat">
-                  <p className="app-navgroup__title">{g === 'Administração' ? 'Escritório' : g}</p>
-                  <ul>
-                    {items.map((r) => (
-                      <li key={r.path}>
-                        <Link to={r.path} aria-current={path === r.path || (r.path !== '/privacidade' && path.startsWith(`${r.path}/`)) ? 'page' : undefined} className="app-navlink">
-                          <Icon name={iconFor(r.path, r.nav!.group)} />
-                          <span>{r.nav!.label}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              );
-            })}
-          </nav>
-        ) : (
-        <nav id="app-nav" className={navOpen ? 'app-nav--open' : undefined}>
-          {canNewCase && (
-            <Link to="/casos/novo" className="app-newcase" aria-current={path === '/casos/novo' ? 'page' : undefined}>
-              <Icon name="plus" />
-              <span>Novo caso</span>
-            </Link>
-          )}
-          {primary.length > 0 && (
-            <ul className="app-primary">
-              {primary.map((it) => (
-                <li key={it.route.path}>
-                  <Link to={it.route.path} aria-current={isActive(it.route.path) ? 'page' : undefined} className="app-navlink">
-                    <Icon name={it.icon} />
-                    <span>{it.label}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-          {groups.map((g, gi) => {
-            const hasActive = g.items.some((it) => isActive(it.route.path));
-            const open = toggled[g.name] ?? (hasActive || (primary.length === 0 && gi === 0));
-            const id = `app-grp-${gi}`;
-            return (
-              <div key={g.name} className="app-navgroup">
-                <button type="button" className="app-navgroup__btn" aria-expanded={open} aria-controls={id} onClick={() => setToggled((s) => ({ ...s, [g.name]: !open }))}>
-                  <span>{g.name}</span>
-                  <span className="app-navgroup__meta">
-                    {!open && <span className="app-navgroup__count">{g.items.length}</span>}
-                    <span className={open ? 'app-chev app-chev--open' : 'app-chev'}>
-                      <Icon name="chevron" size={16} />
-                    </span>
-                  </span>
-                </button>
-                {open && (
-                  <ul id={id}>
-                    {g.items.map((it) => (
-                      <li key={it.route.path}>
-                        <Link to={it.route.path} aria-current={isActive(it.route.path) ? 'page' : undefined} className="app-navlink">
-                          <Icon name={it.icon} />
-                          <span>{it.label}</span>
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            );
-          })}
-        </nav>
-        )}
-      </aside>
-      <div className="app-main">
-        <header className="app-top">
-          <p className="app-demo" role="note">
-            <span className="app-demo__dot" aria-hidden="true" />
-            Demonstração com dados sintéticos
-          </p>
-          <div className="app-user" ref={userRef}>
-            <button type="button" className="app-user__btn" aria-expanded={userOpen} aria-controls="app-user-panel" onClick={() => setUserOpen((v) => !v)}>
-              <span className="app-avatar" aria-hidden="true">
-                {initials(me.name)}
-              </span>
-              <span className="app-user__who">
-                <strong>{me.name}</strong>
-                <span>{ROLE_LABEL[me.role]}</span>
-              </span>
-              <Icon name="chevron" size={16} />
-            </button>
-            {userOpen && (
-              <div id="app-user-panel" className="app-user__panel" role="group" aria-label="Perfil e preferências">
-                <div className="app-user__head">
-                  <span className="app-avatar app-avatar--lg" aria-hidden="true">
-                    {initials(me.name)}
-                  </span>
-                  <div>
-                    <strong>{me.name}</strong>
-                    <p className="app-sub">{ROLE_LABEL[me.role]}</p>
-                  </div>
-                </div>
-                {settings.length > 0 && (
-                  <div className="app-user__sec">
-                    <Link to={settings[0]!.path} className="app-menuitem" aria-current={settingsMode ? 'page' : undefined}>
-                      <Icon name="list" />
-                      <span>Configurações</span>
-                    </Link>
-                  </div>
-                )}
-                <div className="app-user__sec">
-                  <label className="app-field">
-                    <span className="app-label">Tema</span>
-                    <select className="app-select" value={theme} onChange={(e) => setTheme(e.target.value as Theme)}>
-                      {(Object.keys(THEME_LABEL) as Theme[]).map((k) => (
-                        <option key={k} value={k}>
-                          {THEME_LABEL[k]}
-                        </option>
+            <nav aria-label="Configurações">
+              {SETTINGS_GROUPS.map((g) => {
+                const items = settings.filter((r) => r.nav!.group === g);
+                if (items.length === 0) return null;
+                return (
+                  <div key={g} className="app-navgroup app-navgroup--flat">
+                    <p className="app-navgroup__title">{g === 'Administração' ? 'Escritório' : g}</p>
+                    <ul>
+                      {items.map((r) => (
+                        <li key={r.path}>
+                          <Link to={r.path} aria-current={path === r.path || (r.path !== '/privacidade' && path.startsWith(`${r.path}/`)) ? 'page' : undefined} className="app-navlink">
+                            <Icon name={iconFor(r.path, r.nav!.group)} />
+                            <span>{r.nav!.label}</span>
+                          </Link>
+                        </li>
                       ))}
-                    </select>
-                  </label>
-                </div>
-                <details className="app-user__demo">
-                  <summary>Ferramentas da demonstração</summary>
-                  <label className="app-field">
-                    <span className="app-label">Entrar como</span>
-                    <select className="app-select" value={me.id} onChange={(e) => switchUser(e.target.value)}>
-                      {state.members
-                        .filter((m) => m.active)
-                        .map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.name} ({ROLE_LABEL[m.role]})
-                          </option>
-                        ))}
-                    </select>
-                  </label>
-                  <p className="app-hint">Regras que valem aqui como no produto: a IA sugere e pessoas decidem; sem página citada não é fato; só a última versão aprovada é exportada.</p>
-                  <button
-                    type="button"
-                    className="app-linkbtn"
-                    onClick={() => {
-                      if (window.confirm('Restaurar a demonstração apaga as alterações feitas aqui. Continuar?')) {
-                        reset();
-                        resetAllSlices();
-                        setUserOpen(false);
-                        navigate(homeFor('adv', ROUTES));
-                      }
-                    }}
-                  >
-                    Restaurar demonstração
-                  </button>
-                </details>
-                <button
-                  type="button"
-                  className="app-menuitem app-menuitem--out"
-                  onClick={() => {
-                    setUserOpen(false);
-                    setSignedOut(true);
-                  }}
-                >
-                  <Icon name="external" />
-                  <span>Sair</span>
-                </button>
-              </div>
+                    </ul>
+                  </div>
+                );
+              })}
+            </nav>
+          </aside>
+        )}
+        <div className="app-main">
+          <main id="conteudo" className={settingsMode ? 'app-content app-content--settings' : 'app-content'} tabIndex={-1}>
+            {!hit ? (
+              <EmptyState title="Página não encontrada" hint="O endereço não existe nesta demonstração." action={<Link to={homeFor(me.role, ROUTES)}>Voltar ao início</Link>} />
+            ) : !allowed ? (
+              <EmptyState title="Seu perfil não acessa esta tela" hint={`Você está como ${ROLE_LABEL[me.role]}. Troque o perfil no menu do canto superior para ver outra visão.`} action={<Link to={homeFor(me.role, ROUTES)}>Ir para o início do meu perfil</Link>} />
+            ) : (
+              hit.route.render(hit.params)
             )}
-          </div>
-        </header>
-        <main id="conteudo" className={settingsMode ? 'app-content app-content--settings' : 'app-content'} tabIndex={-1}>
-          {!hit ? (
-            <EmptyState title="Página não encontrada" hint="O endereço não existe nesta demonstração." action={<Link to={homeFor(me.role, ROUTES)}>Voltar ao início</Link>} />
-          ) : !allowed ? (
-            <EmptyState title="Seu perfil não acessa esta tela" hint={`Você está como ${ROLE_LABEL[me.role]}. Troque o perfil no menu do canto superior para ver outra visão.`} action={<Link to={homeFor(me.role, ROUTES)}>Ir para o início do meu perfil</Link>} />
-          ) : (
-            hit.route.render(hit.params)
-          )}
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );
