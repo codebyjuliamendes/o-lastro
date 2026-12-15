@@ -14,7 +14,7 @@ import type { Role } from '../src/app/domain/types';
 const seed = buildSeed();
 const caso = seed.cases[0]!;
 const doc = seed.documents.find((d) => d.caseId === caso.id)!;
-const PARAMS: Record<string, string> = { id: caso.id, caseId: caso.id, docId: doc.id };
+const PARAMS: Record<string, string> = { id: caso.id, caseId: caso.id, docId: doc.id, draftId: seed.drafts[0]!.id, id_: caso.id };
 
 function fill(path: string): { params: Record<string, string>; url: string } {
   const params: Record<string, string> = {};

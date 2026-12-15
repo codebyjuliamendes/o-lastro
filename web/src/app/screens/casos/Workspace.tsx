@@ -5,6 +5,8 @@ import { Link, navigate } from '../../router';
 import { EmptyState, Notice, Tabs } from '../../ui/kit';
 import { AnaliseTab, DocumentosTab } from '../documentos/tabs';
 import { MinutasTab } from '../dossie/tabs';
+import { CommunicationTab } from '../comunicacao/CommunicationTab';
+import { ReviewerPanel } from '../revisor/ReviewerPanel';
 import { PrepMeter } from './CaseTable';
 import { HistoricoTab } from './HistoricoTab';
 import { PrazosTab } from './PrazosTab';
@@ -14,7 +16,7 @@ import { useHashQuery } from './hooks';
 import { STAGE_LABEL, STAGE_TONE } from './logic';
 import './casos.css';
 
-export const TAB_IDS = ['visao', 'solicitacoes', 'documentos', 'analise', 'dossie', 'prazos', 'historico'] as const;
+export const TAB_IDS = ['visao', 'solicitacoes', 'documentos', 'analise', 'dossie', 'comunicacao', 'prazos', 'historico'] as const;
 export type TabId = (typeof TAB_IDS)[number];
 export const isTabId = (v: string | null): v is TabId => v !== null && (TAB_IDS as readonly string[]).includes(v);
 
@@ -41,6 +43,7 @@ export function Workspace({ caseId }: { caseId: string }) {
     { id: 'documentos', label: 'Documentos' },
     { id: 'analise', label: 'Análise' },
     { id: 'dossie', label: 'Dossiê' },
+    { id: 'comunicacao', label: 'Comunicação' },
     { id: 'prazos', label: 'Prazos', ...(candidates > 0 ? { badge: candidates } : {}) },
     { id: 'historico', label: 'Histórico' },
   ];
@@ -97,7 +100,15 @@ export function Workspace({ caseId }: { caseId: string }) {
         {tab === 'solicitacoes' && <SolicitacoesTab caseId={caseId} />}
         {tab === 'documentos' && <DocumentosTab caseId={caseId} />}
         {tab === 'analise' && <AnaliseTab caseId={caseId} />}
-        {tab === 'dossie' && <MinutasTab caseId={caseId} />}
+        {tab === 'dossie' && (
+          <>
+            <MinutasTab caseId={caseId} />
+            {state.drafts.filter((d) => d.caseId === caseId && (d.status === 'draft' || d.status === 'in_review')).map((d) => (
+              <ReviewerPanel key={d.id} draftId={d.id} />
+            ))}
+          </>
+        )}
+        {tab === 'comunicacao' && <CommunicationTab caseId={caseId} />}
         {tab === 'prazos' && <PrazosTab caseId={caseId} />}
         {tab === 'historico' && <HistoricoTab caseId={caseId} />}
       </div>
