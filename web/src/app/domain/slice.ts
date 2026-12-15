@@ -7,11 +7,18 @@ import { appendAudit } from './rules';
  * não colidirem em types.ts/rules.ts. Persistência própria (localStorage) e hook de leitura. Dados SINTÉTICOS.
  * Regras da área vivem em funções puras `(slice, input) => Result`; a trilha (RI-5) é gravada pelo AppState via `auditVia`.
  */
+const REGISTRY = new Set<{ reset: () => void }>();
+/** Restaura TODAS as áreas com estado próprio (usado por "Restaurar demonstração"). */
+export function resetAllSlices(): void {
+  REGISTRY.forEach((s) => s.reset());
+}
+
 export class SliceStore<T> {
   private state: T;
   private listeners = new Set<() => void>();
   constructor(private readonly key: string, private readonly seed: () => T, private readonly persist = true) {
     this.state = this.load();
+    REGISTRY.add(this);
   }
   private load(): T {
     try {

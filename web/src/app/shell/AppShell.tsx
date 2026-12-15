@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useApp } from '../domain/store';
+import { resetAllSlices } from '../domain/slice';
 import { Link, resolve, usePath, navigate, type RouteDef } from '../router';
 import { ROUTES } from '../screens/routes';
 import type { Role } from '../domain/types';
@@ -41,6 +42,11 @@ export function AppShell() {
   }, [hit, state.tenant.name]);
 
   const allowed = hit?.route.roles.includes(me.role) ?? false;
+  const [navOpen, setNavOpen] = useState(false);
+  useEffect(() => setNavOpen(false), [path]);
+  useEffect(() => {
+    if (hit && !allowed) navigate(homeFor(me.role, ROUTES));
+  }, [hit, allowed, me.role]);
 
   return (
     <div className="app-shell">
@@ -51,8 +57,11 @@ export function AppShell() {
         <div className="app-brand">
           <strong>Lastro</strong>
           <span className="app-sub">{state.tenant.name}</span>
+          <button type="button" className="app-menubtn" aria-expanded={navOpen} aria-controls="app-nav" onClick={() => setNavOpen((v) => !v)}>
+            {navOpen ? 'Fechar menu' : 'Menu'}
+          </button>
         </div>
-        <nav>
+        <nav id="app-nav" className={navOpen ? 'app-nav--open' : undefined}>
           {nav.map(([group, items]) => (
             <div key={group} className="app-navgroup">
               <p className="app-navgroup__title">{group}</p>
@@ -70,10 +79,10 @@ export function AppShell() {
         </nav>
       </aside>
       <div className="app-main">
-        <div className="app-demo" role="note">
-          Demonstração: dados sintéticos, sem servidor. As regras (a IA não aprova, sem página não é fato, só a última versão aprovada é exportada) valem aqui como no produto.
-        </div>
         <header className="app-top">
+          <p className="app-demo" role="note">
+            Demonstração: dados sintéticos, sem servidor. As regras (a IA não aprova, sem página não é fato, só a última versão aprovada é exportada) valem aqui como no produto.
+          </p>
           <label className="app-inline">
             <span className="app-label">Entrar como</span>
             <select className="app-select" value={me.id} onChange={(e) => switchUser(e.target.value)}>
@@ -96,7 +105,7 @@ export function AppShell() {
               ))}
             </select>
           </label>
-          <button type="button" className="app-linkbtn" onClick={() => window.confirm('Restaurar a demonstração apaga as alterações feitas aqui. Continuar?') && reset()}>
+          <button type="button" className="app-linkbtn" onClick={() => { if (window.confirm('Restaurar a demonstração apaga as alterações feitas aqui. Continuar?')) { reset(); resetAllSlices(); navigate(homeFor('adv', ROUTES)); } }}>
             Restaurar demonstração
           </button>
         </header>
@@ -104,7 +113,7 @@ export function AppShell() {
           {!hit ? (
             <EmptyState title="Página não encontrada" hint="O endereço não existe nesta demonstração." action={<Link to={homeFor(me.role, ROUTES)}>Voltar ao início</Link>} />
           ) : !allowed ? (
-            <EmptyState title="Seu perfil não acessa esta tela" hint={`Você está como ${ROLE_LABEL[me.role]}. Troque o perfil em "Entrar como" para ver outra visão.`} />
+            <EmptyState title="Seu perfil não acessa esta tela" hint={`Você está como ${ROLE_LABEL[me.role]}. Troque o perfil em "Entrar como" para ver outra visão.`} action={<Link to={homeFor(me.role, ROUTES)}>Ir para o início do meu perfil</Link>} />
           ) : (
             hit.route.render(hit.params)
           )}

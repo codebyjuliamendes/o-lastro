@@ -1,3 +1,4 @@
+.app-menubtn { display: none; background: var(--card); color: var(--foreground); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 0 var(--space-3); font: inherit; cursor: pointer; }
 /* Área da equipe. Só tokens (styles/tokens.css). Desktop-first, densidade confortável; alvos >= 32px. */
 *, *::before, *::after { box-sizing: border-box; }
 body { margin: 0; background: var(--background); color: var(--foreground); font: 400 14px/20px var(--font-sans); }
@@ -65,5 +66,12 @@ a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible
 .app-mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; overflow-wrap: anywhere; }
 .app-muted { color: var(--muted-foreground); }
 .app-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, var(--size-source-panel)); gap: var(--space-4); align-items: start; }
+@media (max-width: 960px) { .app-table { display: block; max-width: 100%; overflow-x: auto; } .app-menubtn { display: inline-flex; margin-left: auto; min-height: 44px; min-width: 44px; align-items: center; } .app-side nav { display: none; } .app-side nav.app-nav--open { display: block; } .app-top { flex-wrap: wrap; } }
+.app-demo { margin: 0; flex: 1 1 100%; }
 @media (max-width: 960px) { .app-shell { grid-template-columns: 1fr; } .app-side { border-right: 0; border-bottom: 1px solid var(--separator); } .app-split { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: no-preference) { .app-tab, .app-navlink { transition: background .12s; } }
+
+.app-tab, .app-linkbtn, .app-navlink, .app-select, .app-menubtn { min-height: 44px; }
+input[type=checkbox], input[type=radio] { width: 24px; height: 24px; }
+.app-main, .app-content { min-width: 0; }
+.app-content { overflow-x: clip; }
