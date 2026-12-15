@@ -1,0 +1,154 @@
+import { ConfidenceBadge, Icon, ProvenanceBadge, SourceChip, StatusBadge, type ProvenanceKey } from '../../../components';
+import { getCase } from '../../domain/rules';
+import { useApp } from '../../domain/store';
+import type { CaseDocument, Fact } from '../../domain/types';
+import { Link, navigate } from '../../router';
+import { Card, EmptyState } from '../../ui/kit';
+import { FactActions } from './FactActions';
+import { AI_SEAL, FACT_STATUS_LABEL, countAwaitingReview, findInconsistencies, hasVerifiedSource, sourceLabel, viewerPath } from './logic';
+
+export function provenanceOf(f: Fact): ProvenanceKey {
+  if (f.status === 'corrected') return 'ai-text:corrected';
+  if (f.status === 'confirmed') return 'ai-text:checked';
+  return 'ai-text:suggested';
+}
+
+/** Chip de fonte do campo: abre o visualizador na página e linha citadas. Sem evidência verificada: "Sem fonte". */
+export function FactSourceChip({ fact, doc, caseId }: { fact: Fact; doc: CaseDocument | undefined; caseId: string }) {
+  const label = sourceLabel(doc, fact);
+  if (!label || !fact.evidence) {
+    return <SourceChip state="no-source" onClick={() => navigate(viewerPath(caseId, fact.documentId))} aria-label={`Campo ${fact.field}: sem fonte verificada. Abrir documento`} />;
+  }
+  const ev = fact.evidence;
+  return <SourceChip label={label} onClick={() => navigate(viewerPath(caseId, fact.documentId, ev.page, ev.lineIndex))} aria-label={`Campo ${fact.field}: abrir ${label}`} />;
+}
+
+/** Aba "Análise" do workspace do caso = TLA-ADV-013 Triagem citada. */
+export function AnaliseTab({ caseId }: { caseId: string }) {
+  const { state } = useApp();
+  const c = getCase(state, caseId);
+  if (!c) return <EmptyState title="Caso não encontrado" hint="Volte à lista de casos e abra o caso novamente." />;
+
+  const docs = state.documents.filter((d) => d.caseId === caseId);
+  const facts = state.facts.filter((f) => f.caseId === caseId);
+  const awaiting = countAwaitingReview(facts);
+  const inconsistencies = findInconsistencies(facts, docs);
+
+  return (
+    <div className="app-stack">
+      <Card tone="ai">
+        <div className="app-row">
+          <span className="doc-seal">
+            <Icon name="spark" /> {AI_SEAL}
+          </span>
+          <span role="status" className="doc-count">
+            {awaiting === 0 ? 'Nenhum campo falta conferir.' : `${awaiting} ${awaiting === 1 ? 'campo falta' : 'campos faltam'} conferir.`}
+          </span>
+        </div>
+        <p className="app-sub">Os campos abaixo foram lidos pela IA. Cada um cita documento e página; só vira dado do caso depois que uma pessoa confere.</p>
+      </Card>
+
+      {inconsistencies.length > 0 && (
+        <Card title="Inconsistências entre documentos" tone="warning">
+          <ul className="doc-list">
+            {inconsistencies.map((g) => (
+              <li key={g.field}>
+                <p className="doc-warn">
+                  <Icon name="alert" /> Divergência no campo "{g.field}": valores diferentes em {g.entries.length} documentos. Confira nos documentos antes de usar.
+                </p>
+                <ul className="doc-list">
+                  {g.entries.map((e) => (
+                    <li key={e.fact.id} className="app-row">
+                      <span>
+                        <strong>{e.fact.value}</strong> em {e.docName}
+                      </span>
+                      <FactSourceChip fact={e.fact} doc={docs.find((d) => d.id === e.fact.documentId)} caseId={caseId} />
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {docs.length === 0 ? (
+        <EmptyState title="Nenhum documento para analisar" hint="Quando o cliente enviar documentos, a IA sugere os campos e eles aparecem aqui para conferência." />
+      ) : (
+        docs.map((d) => {
+          const own = facts.filter((f) => f.documentId === d.id);
+          return (
+            <Card
+              key={d.id}
+              title={d.name}
+              actions={
+                <Link to={viewerPath(caseId, d.id)} aria-label={`Ver documento ${d.name}`}>
+                  Ver documento
+                </Link>
+              }
+            >
+              {d.flaggedHiddenText && (
+                <p className="doc-warn">
+                  <Icon name="alert" /> Texto oculto detectado: este documento não foi enviado à IA. Não há campos sugeridos; revise manualmente.
+                </p>
+              )}
+              {own.length === 0 ? (
+                !d.flaggedHiddenText && <p className="app-sub">Nenhum campo extraído deste documento.</p>
+              ) : (
+                <div className="doc-scroll">
+                  <table className="app-table">
+                    <caption className="doc-sr">Campos extraídos de {d.name}</caption>
+                    <thead>
+                      <tr>
+                        <th scope="col">Campo</th>
+                        <th scope="col">Valor</th>
+                        <th scope="col">Origem</th>
+                        <th scope="col">Confiança</th>
+                        <th scope="col">Fonte</th>
+                        <th scope="col">Conferência</th>
+                        <th scope="col">Ações</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {own.map((f) => {
+                        const st = FACT_STATUS_LABEL[f.status];
+                        const prev = f.history.length > 0 ? f.history[f.history.length - 1]!.previousValue : undefined;
+                        return (
+                          <tr key={f.id}>
+                            <th scope="row" className="doc-rowhead">
+                              {f.field}
+                            </th>
+                            <td>
+                              {f.value || <span className="app-muted">Sem valor</span>}
+                              {f.confidence === 'low' && <p className="app-hint">Leitura com baixa confiança. Confira o valor no documento.</p>}
+                              {f.status === 'corrected' && prev !== undefined && <p className="app-hint">Valor anterior: {prev}</p>}
+                            </td>
+                            <td>
+                              <ProvenanceBadge value={provenanceOf(f)} />
+                            </td>
+                            <td>
+                              <ConfidenceBadge band={f.confidence} />
+                            </td>
+                            <td>
+                              <FactSourceChip fact={f} doc={d} caseId={caseId} />
+                            </td>
+                            <td>
+                              <StatusBadge tone={st.tone}>{st.text}</StatusBadge>
+                            </td>
+                            <td>
+                              <FactActions fact={f} hasSource={hasVerifiedSource(d, f)} />
+                            </td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </Card>
+          );
+        })
+      )}
+    </div>
+  );
+}

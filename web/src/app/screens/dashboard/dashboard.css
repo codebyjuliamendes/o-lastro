@@ -1,0 +1,10 @@
+/* Dashboard: só tokens. */
+.db-stats { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+.db-stat { display: flex; flex-direction: column; gap: 2px; }
+.db-stat__n { font: 700 28px/34px var(--font-sans); font-variant-numeric: tabular-nums; }
+.db-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.db-list li { display: flex; flex-direction: column; gap: var(--space-1); padding-bottom: var(--space-3); border-bottom: 1px solid var(--separator); }
+.db-list li:last-child { border-bottom: 0; padding-bottom: 0; }
+.db-alert { display: flex; justify-content: space-between; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+.db-cols { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); align-items: start; }
+.db-num { font-variant-numeric: tabular-nums; text-align: right; }

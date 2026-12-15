@@ -1,4 +1,7 @@
 import type { RouteDef } from '../router';
+import { DashboardScreen } from './dashboard/DashboardScreen';
 
-/** Rotas da área "dashboard". Cada área é dona do próprio arquivo (sem colisão entre quem trabalha em paralelo). */
-export const routes: RouteDef[] = [];
+/** Rotas da área "dashboard". */
+export const routes: RouteDef[] = [
+  { path: '/inicio', title: 'Início', roles: ['adm', 'adv', 'apo'], nav: { group: 'Trabalho', label: 'Início', order: 1 }, render: () => <DashboardScreen /> },
+];
