@@ -38,7 +38,11 @@ const SPEC: Record<string, { section: string; icon: string; label?: string; rank
 /** Administração e Privacidade são configuração: ficam no menu do perfil, não na navegação de trabalho. */
 const SETTINGS_GROUPS = ['Administração', 'Privacidade'];
 const SECTION_ORDER = ['Hoje', 'Conferir e aprovar', 'Clientes', 'Modelos', 'Gestão', 'Administração', 'Plataforma', 'Privacidade', 'Demonstração'];
-const iconFor = (path: string, group: string): string => SPEC[path]?.icon ?? (group === 'Administração' ? (path.includes('usuarios') ? 'users' : path.includes('escritorio') ? 'building' : path.includes('ia') ? 'sparkles' : 'list') : group === 'Plataforma' ? 'server' : group === 'Privacidade' ? 'lock' : 'dot');
+const SETTINGS_ICON: Record<string, string> = {
+  '/admin/onboarding': 'rocket', '/admin/usuarios': 'users', '/admin/especialidades': 'columns', '/admin/ia': 'sparkles', '/admin/escritorio': 'building',
+  '/admin/indicadores': 'chart', '/admin/auditoria': 'history', '/privacidade': 'eye', '/privacidade/titulares': 'inbox', '/privacidade/retencao': 'clock', '/privacidade/incidentes': 'alert',
+};
+const iconFor = (path: string, group: string): string => SETTINGS_ICON[path] ?? SPEC[path]?.icon ?? (group === 'Plataforma' ? 'server' : 'dot');
 
 const initials = (name: string): string =>
   name
@@ -92,7 +96,6 @@ export function AppShell() {
   const allowed = hit?.route.roles.includes(me.role) ?? false;
   const [navOpen, setNavOpen] = useState(false);
   const [userOpen, setUserOpen] = useState(false);
-  const [settingsOpen, setSettingsOpen] = useState(false);
   const [signedOut, setSignedOut] = useState(false);
   const userRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -119,6 +122,7 @@ export function AppShell() {
     setSignedOut(false);
     navigate(homeFor(state.members.find((m) => m.id === id)?.role ?? 'adv', ROUTES));
   };
+  const settingsMode = settings.some((r) => path === r.path || path.startsWith(`${r.path}/`));
   const isActive = (p: string) => path === p || path.startsWith(`${p}/`);
 
   if (signedOut) {
@@ -170,6 +174,34 @@ export function AppShell() {
             {navOpen ? 'Fechar' : 'Menu'}
           </button>
         </div>
+        {settingsMode ? (
+          <nav id="app-nav" className={navOpen ? 'app-nav--open' : undefined} aria-label="Configurações">
+            <Link to={homeFor(me.role, ROUTES)} className="app-back">
+              <Icon name="back" />
+              <span>Voltar ao trabalho</span>
+            </Link>
+            <h2 className="app-side__title">Configurações</h2>
+            {SETTINGS_GROUPS.map((g) => {
+              const items = settings.filter((r) => r.nav!.group === g);
+              if (items.length === 0) return null;
+              return (
+                <div key={g} className="app-navgroup app-navgroup--flat">
+                  <p className="app-navgroup__title">{g === 'Administração' ? 'Escritório' : g}</p>
+                  <ul>
+                    {items.map((r) => (
+                      <li key={r.path}>
+                        <Link to={r.path} aria-current={path === r.path || (r.path !== '/privacidade' && path.startsWith(`${r.path}/`)) ? 'page' : undefined} className="app-navlink">
+                          <Icon name={iconFor(r.path, r.nav!.group)} />
+                          <span>{r.nav!.label}</span>
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })}
+          </nav>
+        ) : (
         <nav id="app-nav" className={navOpen ? 'app-nav--open' : undefined}>
           {canNewCase && (
             <Link to="/casos/novo" className="app-newcase" aria-current={path === '/casos/novo' ? 'page' : undefined}>
@@ -220,6 +252,7 @@ export function AppShell() {
             );
           })}
         </nav>
+        )}
       </aside>
       <div className="app-main">
         <header className="app-top">
@@ -251,25 +284,10 @@ export function AppShell() {
                 </div>
                 {settings.length > 0 && (
                   <div className="app-user__sec">
-                    <button type="button" className="app-menuitem" aria-expanded={settingsOpen} aria-controls="app-settings" onClick={() => setSettingsOpen((v) => !v)}>
+                    <Link to={settings[0]!.path} className="app-menuitem" aria-current={settingsMode ? 'page' : undefined}>
                       <Icon name="list" />
                       <span>Configurações</span>
-                      <span className={settingsOpen ? 'app-chev app-chev--open' : 'app-chev'}>
-                        <Icon name="chevron" size={16} />
-                      </span>
-                    </button>
-                    {settingsOpen && (
-                      <ul id="app-settings" className="app-user__sub">
-                        {settings.map((r, i) => (
-                          <li key={r.path}>
-                            {(i === 0 || settings[i - 1]!.nav!.group !== r.nav!.group) && <p className="app-user__subhead">{r.nav!.group === 'Administração' ? 'Escritório' : r.nav!.group}</p>}
-                            <Link to={r.path} aria-current={isActive(r.path) ? 'page' : undefined} className="app-menuitem app-menuitem--sub">
-                              {r.nav!.label}
-                            </Link>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    </Link>
                   </div>
                 )}
                 <div className="app-user__sec">
@@ -329,7 +347,7 @@ export function AppShell() {
             )}
           </div>
         </header>
-        <main id="conteudo" className="app-content" tabIndex={-1}>
+        <main id="conteudo" className={settingsMode ? 'app-content app-content--settings' : 'app-content'} tabIndex={-1}>
           {!hit ? (
             <EmptyState title="Página não encontrada" hint="O endereço não existe nesta demonstração." action={<Link to={homeFor(me.role, ROUTES)}>Voltar ao início</Link>} />
           ) : !allowed ? (

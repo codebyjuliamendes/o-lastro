@@ -23,6 +23,13 @@ const P: Record<string, string> = {
   server: 'M3 6h18v5H3z M3 13h18v5H3z M7 8.5h.01 M7 15.5h.01',
   list: 'M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01',
   external: 'M14 4h6v6 M20 4l-9 9 M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5',
+  back: 'M19 12H5 M12 19l-7-7 7-7',
+  rocket: 'M5 15c-1.5 1.5-2 5-2 5s3.5-.5 5-2 M12 15l-3-3a22 22 0 0 1 2-4 12 12 0 0 1 9-5c0 3-1 7-5 11a22 22 0 0 1-4 2z M9 12H4s.5-3 2-4c1.3-.9 4 0 4 0',
+  chart: 'M4 20V10 M10 20V4 M16 20v-7 M22 20H2',
+  history: 'M3 12a9 9 0 1 0 3-6.7 M3 4v5h5 M12 7v5l3 2',
+  eye: 'M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 12 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  inbox: 'M4 13l2-8h12l2 8 M4 13v6h16v-6 M4 13h5l1 2h4l1-2h5',
+  alert: 'M12 4l9 16H3z M12 10v4 M12 17h.01',
   chevron: 'M6 9l6 6 6-6',
   dot: 'M12 12h.01',
 };

@@ -162,3 +162,12 @@ body { font: 400 14px/22px var(--font-sans); -webkit-font-smoothing: antialiased
 .app-user__panel { max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; }
 .app-user__subhead { margin: var(--space-2) 0 0; padding: 0 var(--space-3) 0 calc(var(--space-3) + 30px); font: 600 11px/16px var(--font-sans); letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
 .app-menuitem--sub { min-height: 40px; }
+
+/* Modo Configurações: a barra lateral troca para as páginas de configuração */
+.app-back { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; padding: 0 var(--space-3); margin: 0 0 var(--space-2); border-radius: var(--radius-lg); color: var(--side-fg); text-decoration: none; font: 500 14px/20px var(--font-sans); opacity: .9; }
+.app-back:hover { background: color-mix(in srgb, var(--side-fg) 10%, transparent); opacity: 1; }
+.app-side__title { margin: var(--space-2) var(--space-3) var(--space-4); font: 700 22px/28px var(--font-sans); letter-spacing: -.01em; color: var(--side-fg); }
+.app-navgroup--flat { border-top: 0; padding-top: 0; margin-bottom: var(--space-4); }
+.app-navgroup--flat .app-navgroup__title { margin: 0 var(--space-3) var(--space-1); }
+.app-content--settings { max-width: 1040px; margin: 0; }
+@media (max-width: 960px) { .app-content--settings { margin: 0 auto; } }
