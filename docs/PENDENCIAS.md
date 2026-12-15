@@ -108,3 +108,9 @@ troca de papel mantinha rota proibida; "Restaurar demonstração" não restaurav
 Restam (P2/P3): `/portal` com dois `<main>`/`<h1>` e textos provisórios ("VERIFICAR MSG"); `Field` sem aria-describedby/aria-invalid; scrollable-region-focusable nos wrappers de tabela;
 aria-label de "Mover seção" sem o texto visível (`/modelos/:id`); heading-order em `/comparador`; `--accent-brand` #06b6d4 abaixo de 3:1 (não usar como texto/borda);
 sem `<link rel=icon>`; PWA sem PNG 192/512 (iOS); adm não tem casos na carteira da seed. Não testados: leitor de tela, zoom 200%/400%, paisagem.
+
+## PEND-F-13 — Backend: relógio e fuso nos testes; risco latente em plan_entitlements
+Corrigido em 14/12/2026 (só testes): seed de `plan_entitlements` usava `current_date` do servidor (UTC) contra o "hoje" do tenant (America/Sao_Paulo) e o teste S7 dependia da janela de silêncio 20h–08h; entre 21h e 24h BRT os dois falhavam. Ver tests/support/pg.ts e phase4-security-fixes.spec.ts.
+RISCO LATENTE (decisão da fundadora, exige migração): o default `current_date` de `plan_entitlements.valid_from` usa o fuso do servidor, a leitura usa o do tenant. Hoje `assign_plan_entitlement` passa `p_from` explícito, então não há defeito em produção.
+Ambiente Windows: tests/unit/boundaries.spec.ts exige symlink (Developer Mode ou terminal elevado); tests/contract exige PyYAML no site-packages do python3 (usar venv). Não são defeito de código.
+Fase 6: sem fatia implementável; T6-001 (PEND-F-06, consulta ao CNJ e termos de revenda) é decisão da fundadora e bloqueia T6-002..T6-011.
