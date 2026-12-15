@@ -11,6 +11,16 @@ const ROLE_LABEL: Record<Role, string> = { adm: 'Administração', adv: 'Advogad
 type Theme = 'light' | 'dark' | 'hc';
 const THEME_LABEL: Record<Theme, string> = { light: 'Claro', dark: 'Escuro', hc: 'Alto contraste' };
 
+/** Lê o tema salvo; valor ausente, inválido ou armazenamento bloqueado caem em "claro". */
+function readTheme(): Theme {
+  try {
+    const v = localStorage.getItem('lastro.tema');
+    return v === 'light' || v === 'dark' || v === 'hc' ? v : 'light';
+  } catch {
+    return 'light';
+  }
+}
+
 function homeFor(role: Role, routes: RouteDef[]): string {
   return routes.filter((r) => r.nav && r.roles.includes(role)).sort((a, b) => (a.nav?.order ?? 99) - (b.nav?.order ?? 99))[0]?.path ?? '/';
 }
@@ -55,10 +65,14 @@ const initials = (name: string): string =>
 export function AppShell() {
   const { state, me, switchUser, reset } = useApp();
   const path = usePath();
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('lastro.tema') as Theme | null) ?? 'light');
+  const [theme, setTheme] = useState<Theme>(readTheme);
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
-    localStorage.setItem('lastro.tema', theme);
+    try {
+      localStorage.setItem('lastro.tema', theme);
+    } catch {
+      /* armazenamento indisponível (modo privado): o tema vale só nesta sessão */
+    }
   }, [theme]);
 
   const { primary, groups } = useMemo(() => {
