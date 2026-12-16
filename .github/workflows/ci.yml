@@ -1,0 +1,98 @@
+# CI do Lastro. Só dados sintéticos; nenhum segredo, nenhum provedor real (CLAUDE.md).
+# Três trilhas independentes, todas bloqueantes no PR:
+#   web      -> app da equipe + portal (tsc, eslint, 350+ testes, build, npm audit)
+#   backend  -> estático e rápido, sem banco (lint, tipos, migrações, fronteiras, unit)
+#   banco    -> Postgres 16 descartável em contêiner (migrações, db, integração, isolamento por tenant, governança, contrato)
+# Estratégia e metas: docs/TESTING.md
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CI: "true"
+  FORCE_COLOR: "0"
+
+jobs:
+  web:
+    name: "web (tipos, lint, testes, build)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npx vite build
+      # Bloqueia high/critical de qualquer dependência (build e runtime). Moderate/low só informam.
+      - run: npm audit --audit-level=high
+
+  backend:
+    name: "backend sem banco (estático e unit)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - run: npm ci --ignore-scripts
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run lint:migrations
+      - run: npm run lint:boundaries
+      - run: npm run test:unit
+      - run: npm audit --omit=dev --audit-level=high
+
+  banco:
+    name: "backend com Postgres 16 (migrações, db, integração, isolamento, governança, contrato)"
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      DB_MODE: docker
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: package-lock.json
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # O teste de contrato lê o OpenAPI com PyYAML (tests/contract/dump_contract.py).
+      - run: pip install --disable-pip-version-check PyYAML==6.0.2
+      - run: npm ci --ignore-scripts
+      - name: Postgres 16 descartável + migrações
+        run: |
+          scripts/db-local.sh up
+          npm run db:reset
+      - run: npm run lint:catalog
+      - run: npm run test:db
+      - run: npm run test:integration
+      - run: npm run test:isolation
+      - run: npm run test:governance
+      - run: npm run test:contract
+      - name: Derruba o contêiner
+        if: always()
+        run: scripts/db-local.sh down
