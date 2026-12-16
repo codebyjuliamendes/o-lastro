@@ -36,8 +36,13 @@ jobs:
         with:
           node-version-file: web/.nvmrc
           cache: npm
-          cache-dependency-path: web/package-lock.json
+          cache-dependency-path: |
+            web/package-lock.json
+            package-lock.json
       - run: npm ci --ignore-scripts
+      # O eslint e o plugin do web vêm do package.json da raiz (eslint.config.mjs compartilhado).
+      - run: npm ci --ignore-scripts
+        working-directory: .
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
