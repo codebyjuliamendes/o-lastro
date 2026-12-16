@@ -1,0 +1,29 @@
+.rev-summary { display: flex; gap: var(--space-3); flex-wrap: wrap; align-items: center; }
+.rev-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-3); }
+.rev-finding { border: 1px solid var(--separator); border-radius: var(--radius); padding: var(--space-3); display: flex; flex-direction: column; gap: var(--space-2); background: var(--card); }
+.rev-finding--high { border-left: 4px solid var(--destructive); }
+.rev-finding--medium { border-left: 4px solid var(--warning); }
+.rev-finding--low { border-left: 4px solid var(--info); }
+.rev-finding__head { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: center; }
+.rev-finding__reason { margin: 0; }
+.rev-meta { color: var(--muted-foreground); font: 400 12px/16px var(--font-sans); }
+.rev-dispose { display: flex; gap: var(--space-2); flex-wrap: wrap; align-items: flex-end; }
+.rev-select, .rev-note { min-height: var(--size-control-height); }
+.rev-note { flex: 1 1 220px; }
+.rev-semantic { display: flex; gap: var(--space-2); align-items: center; flex-wrap: wrap; color: var(--muted-foreground); }
+
+/* KPIs e revelação progressiva */
+.rev-kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--space-3); }
+.rev-kpi { background: var(--card); border: 1px solid var(--separator); border-radius: 24px; padding: var(--space-3) var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
+.rev-kpi__n { font: 800 32px/38px var(--font-sans); letter-spacing: -.02em; }
+.rev-kpi--high .rev-kpi__n { color: var(--destructive); }
+.rev-kpi--medium .rev-kpi__n { color: var(--warning); }
+.rev-kpi--low .rev-kpi__n { color: var(--info); }
+.rev-kpi__l { font: 500 13px/18px var(--font-sans); color: var(--muted-foreground); }
+.rev-details { border-top: 1px solid var(--separator); padding-top: var(--space-1); }
+.rev-details > summary { cursor: pointer; min-height: var(--size-target-min); display: flex; align-items: center; font: 600 14px/20px var(--font-sans); color: var(--primary); border-radius: var(--radius-sm); }
+[data-theme="dark"] .rev-details > summary { color: var(--foreground); }
+.rev-details > summary:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.rev-details[open] > summary { margin-bottom: var(--space-2); }
+.rev-sub { display: block; margin-top: var(--space-1); color: var(--muted-foreground); font: 400 13px/18px var(--font-sans); }
+.rev-scroll { overflow-x: auto; contain: inline-size; max-width: 100%; }

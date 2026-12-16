@@ -4,7 +4,7 @@ import { classifyError } from '../api/errors';
 import type { PortalSession } from '../api/types';
 import type { SessionStore } from '../session';
 import { STR } from '../strings';
-import { ErrorPanel, PortalPage, type ErrorInfo } from './common';
+import { ErrorPanel, PortalPage, type ErrorInfo, PortalHeading } from './common';
 
 export type RedeemState = { status: 'idle' } | { status: 'busy' } | { status: 'no_token' } | { status: 'error'; error: ErrorInfo };
 
@@ -26,7 +26,7 @@ export function RedeemGateView({ state, onContinue }: { state: RedeemState; onCo
   if (state.status === 'no_token') {
     return (
       <PortalPage>
-        <h1 className="pj-portal__h1">{STR.entryTitle}</h1>
+        <PortalHeading className="pj-portal__h1">{STR.entryTitle}</PortalHeading>
         <p className="pj-portal__body" role="alert">
           {STR.entryNoToken}
         </p>
@@ -38,7 +38,7 @@ export function RedeemGateView({ state, onContinue }: { state: RedeemState; onCo
     if (state.error.kind === 'not_found') {
       return (
         <PortalPage>
-          <h1 className="pj-portal__h1">{STR.entryTitle}</h1>
+          <PortalHeading className="pj-portal__h1">{STR.entryTitle}</PortalHeading>
           <p className="pj-portal__body" role="alert">
             {STR.entryLinkInvalid}
           </p>
@@ -53,7 +53,7 @@ export function RedeemGateView({ state, onContinue }: { state: RedeemState; onCo
   }
   return (
     <PortalPage busy={state.status === 'busy'}>
-      <h1 className="pj-portal__h1">{STR.entryTitle}</h1>
+      <PortalHeading className="pj-portal__h1">{STR.entryTitle}</PortalHeading>
       <p className="pj-portal__body">{STR.entryBody}</p>
       <Button className="pj-portal__cta" loading={state.status === 'busy'} {...(onContinue && { onClick: onContinue })}>
         {STR.entryContinue}

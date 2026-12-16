@@ -2,8 +2,11 @@
   "name": "plataforma-juridica-web",
   "version": "0.0.0",
   "private": true,
-  "description": "Front: componentes do design system (Figma 0e8ntlr5hqQFG79Ka0Y81z) e portal do cliente contra MOCK (PEND-V-100). Sem backend.",
+  "description": "Front: app da equipe e portal do cliente contra MOCK local (sem backend). Design system: Figma 0e8ntlr5hqQFG79Ka0Y81z.",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint --config ../eslint.config.mjs src tests",
     "test": "rm -rf .test-build && tsc -p tsconfig.test.json && node --require ./tests/register-svg.cjs --test --test-reporter=spec \".test-build/tests/**/*.test.js\""
@@ -13,7 +16,14 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
+    "@types/node": "22.20.7",
     "@types/react": "19.3.3",
-    "typescript": "6.0.3"
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "typescript": "6.0.3",
+    "vite": "8.4.3"
+  },
+  "engines": {
+    "node": ">=22.12"
   }
 }

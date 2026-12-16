@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { createContext, useContext, type ReactNode } from 'react';
 import { Button } from '../../components';
 import type { ErrorKind } from '../api/errors';
 import { STR } from '../strings';
@@ -27,12 +27,24 @@ export function errorText(e: ErrorInfo): string {
   }
 }
 
+/** Dentro do app da equipe a página já tem landmark principal e h1: o portal embutido usa <section> e títulos de nível 2. */
+export const EmbeddedPortalContext = createContext(false);
+
 export function PortalPage({ children, busy }: { children: ReactNode; busy?: boolean }) {
+  const embedded = useContext(EmbeddedPortalContext);
+  const Tag = embedded ? 'section' : 'main';
   return (
-    <main className="pj-portal" data-density="portal" aria-busy={busy || undefined}>
+    <Tag className="pj-portal" data-density="portal" aria-busy={busy || undefined} {...(embedded && { 'aria-label': 'Portal do cliente (demonstração)' })}>
       {children}
-    </main>
+    </Tag>
   );
+}
+
+/** Título principal da tela do portal: h1 no portal autônomo, h2 quando embutido. */
+export function PortalHeading({ className, children }: { className: string; children: ReactNode }) {
+  const embedded = useContext(EmbeddedPortalContext);
+  const Tag = embedded ? 'h2' : 'h1';
+  return <Tag className={className}>{children}</Tag>;
 }
 
 export function SupportCode({ requestId, onCopy }: { requestId: string; onCopy?: () => void }) {
@@ -53,7 +65,7 @@ export function ErrorPanel({ title, error, onRetry, onCopy }: { title: string; e
   const canRetry = error.kind !== 'session' && error.kind !== 'not_found' && error.kind !== 'forbidden';
   return (
     <>
-      <h1 className="pj-portal__h1">{title}</h1>
+      <PortalHeading className="pj-portal__h1">{title}</PortalHeading>
       <div role="alert">
         <p className="pj-portal__body">{errorText(error)}</p>
         {error.requestId && <SupportCode requestId={error.requestId} {...(onCopy && { onCopy })} />}

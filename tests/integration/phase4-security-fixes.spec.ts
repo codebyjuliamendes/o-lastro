@@ -26,6 +26,7 @@ import { CONSENT_PORT } from '../../src/modules/messaging/consent.port';
 import { DenyByDefaultConsent } from '../../src/modules/messaging/consent.double';
 import { MessageDispatchHandler } from '../../src/modules/messaging/message-dispatch.handler';
 import { PORTAL_SESSIONS, PortalSessionPort } from '../../src/modules/portal/portal-session.port';
+import { CLOCK } from '../../src/shared/clock';
 import { assertNoDoubles } from '../../src/shared/production-guard';
 import { resolveTrustProxy } from '../../src/shared/http';
 import { Database } from '../../src/shared/database';
@@ -299,6 +300,17 @@ describe('S6: nenhum double em produção', () => {
 });
 
 describe('S7: consentimento reavaliado no worker; sem canal = no_address', () => {
+  // Relógio fixo ao meio-dia de Brasília: o portão de mensageria bloqueia 20h-08h (quiet_hours); o teste não pode depender da hora de execução.
+  let restoreClock: () => void;
+  before(() => {
+    const clock = h.app.get(CLOCK, { strict: false }) as { now: () => Date };
+    const real = clock.now;
+    clock.now = () => new Date('2026-06-10T15:00:00Z');
+    restoreClock = () => {
+      clock.now = real;
+    };
+  });
+  after(() => restoreClock());
   test('opt-out entre enfileirar e enviar: não envia e falha com opted_out; canal desativado: no_address', async () => {
     const consent = h.app.get(CONSENT_PORT, { strict: false }) as DenyByDefaultConsent;
     const channel = h.app.get(CHANNEL_PORT, { strict: false }) as RecordingChannel;

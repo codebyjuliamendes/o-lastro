@@ -505,7 +505,7 @@ async function seedPhase1(a: Client): Promise<void> {
         if ((await a.query(`select to_regclass('app.usage_rollups') as t`)).rows[0].t) {
           // Fase 3 (migração 0038): metering, franquia e canal do contato (linhas-canário; endereço sintético cifrado = bytes aleatórios)
           await a.query(
-            `insert into app.plan_entitlements (tenant_id, plan_key, plan_name, metric, period_limit) values ($1,'piloto','Plano piloto sintético','ocr_pages',100)`,
+            `insert into app.plan_entitlements (tenant_id, plan_key, plan_name, metric, period_limit, valid_from) values ($1,'piloto','Plano piloto sintético','ocr_pages',100,current_date - 1)`, // -1 dia: consume_usage lê a data no fuso do tenant (BRT); current_date lê o fuso do servidor (UTC) e entre 21h-24h BRT fica 1 dia à frente
             [tid],
           );
           await a.query(
@@ -513,7 +513,7 @@ async function seedPhase1(a: Client): Promise<void> {
             [tid, p.kase, `canary-${tid}`],
           );
           await a.query(
-            `insert into app.usage_rollups (tenant_id, metric, period_start, used) values ($1,'ocr_pages',date_trunc('month', current_date)::date,1)`,
+            `insert into app.usage_rollups (tenant_id, metric, period_start, used) values ($1,'ocr_pages',date_trunc('month', clock_timestamp() at time zone 'America/Sao_Paulo')::date,1)`,
             [tid],
           );
           await a.query(`insert into app.contact_channels (tenant_id, contact_id, channel, address_ciphertext, address_hmac) values ($1,$2,'email',$3,$4)`, [

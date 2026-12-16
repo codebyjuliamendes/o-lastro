@@ -3,6 +3,8 @@
 # Pré-requisito: postgresql-16 (binários em /usr/lib/postgresql/16/bin). Sem senha: socket Unix local, auth trust.
 # Paridade com Supabase: NÃO é Supabase (VER-013); sem pgmq/pgvector/pg_cron; esquema auth simulado em db/local/supabase_shim.sql.
 set -euo pipefail
+# DB_MODE=docker: Postgres em contêiner (sem binários locais). Mesma interface.
+if [ "${DB_MODE:-}" = "docker" ]; then exec "$(dirname "${BASH_SOURCE[0]}")/db-docker.sh" "$@"; fi
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 PGBIN="${PGBIN:-/usr/lib/postgresql/16/bin}"
 DATA="$ROOT/.local/pgdata"
