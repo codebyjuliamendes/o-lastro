@@ -136,6 +136,9 @@ export function AppShell() {
     };
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
+      // Devolve o foco ao botão que abriu o painel (senão o foco some junto com o painel e o teclado "se perde").
+      const trigger = userOpen ? userRef.current?.querySelector<HTMLElement>('.app-user__btn') : navRef.current?.querySelector<HTMLElement>('button[aria-expanded="true"]');
+      trigger?.focus();
       setUserOpen(false);
       setOpenGroup(null);
     };
