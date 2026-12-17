@@ -25,6 +25,7 @@ import { RequestsModule } from './modules/requests/requests.module';
 import { PrivacyModule } from './modules/privacy/privacy.module';
 import { TemplatesModule } from './modules/templates/templates.module';
 import { TasksModule } from './modules/tasks/tasks.module';
+import { CourtLookupModule } from './modules/court-lookup/court-lookup.module';
 
 // Guards GLOBAIS na ordem: autenticação, depois autorização. Rota nova nasce protegida e negada por padrão (SEC-CI-004).
 @Module({
@@ -52,6 +53,7 @@ import { TasksModule } from './modules/tasks/tasks.module';
     OperationsModule,
     PortalCoreModule,
     PortalModule,
+    CourtLookupModule,
   ],
   providers: [
     { provide: APP_GUARD, useClass: AuthGuard },

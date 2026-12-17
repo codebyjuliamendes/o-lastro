@@ -3,7 +3,7 @@
  * arquivos hasheados em /assets/. Nunca guarda resposta de API, dado de caso/documento/cliente nem PII.
  * Regra: só GET, só mesma origem, só os caminhos abaixo. Todo o resto passa direto pela rede (bypass).
  */
-const VERSION = 'lastro-shell-v2';
+const VERSION = 'lastro-shell-__BUILD_HASH__'; // o build (build/sw-version.ts) troca o marcador pelo hash do dist
 const ICONS = ['icon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 const SHELL = ['./', './offline.html', './manifest.webmanifest', ...ICONS.map((i) => './' + i)];
 
