@@ -41,9 +41,9 @@ describe('manifest', () => {
     assert.ok(png.some((i) => i.sizes === '192x192' && i.purpose === 'any'));
     assert.ok(png.some((i) => i.sizes === '512x512' && i.purpose === 'any'));
     assert.ok(png.some((i) => i.sizes === '512x512' && i.purpose === 'maskable'));
-    assert.match(read('index.html'), /<link rel="apple-touch-icon" href="\/apple-touch-icon\.png"/);
+    assert.match(read('index.html'), /<link rel="apple-touch-icon" href="\.\/apple-touch-icon\.png"/);
   });
-  it('index.html liga o manifest', () => assert.match(read('index.html'), /<link rel="manifest" href="\/manifest\.webmanifest"/));
+  it('index.html liga o manifest', () => assert.match(read('index.html'), /<link rel="manifest" href="\.\/manifest\.webmanifest"/));
 });
 
 describe('service worker: só shell e assets, nunca dado', () => {
