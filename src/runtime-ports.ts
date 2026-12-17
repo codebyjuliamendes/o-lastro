@@ -12,6 +12,7 @@ import { PROVIDER_POLICY } from './modules/ai-gateway/provider-policy.port';
 import { OCR_ENGINE } from './modules/extraction/ocr.port';
 import { LLM_GATEWAY } from './modules/ai-gateway/llm-gateway.port';
 import { LEGAL_RESEARCH } from './modules/research/legal-research.port';
+import { COURT_LOOKUP } from './modules/court-lookup/court-lookup.port';
 
 export function doublePorts(app: INestApplicationContext): Record<string, unknown> {
   return {
@@ -22,6 +23,7 @@ export function doublePorts(app: INestApplicationContext): Record<string, unknow
     ocr: app.get(OCR_ENGINE, { strict: false }),
     llm: app.get(LLM_GATEWAY, { strict: false }),
     legalResearch: app.get(LEGAL_RESEARCH, { strict: false }),
+    courtLookup: app.get(COURT_LOOKUP, { strict: false }),
     malwareScanner: app.get(MALWARE_SCANNER, { strict: false }),
     draftingLlm: app.get(DRAFTING_LLM, { strict: false }),
     summaryLlm: app.get(SUMMARY_LLM, { strict: false }),
