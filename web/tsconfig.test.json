@@ -8,6 +8,6 @@
     "rootDir": ".",
     "types": ["node"]
   },
-  "include": ["src", "tests"],
+  "include": ["src", "tests", "build"],
   "exclude": ["src/main.tsx"]
 }
