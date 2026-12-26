@@ -29,10 +29,15 @@ describe('Upload (25:58 / 25:66 / 25:74): views', () => {
     assert.match(h, /PDF, JPG ou PNG/);
     assert.match(h, /Enviar arquivos/);
     assert.match(h, /type="file"/);
-    assert.match(h, /disabled=""/); // botão desabilitado sem arquivo
-    assert.match(h, /aria-describedby="pj-send-why"/);
-    assert.match(h, /Escolha ao menos um arquivo/);
+    assert.doesNotMatch(h, /<button[^>]*disabled=""[^>]*>[^<]*Enviar arquivos/); // Enviar nunca desabilitado (skill forms)
     assert.match(h, /aria-live="polite"/);
+    assert.match(h, /capture="environment"/); // câmera no celular
+    assert.match(h, /Tirar foto do documento/);
+    assert.match(h, /até 20 MB/);
+    assert.match(h, /type="radio"/);
+    assert.match(h, /Falta enviar · obrigatório/);
+    assert.match(h, /Precisa enviar de novo/);
+    assert.match(h, /0 de 2 documentos enviados/);
   });
   it('Enviando: barra com 60% e aria-live', async () => {
     const upload: UploadState = { busy: true, itemId: FIXTURE.itemIds[0], files: [{ id: 'a', name: 'Contrato.pdf', size: 10, mime: 'application/pdf', status: 'sending', phase: 'uploading', progress: 0.6 }] };
@@ -62,6 +67,28 @@ describe('Upload (25:58 / 25:66 / 25:74): views', () => {
     assert.match(h, /não é PDF, JPG ou PNG/);
     assert.match(h, /Remover/);
     assert.match(h, /Motivo: Imagem cortada/);
+  });
+});
+
+describe('Upload: estados novos', () => {
+  it('sucesso: todos enviados mostra cartão de confirmação e Voltar', async () => {
+    const upload: UploadState = { busy: false, itemId: FIXTURE.itemIds[0], files: [{ id: 'a', name: 'RG.pdf', size: 2048, mime: 'application/pdf', status: 'done', progress: 1 }] };
+    const h = html(<UploadView load={await ready()} upload={upload} onBack={() => undefined} />);
+    assert.match(h, /Arquivos enviados/);
+    assert.match(h, /Voltar ao acompanhamento/);
+    assert.match(h, /2 KB/);
+    assert.doesNotMatch(h, /Enviar arquivos/);
+  });
+  it('vazio com Voltar quando veio do acompanhamento', () => {
+    const h = html(<UploadView load={{ status: 'empty' }} upload={base} onBack={() => undefined} />);
+    assert.match(h, /Voltar ao acompanhamento/);
+  });
+  it('arquivo na fila mostra tamanho e Remover com nome acessível', async () => {
+    const upload: UploadState = { busy: false, itemId: FIXTURE.itemIds[0], files: [{ id: 'a', name: 'Foto.jpg', size: 3 * 1024 * 1024, mime: 'image/jpeg', status: 'queued', progress: 0 }] };
+    const h = html(<UploadView load={await ready()} upload={upload} />);
+    assert.match(h, /3,0 MB/);
+    assert.match(h, /aria-label="Remover: Foto\.jpg"/);
+    assert.match(h, /Pronto para enviar/);
   });
 });
 
