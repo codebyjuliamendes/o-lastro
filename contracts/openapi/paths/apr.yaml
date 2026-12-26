@@ -299,7 +299,13 @@
       Catalogo EP-APR-005 (doc 05). Permissao: `export.create`. Papeis padrao: owner, lawyer.
 
 
-      LACUNA/VERIFICAR: Sincrono (201) x assincrono nao definido; modelado 201 (flag A ausente).'
+      Implementado (T4-011, migracao 0068): sincrono. 201 = artefato novo; 200 = mesma aprovacao ja exportada neste formato
+      (mesmo artefato, mesmo artifactHash; nada duplicado). Somente a ULTIMA versao aprovada, sem edicao posterior, com hash
+      da versao = hash da aprovacao = hash recalculado do conteudo selado (409 caso contrario). Apenas `docx`; `pdf` = 422
+      `not_supported` (PEND-B01). Gera a partir do modelo canonico em blocos e, se a minuta tiver modelo homologado vinculado,
+      usa estilos/cabecalho/rodape/secao do .docx do escritorio (SHA-256 do modelo conferido; divergente = 409).
+
+      LACUNA/VERIFICAR: definicao de "identico" (PEND-B01) proposta como hash do arquivo gerado deterministicamente do snapshot selado.'
     x-module: APR
     x-permission: export.create
     x-roles: owner, lawyer
@@ -332,6 +338,17 @@
           schema:
             $ref: ../components/schemas.yaml#/ExportCreate
     responses:
+      '200':
+        description: Aprovacao vigente ja exportada neste formato; devolve o mesmo artefato (idempotente por aprovacao).
+        headers:
+          X-Request-Id:
+            $ref: ../components/headers.yaml#/XRequestId
+          Idempotency-Replayed:
+            $ref: ../components/headers.yaml#/IdempotencyReplayed
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Export
       '201':
         description: Criado; Location aponta o recurso (REQ-API-010).
         headers:

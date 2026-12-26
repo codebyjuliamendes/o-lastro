@@ -5,10 +5,11 @@ import { RequirePermission } from '../authz/require-permission.decorator';
 import { Costly } from '../authz/costly-route.guard';
 import { ApprovalsService } from './approvals.service';
 import { DraftsService } from './drafts.service';
+import { ExportsService } from './exports.service';
 import { FindingsService } from './findings.service';
 
 type R = { ctx: RequestContext };
-type Res = { setHeader(k: string, v: string): void };
+type Res = { setHeader(k: string, v: string): void; status(code: number): unknown };
 const U = () => new ParseUUIDPipe();
 const H = 'idempotency-key';
 
@@ -19,6 +20,7 @@ export class DraftsController {
     private readonly drafts: DraftsService,
     private readonly approvals: ApprovalsService,
     private readonly findings: FindingsService,
+    private readonly exportsSvc: ExportsService,
   ) {}
 
   private replay(res: Res, o: { replayed: boolean }): void {
@@ -216,6 +218,36 @@ export class DraftsController {
   @RequirePermission('case.read')
   approvalList(@Req() req: R, @Param('versionId', U()) id: string, @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
     return this.approvals.list(req.ctx, id, { limit, cursor });
+  }
+
+  @Post('drafts/:draftId/exports') // APR-005 (RI-1/RI-3): só a ÚLTIMA versão aprovada; humano com export.create
+  @RequirePermission('export.create')
+  @HttpCode(201)
+  async exportDraft(
+    @Req() req: R,
+    @Param('draftId', U()) id: string,
+    @Headers(H) key: string | undefined,
+    @Body() body: unknown,
+    @Res({ passthrough: true }) res: Res,
+  ) {
+    const o = await this.exportsSvc.create(req.ctx, id, key, body);
+    res.status(o.status);
+    if (o.status === 201) res.setHeader('Location', `/v1/exports/${o.body.id}`);
+    this.replay(res, o);
+    return o.body;
+  }
+
+  @Get('drafts/:draftId/exports') // APR-006
+  @RequirePermission('case.read')
+  exportList(@Req() req: R, @Param('draftId', U()) id: string, @Query('limit') limit?: string, @Query('cursor') cursor?: string) {
+    return this.exportsSvc.list(req.ctx, id, { limit, cursor });
+  }
+
+  @Post('exports/:exportId/download-url') // APR-007: URL assinada curta, hash conferido, auditada
+  @RequirePermission('export.create')
+  @HttpCode(200)
+  exportDownload(@Req() req: R, @Param('exportId', U()) id: string, @Headers(H) key: string | undefined) {
+    return this.exportsSvc.downloadUrl(req.ctx, id, key);
   }
 
   @Get('cases/:caseId/findings') // AIX-006

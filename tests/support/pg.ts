@@ -421,10 +421,27 @@ async function seedPhase1(a: Client): Promise<void> {
           [tid, p.kase, dv.rows[0].id, run.rows[0].id],
         );
         await a.query(`update app.draft_versions set review_state = 'in_review' where id = $1`, [dv.rows[0].id]);
-        await a.query(
-          `insert into app.approvals (tenant_id, case_id, draft_version_id, decision, decided_by, content_sha256) values ($1,$2,$3,'approved',$4,$5)`,
+        const apr = await a.query(
+          `insert into app.approvals (tenant_id, case_id, draft_version_id, decision, decided_by, content_sha256) values ($1,$2,$3,'approved',$4,$5) returning id`,
           [tid, p.kase, dv.rows[0].id, mem, dv.rows[0].content_sha256],
         );
+        if ((await a.query(`select to_regclass('app.exports') as t`)).rows[0].t)
+          // Fase 4 (migração 0068): exportação canário da versão aprovada (hash/caminho sintéticos; nenhum arquivo real)
+          await a.query(
+            `insert into app.exports (tenant_id, case_id, draft_id, draft_version_id, approval_id, format, content_sha256, artifact_sha256, size_bytes, storage_path, renderer, exported_by)
+             values ($1,$2,$3,$4,$5,'docx',$6,$7,10,$8,'docx-writer@1',$9)`,
+            [
+              tid,
+              p.kase,
+              dr.rows[0].id,
+              dv.rows[0].id,
+              apr.rows[0].id,
+              dv.rows[0].content_sha256,
+              Buffer.alloc(32, 5),
+              `${tid}/${p.kase}/exports/canario.docx`,
+              mem,
+            ],
+          );
         await a.query(
           `insert into app.support_access_grants (tenant_id, reason, scope, granted_by, expires_at) values ($1,'Concessão sintética de suporte',array['diagnostics'], $2, now() + interval '1 day')`,
           [tid, mem],
