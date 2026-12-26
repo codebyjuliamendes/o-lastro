@@ -35,3 +35,28 @@
 .dos-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); flex-wrap: wrap; }
 .dos-head__title { margin: 0; }
 .dos-scroll { overflow-x: auto; contain: inline-size; max-width: 100%; }
+
+/* Mesa de leitura: trilha do ciclo e Índice de Preparação */
+.dos-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.dos-trail-wrap { overflow-x: auto; }
+.dos-trail { list-style: none; margin: 0; padding: var(--space-3) 0; display: flex; gap: var(--space-2); min-width: max-content; }
+.dos-step { display: flex; align-items: center; gap: var(--space-2); font: 500 14px/20px var(--font-sans); color: var(--muted-foreground); padding-right: var(--space-2); }
+.dos-step + .dos-step::before { content: ""; width: 24px; height: 1px; background: var(--separator); margin-right: var(--space-1); }
+.dos-step__n { width: 28px; height: 28px; border-radius: var(--radius-full); display: inline-grid; place-items: center; border: 1px solid var(--border); background: var(--card); font: 600 13px/1 var(--font-sans); }
+.dos-step--done { color: var(--foreground); }
+.dos-step--done .dos-step__n { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.dos-step--current { color: var(--foreground); font-weight: 700; }
+.dos-step--current .dos-step__n { border: 2px solid var(--primary); color: var(--primary); background: var(--primary-subtle); }
+.dos-index { background: var(--card); border: 1px solid var(--separator); border-radius: var(--radius-lg); padding: var(--space-5); display: flex; flex-direction: column; gap: var(--space-2); }
+.dos-index__head { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-3); }
+.dos-index__n { margin: 0; font: 800 32px/38px var(--font-sans); color: var(--primary); }
+.dos-index__n small { font: 500 14px/20px var(--font-sans); color: var(--muted-foreground); }
+[data-theme="dark"] .dos-index__n { color: var(--foreground); }
+.dos-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--space-2); }
+.dos-bar { display: grid; grid-template-columns: minmax(0, 15rem) 1fr max-content; gap: var(--space-3); align-items: center; font: 400 14px/20px var(--font-sans); }
+.dos-bar__t { height: 8px; border-radius: var(--radius-full); background: var(--primary-subtle); overflow: hidden; }
+.dos-bar__t i { display: block; height: 100%; background: var(--primary); border-radius: var(--radius-full); }
+.dos-bar__v { color: var(--muted-foreground); font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .dos-bar { grid-template-columns: 1fr max-content; } .dos-bar__t { grid-column: 1 / -1; grid-row: 2; } }
+.dos-approve-what { margin: 0; }
+.dos-mark { background: var(--source-fill); color: var(--source-text); padding: 0 var(--space-1); border-radius: var(--radius-sm); }
