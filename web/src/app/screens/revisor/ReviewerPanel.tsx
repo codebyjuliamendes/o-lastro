@@ -4,7 +4,7 @@ import { useApp } from '../../domain/store';
 import { useSlice } from '../../domain/slice';
 import { can } from '../../domain/rules';
 import { Link } from '../../router';
-import { Card, EmptyState, Field, Notice, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Field, Notice, fmtDateTime } from '../../../components';
 import { SEMANTIC_LABEL } from './gateway';
 import { CHECK_LABEL, REVIEWER_DISCLAIMER, SEVERITY_LABEL, SEVERITY_TONE, countBySeverity, type Finding } from './logic';
 import { DISPOSITION_LABEL, dispositionOf, isStale, latestReview, recordDisposition, requestReview, revisorStore, type DispositionStatus } from './store';

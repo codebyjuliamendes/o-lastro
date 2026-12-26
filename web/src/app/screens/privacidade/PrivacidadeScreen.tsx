@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Button } from '../../../components';
-import { Card, Field, PageHeader, fmtDate } from '../../ui/kit';
+import { Card, Field, PageHeader, fmtDate } from '../../../components';
 import { run, usePriv } from './actions';
 import { BASIS_LABEL, PURPOSE_LABEL, addTreatment, markTreatmentReviewed, revokeConsent, summarize, type LegalBasis } from './logic';
 import { FeedbackNotice, Fold, HowItWorks, Kpi, Kpis, MinutaNotice, PillLink, Tag, useFeedback } from './ui';

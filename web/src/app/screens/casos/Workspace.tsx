@@ -2,7 +2,7 @@ import { StatusBadge } from '../../../components';
 import { readiness } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import { Link, navigate } from '../../router';
-import { EmptyState, Notice, Tabs } from '../../ui/kit';
+import { EmptyState, Notice, Tabs } from '../../../components';
 import { AnaliseTab, DocumentosTab } from '../documentos/tabs';
 import { MinutasTab } from '../dossie/tabs';
 import { CommunicationTab } from '../comunicacao/CommunicationTab';

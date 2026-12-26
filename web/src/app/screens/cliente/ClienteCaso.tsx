@@ -1,7 +1,7 @@
 import { useApp } from '../../domain/store';
 import { useSlice } from '../../domain/slice';
 import { Link } from '../../router';
-import { Card, EmptyState, Notice, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Notice, PageHeader, fmtDateTime } from '../../../components';
 import { StatusBadge } from '../../../components';
 import { DEMO_LABEL, buildClientView } from './logic';
 import { clienteStore } from './store';

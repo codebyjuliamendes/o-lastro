@@ -3,7 +3,7 @@ import { Button, Icon, StatusBadge } from '../../../components';
 import { getCase } from '../../domain/rules';
 import { auditVia, useSlice } from '../../domain/slice';
 import { useApp } from '../../domain/store';
-import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, fmtDateTime } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, fmtDateTime } from '../../../components';
 import {
   CHANNEL_LABEL,
   MODELS,

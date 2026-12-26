@@ -3,7 +3,7 @@ import { Button, SourceChip, StatusBadge } from '../../../components';
 import { useApp } from '../../domain/store';
 import { useSlice } from '../../domain/slice';
 import { Link, navigate } from '../../router';
-import { Card, EmptyState, Field, Notice, PageHeader, Tabs, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Field, Notice, PageHeader, Tabs, fmtDateTime } from '../../../components';
 import { sourceRoute } from '../dossie/logic';
 import { DiffPanel } from './DiffView';
 import { DOSSIER_WARNING, MISSING_LABEL, diffBlocks, knownFields, mergeModel, validateBlocks, type Segment } from './logic';

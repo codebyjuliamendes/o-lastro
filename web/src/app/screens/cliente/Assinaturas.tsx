@@ -4,7 +4,7 @@ import { useApp } from '../../domain/store';
 import { can } from '../../domain/rules';
 import { useSlice } from '../../domain/slice';
 import { Link } from '../../router';
-import { Card, EmptyState, Field, Notice, PageHeader, Tabs, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Field, Notice, PageHeader, Tabs, fmtDateTime } from '../../../components';
 import { DOC_KINDS, PACKAGE_LABEL, createPackage, derivePackageState, validateCreate, type DocKind, type PackageState } from './logic';
 import { act, clienteStore } from './store';
 import { DemoBanner, PackageBadge } from './parts';

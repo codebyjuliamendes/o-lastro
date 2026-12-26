@@ -4,7 +4,7 @@ import { getCase } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { CaseDocument, Fact } from '../../domain/types';
 import { Link } from '../../router';
-import { Card, EmptyState, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, PageHeader, fmtDateTime } from '../../../components';
 import { provenanceOf } from './AnaliseTab';
 import { FactActions } from './FactActions';
 import {

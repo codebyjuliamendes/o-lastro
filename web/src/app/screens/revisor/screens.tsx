@@ -2,7 +2,7 @@ import { StatusBadge } from '../../../components';
 import { useApp } from '../../domain/store';
 import { useSlice } from '../../domain/slice';
 import { Link } from '../../router';
-import { Card, EmptyState, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, PageHeader, fmtDateTime } from '../../../components';
 import { ReviewerPanel } from './ReviewerPanel';
 import { countBySeverity } from './logic';
 import { isStale, latestReview, pendingFindings, revisorStore } from './store';
