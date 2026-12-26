@@ -58,6 +58,7 @@ const OPS = [
   'GET /v1/cases/{caseId}/fee-agreements',
   'GET /v1/cases/{caseId}/installments',
   'GET /v1/finance/receivables',
+  'GET /v1/cases/{caseId}/readiness',
 ];
 
 interface ContractResponse {
