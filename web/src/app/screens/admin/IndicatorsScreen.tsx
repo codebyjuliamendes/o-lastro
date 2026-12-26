@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { readiness } from '../../domain/rules';
 import { useApp } from '../../domain/store';
-import { Card, EmptyState, Notice, PageHeader } from '../../ui/kit';
+import { Card, EmptyState, Notice, PageHeader } from '../../../components';
 import { indicatorsByLawyer, teamIndicator } from './logic';
 
 const dash = (n: number | null, suffix = ''): string => (n === null ? '—' : `${String(n).replace('.', ',')}${suffix}`);

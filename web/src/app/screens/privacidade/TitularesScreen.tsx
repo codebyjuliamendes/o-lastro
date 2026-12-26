@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
 import { Button } from '../../../components';
 import { useApp } from '../../domain/store';
-import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, fmtDate, fmtDateTime } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, fmtDate, fmtDateTime } from '../../../components';
 import { usePriv, run } from './actions';
 import {
   CHANNEL_LABEL,

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Button } from '../../../components';
 import { updateTenant } from '../../domain/rules';
 import { useApp } from '../../domain/store';
-import { Card, ConfirmFooter, Dialog, Notice, PageHeader } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, Notice, PageHeader } from '../../../components';
 import { FeedbackNotice, useFeedback } from './feedback';
 
 /** MSG-022 (doc 09 §15.2). Texto jurídico: sujeito a revisão jurídica antes de uso real (VER-030). */

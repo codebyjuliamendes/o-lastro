@@ -5,7 +5,7 @@ import { useSlice } from '../../domain/slice';
 import { useApp } from '../../domain/store';
 import type { AppState, Case, Member } from '../../domain/types';
 import { Link } from '../../router';
-import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, Tabs } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, Tabs } from '../../../components';
 import {
   DEMO_LABEL,
   FEES_SCOPE_NOTE,

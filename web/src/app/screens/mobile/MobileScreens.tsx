@@ -4,7 +4,7 @@ import { useApp } from '../../domain/store';
 import { useSlice } from '../../domain/slice';
 import type { AppState, Deadline } from '../../domain/types';
 import { Link } from '../../router';
-import { Card, EmptyState, Notice, Tabs } from '../../ui/kit';
+import { Card, EmptyState, Notice, Tabs } from '../../../components';
 import { badgeKind, longDate, urgencyOf } from '../portal/agenda-logic';
 import {
   answerPermission, connectionLabel, isQuiet, mobileStore, notificationTexts, sendSimulated, setPref, setQuiet, todayBrief,

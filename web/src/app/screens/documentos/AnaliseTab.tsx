@@ -3,7 +3,7 @@ import { getCase } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { CaseDocument, Fact } from '../../domain/types';
 import { Link, navigate } from '../../router';
-import { Card, EmptyState } from '../../ui/kit';
+import { Card, EmptyState } from '../../../components';
 import { FactActions } from './FactActions';
 import { AI_SEAL, FACT_STATUS_LABEL, countAwaitingReview, findInconsistencies, hasVerifiedSource, sourceLabel, viewerPath } from './logic';
 

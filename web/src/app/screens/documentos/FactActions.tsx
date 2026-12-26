@@ -3,7 +3,7 @@ import { Button } from '../../../components';
 import { can, confirmFact, correctFact, rejectFact } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { Fact } from '../../domain/types';
-import { ConfirmFooter, Dialog, Field, Notice } from '../../ui/kit';
+import { ConfirmFooter, Dialog, Field, Notice } from '../../../components';
 
 /**
  * Ações humanas sobre um campo sugerido (Confirmar, Corrigir, Rejeitar). A IA nunca confirma (RI-1).

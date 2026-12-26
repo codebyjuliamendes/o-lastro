@@ -4,7 +4,7 @@ import { editDraftBlock, exportDraft, generateDraft, submitForReview } from '../
 import type { Draft, DraftBlock } from '../../domain/types';
 import { useApp } from '../../domain/store';
 import { navigate } from '../../router';
-import { Card, EmptyState, Field, Notice, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Field, Notice, fmtDateTime } from '../../../components';
 import { ApprovalDialog } from './ApprovalDialog';
 import {
   DIFF_LABEL,

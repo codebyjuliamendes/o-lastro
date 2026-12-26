@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../../domain/store';
 import { Link } from '../../router';
-import { Field, PageHeader } from '../../ui/kit';
+import { Field, PageHeader } from '../../../components';
 import { CaseTable } from './CaseTable';
 import { buildRows, isActive, sortByPriority } from './logic';
 import './casos.css';

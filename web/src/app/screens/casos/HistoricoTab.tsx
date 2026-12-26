@@ -1,5 +1,5 @@
 import { useApp } from '../../domain/store';
-import { EmptyState, fmtDateTime } from '../../ui/kit';
+import { EmptyState, fmtDateTime } from '../../../components';
 import { caseAuditEvents, memberName } from './logic';
 import './casos.css';
 

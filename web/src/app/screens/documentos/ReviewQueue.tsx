@@ -1,7 +1,7 @@
 import { StatusBadge, Icon } from '../../../components';
 import { useApp } from '../../domain/store';
 import { Link } from '../../router';
-import { Card, EmptyState, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, PageHeader, fmtDateTime } from '../../../components';
 import { VALIDATION_LABEL, buildQueue, viewerPath } from './logic';
 
 /** TLA-ADV-005 (parte documentos): documentos com validação pendente de todos os casos, do mais antigo ao mais novo. */

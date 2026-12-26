@@ -3,7 +3,7 @@ import { Button } from '../../../components';
 import { approveDraft, contentHash } from '../../domain/rules';
 import type { Draft } from '../../domain/types';
 import { useApp } from '../../domain/store';
-import { ConfirmFooter, Dialog, Notice, fmtDateTime } from '../../ui/kit';
+import { ConfirmFooter, Dialog, Notice, fmtDateTime } from '../../../components';
 import { approvalConsequence } from './logic';
 import './dossie.css';
 

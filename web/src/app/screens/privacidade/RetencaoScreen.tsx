@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '../../../components';
-import { Card, Field, PageHeader, fmtDate } from '../../ui/kit';
+import { Card, Field, PageHeader, fmtDate } from '../../../components';
 import { run, usePriv } from './actions';
 import { ACTION_LABEL, setLegalHold, updateRetention, type RetentionAction, type RetentionRule } from './logic';
 import { FeedbackNotice, HowItWorks, MinutaNotice, Tag, useFeedback, type Feedback } from './ui';

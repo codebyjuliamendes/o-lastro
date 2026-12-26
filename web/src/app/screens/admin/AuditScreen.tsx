@@ -3,7 +3,7 @@ import { Button, Icon, type IconName } from '../../../components';
 import { verifyAuditChain } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { ActorType } from '../../domain/types';
-import { Card, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../../components';
 import { ACTOR_TYPE_LABEL, EMPTY_AUDIT_FILTERS, actorName, auditToCsv, distinct, filterAudit, type AuditFilters } from './logic';
 
 const ACTOR_ICON: Record<ActorType, IconName> = { human: 'person', ai: 'spark', system: 'eq' };
