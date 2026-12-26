@@ -62,7 +62,7 @@ kbd { display: inline-block; min-width: 2ch; padding: 0 var(--space-1); border: 
 .doc-fact--decidido { border-left-color: var(--success); }
 .doc-fact--open { background: var(--background); border-radius: var(--radius-sm); }
 .app-table tr.doc-row--proposto > th { box-shadow: inset 3px 0 0 var(--ai); }
-@media (min-width: 1024px) { .doc-aside { position: sticky; top: var(--space-4); align-self: start; max-height: calc(100vh - 2 * var(--space-4)); overflow-y: auto; } }
+@media (min-width: 1024px) { .doc-page { position: sticky; top: var(--space-4); align-self: start; } .doc-aside { position: sticky; top: var(--space-4); align-self: start; max-height: calc(100vh - 2 * var(--space-4)); overflow-y: auto; } }
 
 /* Direção "Mesa de leitura" (proposta 3) + tabela densa e atalhos visíveis (proposta 2). Só tokens; serifa só no conteúdo do documento. */
 .doc-lines { font-family: var(--font-doc, Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia, serif); font-size: 16px; line-height: 26px; background: var(--card); padding: var(--space-5) var(--space-6, 24px); max-width: 72ch; margin-inline: auto; width: 100%; }
