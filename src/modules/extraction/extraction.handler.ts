@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto';
-import { Inject, Injectable } from '@nestjs/common';
+import { Inject, Injectable, Optional } from '@nestjs/common';
 import { Tx } from '../../shared/database';
 import { LLM_GATEWAY, LlmGateway } from '../ai-gateway/llm-gateway.port';
 import { PROVIDER_POLICY, ProviderPolicy } from '../ai-gateway/provider-policy.port';
@@ -9,6 +9,8 @@ import { JOB_PUBLISHER, JobPublisher } from '../jobs/job.port';
 import { JobEvent, JobHandler, PermanentJobError } from '../jobs/job.port';
 import { OPERATIONS, OperationsPort } from '../operations/operations.port';
 import { OCR_ENGINE, OcrEngine } from './ocr.port';
+import { NATIVE_TEXT_READER, NativeTextReader } from './native-text.port';
+import { readPagesNativeFirst } from './page-reader';
 import { ProposedFact } from './fact-extraction.double';
 
 const FACT_TYPES = new Set(['date', 'amount', 'party_qualification', 'identifier', 'address', 'event', 'clause', 'claim', 'other']);
@@ -29,6 +31,8 @@ export class ExtractionHandler {
     @Inject(OPERATIONS) private readonly ops: OperationsPort,
     @Inject(PROVIDER_POLICY) private readonly policy: ProviderPolicy,
     @Inject(METERING) private readonly metering: Metering,
+    // T3-008: sem leitor nativo configurado, tudo vai ao OCR (comportamento anterior).
+    @Optional() @Inject(NATIVE_TEXT_READER) private readonly native: NativeTextReader | null = null,
   ) {}
 
   /** Registro no JobConsumer: `consumer.on('document_version.scanned', h.handle)` */
@@ -84,8 +88,16 @@ export class ExtractionHandler {
     }
     const bytes = await this.storage.read(v.path);
     if (!bytes) throw new PermanentJobError('object_missing');
-    const ocr = await this.ocr.read(bytes, v.mime);
-    if (ocr.pages.length === 0) return 'skipped';
+    // T3-008 (ADR-013): texto nativo primeiro; OCR só nas páginas sem camada de texto. Página ilegível é gravada (aviso) mas NÃO vai ao LLM.
+    const pages = await readPagesNativeFirst(this.native, this.ocr, bytes, v.mime);
+    if (pages.length === 0) return 'skipped';
+    const legible = pages.filter((p) => p.legible);
+    const ocrCount = pages.filter((p) => p.source === 'ocr').length;
+    if (legible.length === 0) {
+      await this.writePages(tx, ev.tenantId, versionId, v.case_id, pages, null);
+      if (ocrCount) await this.meterOcr(tx, ev.tenantId, versionId, v.case_id, ocrCount);
+      return 'processed';
+    }
 
     const runId = randomUUID();
     const t0 = Date.now();
@@ -93,7 +105,7 @@ export class ExtractionHandler {
       tenantId: ev.tenantId,
       purpose: 'extraction',
       promptRef: 'extract-facts@v0',
-      input: { pages: ocr.pages.map((p) => ({ pageNo: p.pageNo, text: p.text })) },
+      input: { pages: legible.map((p) => ({ pageNo: p.pageNo, text: p.text })) },
       aiRunId: runId,
     });
     // Manifesto: IDs/páginas e hash da entrada, NUNCA o texto (REQ-DAT-022).
@@ -106,8 +118,8 @@ export class ExtractionHandler {
         ev.tenantId,
         v.case_id,
         out.model,
-        JSON.stringify({ documentVersionId: versionId, pages: ocr.pages.map((p) => p.pageNo) }),
-        sha(ocr.pages.map((p) => p.text).join('\f')),
+        JSON.stringify({ documentVersionId: versionId, pages: legible.map((p) => p.pageNo) }),
+        sha(legible.map((p) => p.text).join('\f')),
         out.usage.inputTokens,
         out.usage.outputTokens,
         Date.now() - t0,
@@ -115,14 +127,7 @@ export class ExtractionHandler {
       ],
     );
     // T3-002: consumo medido na MESMA transação, idempotente por chave de negócio (entrega repetida não soma); excedente só alerta (nunca bloqueia).
-    await this.metering.record(tx, ev.tenantId, {
-      metric: 'ocr_pages',
-      quantity: ocr.pages.length,
-      idempotencyKey: `ocr:${versionId}`,
-      sourceType: 'document_version',
-      sourceId: versionId,
-      caseId: v.case_id,
-    });
+    if (ocrCount) await this.meterOcr(tx, ev.tenantId, versionId, v.case_id, ocrCount); // só página lida por OCR consome franquia de OCR
     await this.metering.record(tx, ev.tenantId, {
       metric: 'ai_runs',
       quantity: 1,
@@ -131,28 +136,12 @@ export class ExtractionHandler {
       sourceId: runId,
       caseId: v.case_id,
     });
-    const textIds = new Map<number, { id: string; text: string }>();
-    for (const p of ocr.pages) {
-      const pg = (
-        await tx.query<{ id: string }>(
-          'insert into app.document_pages (tenant_id, document_version_id, case_id, page_no, legibility_score) values ($1,$2,$3,$4,$5) returning id',
-          [ev.tenantId, versionId, v.case_id, p.pageNo, p.confidence],
-        )
-      ).rows[0]!.id;
-      const pt = (
-        await tx.query<{ id: string }>(
-          `insert into app.document_page_texts (tenant_id, page_id, document_version_id, case_id, page_no, revision, source, engine, confidence, text, text_sha256, ai_run_id)
-           values ($1,$2,$3,$4,$5,1,'ocr',$6,$7,$8,$9,$10) returning id`,
-          [ev.tenantId, pg, versionId, v.case_id, p.pageNo, ocr.engine, p.confidence, p.text, sha(p.text), runId],
-        )
-      ).rows[0]!.id;
-      textIds.set(p.pageNo, { id: pt, text: p.text });
-    }
-    await tx.query('update app.document_versions set page_count = $3 where tenant_id = $1 and id = $2', [ev.tenantId, versionId, ocr.pages.length]);
+    const textIds = await this.writePages(tx, ev.tenantId, versionId, v.case_id, pages, runId);
 
     let count = 0;
     for (const f of ((out.output['facts'] as ProposedFact[]) ?? []).slice(0, 200)) {
       const page = textIds.get(f.pageNo);
+      if (page && !legible.some((p) => p.pageNo === f.pageNo)) continue; // página ilegível não fundamenta fato
       const hasValue = f.valueText || f.valueNumeric || f.valueDate;
       if (!page || !FACT_TYPES.has(f.factType) || !f.label || !hasValue || !f.quote) continue; // proposta malformada: descartada
       const start = page.text.indexOf(f.quote); // RI-2: trecho tem que existir LITERALMENTE no texto do OCR; offsets são do código, não da IA
@@ -184,5 +173,46 @@ export class ExtractionHandler {
     }
     await this.jobs.publish(tx, 'ai_run', runId, 'extraction.completed', { runId, caseId: v.case_id, factCount: count });
     return 'processed';
+  }
+
+  private async meterOcr(tx: Tx, tenantId: string, versionId: string, caseId: string, quantity: number): Promise<void> {
+    await this.metering.record(tx, tenantId, {
+      metric: 'ocr_pages',
+      quantity,
+      idempotencyKey: `ocr:${versionId}`,
+      sourceType: 'document_version',
+      sourceId: versionId,
+      caseId,
+    });
+  }
+
+  /** Grava página (qualidade) + revisão 1 do texto com o MÉTODO (native_pdf|ocr) e o motor. Imutáveis (forbid_mutation). */
+  private async writePages(
+    tx: Tx,
+    tenantId: string,
+    versionId: string,
+    caseId: string,
+    pages: Awaited<ReturnType<typeof readPagesNativeFirst>>,
+    runId: string | null,
+  ): Promise<Map<number, { id: string; text: string }>> {
+    const textIds = new Map<number, { id: string; text: string }>();
+    for (const p of pages) {
+      const pg = (
+        await tx.query<{ id: string }>(
+          'insert into app.document_pages (tenant_id, document_version_id, case_id, page_no, legibility_score) values ($1,$2,$3,$4,$5) returning id',
+          [tenantId, versionId, caseId, p.pageNo, p.confidence],
+        )
+      ).rows[0]!.id;
+      const pt = (
+        await tx.query<{ id: string }>(
+          `insert into app.document_page_texts (tenant_id, page_id, document_version_id, case_id, page_no, revision, source, engine, confidence, text, text_sha256, ai_run_id)
+           values ($1,$2,$3,$4,$5,1,$6::app.text_source,$7,$8,$9,$10,$11) returning id`,
+          [tenantId, pg, versionId, caseId, p.pageNo, p.source, p.engine, p.confidence, p.text, sha(p.text), runId],
+        )
+      ).rows[0]!.id;
+      textIds.set(p.pageNo, { id: pt, text: p.text });
+    }
+    await tx.query('update app.document_versions set page_count = $3 where tenant_id = $1 and id = $2', [tenantId, versionId, pages.length]);
+    return textIds;
   }
 }
