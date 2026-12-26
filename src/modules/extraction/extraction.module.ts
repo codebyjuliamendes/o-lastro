@@ -16,6 +16,8 @@ import { FactsController } from './facts.controller';
 import { FactsService } from './facts.service';
 import { TextOcrDouble } from './ocr.double';
 import { OCR_ENGINE } from './ocr.port';
+import { NativePdfTextDouble } from './native-text.double';
+import { NATIVE_TEXT_READER } from './native-text.port';
 
 // OCR e LLM: DOUBLES (provedores indefinidos: PEND-V-53/PEND-F-*). Troca por overrideProvider ou adaptador novo, sem tocar o domínio.
 @Module({
@@ -28,6 +30,7 @@ import { OCR_ENGINE } from './ocr.port';
     ExtractionOpsService,
     ExtractionHandler,
     { provide: OCR_ENGINE, useClass: TextOcrDouble },
+    { provide: NATIVE_TEXT_READER, useClass: NativePdfTextDouble }, // T3-008: adaptador real pendente (PEND-V-102)
     { provide: LLM_GATEWAY, useFactory: () => new FactExtractionLlmDouble() },
   ],
   exports: [ExtractionHandler],

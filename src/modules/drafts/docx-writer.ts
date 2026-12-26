@@ -2,7 +2,7 @@ import { crc32, deflateRawSync } from 'node:zlib';
 import { DraftContent } from './draft-content';
 
 // T4-011 (RI-3, ADR-012): .docx da versão APROVADA gerado por código a partir do modelo canônico em blocos, sem dependência nova
-// (zlib do Node; decisão registrada em docs/PENDENCIAS.md PEND-V-101). DETERMINÍSTICO: mesma versão aprovada + mesmo modelo = mesmos bytes,
+// (zlib do Node; decisão registrada em docs/PENDENCIAS.md PEND-V-103). DETERMINÍSTICO: mesma versão aprovada + mesmo modelo = mesmos bytes,
 // logo o mesmo SHA-256 (definição PROPOSTA de "idêntico", PEND-B01): ZIP com data fixa, ordem fixa de entradas e deflate de nível fixo.
 // Com modelo do escritório: todas as partes do modelo (estilos, cabeçalho, rodapé, numeração, relações) são copiadas byte a byte; só o corpo de
 // word/document.xml é trocado pelos blocos, mantendo a seção (`w:sectPr`: margens e vínculos de cabeçalho/rodapé) do modelo.
