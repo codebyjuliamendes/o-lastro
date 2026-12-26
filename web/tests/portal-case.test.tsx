@@ -21,6 +21,11 @@ describe('Acompanhamento do processo (31:162 / 31:212 / 31:258)', () => {
     assert.equal((h.match(/pj-portal__step /g) ?? []).length, 10);
     assert.equal((h.match(/aria-current="step"/g) ?? []).length, 1);
     assert.ok(h.includes(PROVISIONAL_SUFFIX.trim()));
+    assert.match(h, /O que acontece agora/);
+    assert.match(h, /espera documentos seus/);
+  });
+  it('toda etapa tem explicação simples', () => {
+    for (const s of STAGE_ORDER) assert.ok(STR.caseStageHelp[s]);
   });
   it('Sem pendências (0): texto de vazio, sem CTA', () => {
     const h = html(<CaseProgressView state={{ status: 'ready', data: fixtureCase('legal_analysis', 0) }} />);

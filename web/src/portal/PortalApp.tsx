@@ -18,7 +18,7 @@ export interface PortalAppProps {
   newId?: () => string;
 }
 
-type Route = { name: 'case'; caseId: string } | { name: 'upload' } | { name: 'resolving' } | { name: 'error'; error: ErrorInfo };
+type Route = { name: 'case'; caseId: string } | { name: 'upload'; fromCase?: string } | { name: 'resolving' } | { name: 'error'; error: ErrorInfo };
 
 /**
  * Portal do cliente (acesso só por link, sem senha): Continuar -> sessão em memória -> acompanhamento -> upload.
@@ -78,8 +78,11 @@ export function PortalApp({ api, uploader, session, location, replaceUrl, newId 
           <ErrorPanel title={STR.errOpenCaseTitle} error={route.error} onRetry={resolve} />
         </PortalPage>
       );
-    if (route.name === 'upload') return <UploadScreen api={api} uploader={uploader} />;
-    return <CaseProgressScreen api={api} caseId={route.caseId} onSendDocuments={() => setRoute({ name: 'upload' })} />;
+    if (route.name === 'upload') {
+      const back = route.fromCase;
+      return <UploadScreen api={api} uploader={uploader} {...(back && { onBack: () => setRoute({ name: 'case', caseId: back }) })} />;
+    }
+    return <CaseProgressScreen api={api} caseId={route.caseId} onSendDocuments={() => setRoute({ name: 'upload', fromCase: route.caseId })} />;
   }, [authed, gate, route, api, uploader, onContinue, resolve]);
   return content;
 }

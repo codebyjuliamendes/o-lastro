@@ -73,7 +73,20 @@ export function CaseProgressView({ state, onRetry, onSendDocuments, onCopySuppor
         </p>
         <p className="pj-portal__stage">{stageLabel(c.stage)}</p>
         {idx >= 0 && <p className="pj-portal__body">{STR.caseStepOf(idx + 1, STAGE_ORDER.length)}</p>}
+        {idx >= 0 && (
+          <div className="pj-portal__bar" aria-hidden="true">
+            <div className="pj-portal__bar-fill" style={{ width: `${Math.round(((idx + 1) / STAGE_ORDER.length) * 100)}%` }} />
+          </div>
+        )}
       </section>
+      {STR.caseStageHelp[c.stage] && (
+        <section className="pj-portal__card" aria-labelledby="pj-now-h">
+          <h3 id="pj-now-h" className="pj-portal__label">
+            {STR.caseWhatNow}
+          </h3>
+          <p className="pj-portal__body">{STR.caseStageHelp[c.stage]}</p>
+        </section>
+      )}
       {pending !== undefined && pending > 0 && (
         <section className="pj-portal__card" aria-labelledby="pj-pend-h">
           <p id="pj-pend-h" className="pj-portal__label">
@@ -86,7 +99,12 @@ export function CaseProgressView({ state, onRetry, onSendDocuments, onCopySuppor
         </section>
       )}
       {pending === 0 && <p className="pj-portal__body">{STR.caseNoPending}</p>}
-      <Steps stage={c.stage} />
+      <section aria-labelledby="pj-steps-h">
+        <h3 id="pj-steps-h" className="pj-portal__label">
+          {STR.caseStagesLabel}
+        </h3>
+        <Steps stage={c.stage} />
+      </section>
     </PortalPage>
   );
 }

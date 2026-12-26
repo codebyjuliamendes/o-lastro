@@ -3,10 +3,13 @@ import { Button } from '../../components';
 import type { PortalApi, SignedUploader } from '../api/client';
 import { classifyError } from '../api/errors';
 import type { DocumentRequest, DocumentRequestItem } from '../api/types';
-import { MAX_FILE_BYTES_LABEL, STR } from '../strings';
-import { UploadController, sha256HexOfBlob, type FileEntry, type UploadState } from '../upload/controller';
+import { STR } from '../strings';
+import { UploadController, sha256HexOfBlob, type UploadState } from '../upload/controller';
 import { ACCEPT_ATTR } from '../upload/validation';
-import { ErrorPanel, PortalPage, Skeleton, errorText, type ErrorInfo, PortalHeading } from './common';
+import { ErrorPanel, PortalPage, Skeleton, type ErrorInfo, PortalHeading } from './common';
+import { FileCard, fileErrorText } from './upload/FileCard';
+import { ItemPicker } from './upload/ItemPicker';
+export { formatBytes } from './upload/FileCard';
 
 export type UploadLoad =
   | { status: 'loading' }
@@ -34,30 +37,6 @@ export async function loadUpload(api: PortalApi, requestId?: string): Promise<Up
   }
 }
 
-function localProblemText(f: FileEntry): string {
-  if (f.localProblem === 'type') return STR.uploadLocalType(f.name);
-  if (f.localProblem === 'size') return STR.uploadLocalSize(f.name, MAX_FILE_BYTES_LABEL);
-  return STR.uploadLocalEmpty(f.name);
-}
-
-function fileErrorText(e: ErrorInfo): string {
-  switch (e.kind) {
-    case 'network':
-      return STR.uploadErrNetwork;
-    case 'session':
-      return STR.uploadErrSession;
-    case 'rate_limited':
-      return errorText(e);
-    case 'forbidden':
-      return STR.uploadErrForbidden;
-    case 'rejected':
-    case 'not_found':
-      return STR.uploadErrRejected;
-    default:
-      return STR.uploadErrServer;
-  }
-}
-
 /** Resumo para leitor de tela (aria-live polite): muda por arquivo concluído/erro, não a cada 1% de progresso. */
 export function statusSummary(s: UploadState): string {
   const valid = s.files.filter((f) => f.status !== 'invalid');
@@ -69,58 +48,6 @@ export function statusSummary(s: UploadState): string {
   return '';
 }
 
-function FileCard({ f, onRetry, onRemove, disabled }: { f: FileEntry; onRetry: () => void; onRemove: () => void; disabled: boolean }) {
-  const pct = Math.round(f.progress * 100);
-  if (f.status === 'error' && f.error) {
-    return (
-      <li className="pj-portal__card pj-portal__card--error">
-        <p className="pj-portal__label pj-portal__label--error">{STR.uploadFileFailed(f.name)}</p>
-        <p className="pj-portal__small">{fileErrorText(f.error)}</p>
-        {f.error.requestId && (
-          <p className="pj-portal__small">
-            {STR.supportCode}: <code>{f.error.requestId}</code>
-          </p>
-        )}
-        {f.error.kind !== 'session' && (
-          <Button className="pj-portal__cta-inline" disabled={disabled} onClick={onRetry}>
-            {STR.uploadRetry}
-          </Button>
-        )}
-      </li>
-    );
-  }
-  if (f.status === 'invalid') {
-    return (
-      <li className="pj-portal__card pj-portal__card--error">
-        <p className="pj-portal__label pj-portal__label--error">{f.name}</p>
-        <p className="pj-portal__small" role="alert">
-          {localProblemText(f)}
-        </p>
-        <Button variant="secondary" onClick={onRemove}>
-          {STR.uploadRemove}
-        </Button>
-      </li>
-    );
-  }
-  const phaseText = f.status === 'done' ? STR.uploadDone : f.status === 'queued' ? STR.uploadQueued : f.phase === 'preparing' ? STR.uploadPreparing : f.phase === 'finalizing' ? STR.uploadFinalizing : STR.uploadSending(pct);
-  return (
-    <li className="pj-portal__card">
-      <p className="pj-portal__label">{f.name}</p>
-      {f.status === 'sending' && (
-        <div className="pj-portal__bar" role="progressbar" aria-label={f.name} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-          <div className="pj-portal__bar-fill" style={{ width: `${pct}%` }} />
-        </div>
-      )}
-      <p className="pj-portal__small">{phaseText}</p>
-      {f.status === 'queued' && (
-        <Button variant="secondary" onClick={onRemove}>
-          {STR.uploadRemove}
-        </Button>
-      )}
-    </li>
-  );
-}
-
 export interface UploadViewProps {
   load: UploadLoad;
   upload: UploadState;
@@ -130,13 +57,17 @@ export interface UploadViewProps {
   onSend?: () => void;
   onRetryFile?: (id: string) => void;
   onRemoveFile?: (id: string) => void;
+  /** Volta ao acompanhamento (quando o portal veio de lá). */
+  onBack?: () => void;
 }
 
 /**
  * Upload de documentos (Figma 25:58 Padrão, 25:66 Enviando, 25:74 Erro). EP-POR-003..006.
- * Escritório (nome) não existe no DTO: intro sem o nome (PEND-V-100). Habilitação do envio é só de UX (há arquivo válido).
+ * Escritório (nome) não existe no DTO: intro sem o nome (PEND-V-100). Mobile-first: escolher arquivo OU tirar foto.
+ * Botão Enviar nunca fica desabilitado sem motivo: sem arquivo, o clique explica o que fazer (skill forms).
  */
-export function UploadView({ load, upload, onRetryLoad, onItem, onPick, onSend, onRetryFile, onRemoveFile }: UploadViewProps) {
+export function UploadView({ load, upload, onRetryLoad, onItem, onPick, onSend, onRetryFile, onRemoveFile, onBack }: UploadViewProps) {
+  const [noFiles, setNoFiles] = useState(false);
   if (load.status === 'loading') {
     return (
       <PortalPage busy>
@@ -155,38 +86,57 @@ export function UploadView({ load, upload, onRetryLoad, onItem, onPick, onSend, 
     return (
       <PortalPage>
         <PortalHeading className="pj-portal__h1">{STR.uploadTitle}</PortalHeading>
-        <p className="pj-portal__body">{STR.uploadEmpty}</p>
+        <section className="pj-portal__card pj-portal__empty">
+          <p className="pj-portal__body">{STR.uploadEmpty}</p>
+        </section>
+        {onBack && (
+          <Button variant="secondary" className="pj-portal__cta" onClick={onBack}>
+            {STR.uploadBack}
+          </Button>
+        )}
       </PortalPage>
     );
   }
   const queued = upload.files.filter((f) => f.status === 'queued').length;
+  const valid = upload.files.filter((f) => f.status !== 'invalid');
+  const allDone = valid.length > 0 && !upload.busy && valid.every((f) => f.status === 'done');
   const summary = statusSummary(upload);
-  const canSend = queued > 0 && !upload.busy && !!upload.itemId;
-  const selected = load.items.find((i) => i.id === upload.itemId);
+  const doneItems = load.items.filter((i) => i.status !== 'pending' && i.status !== 'rejected').length;
+  const showNoFiles = noFiles && queued === 0;
+  const pick = (fl: FileList | null) => {
+    setNoFiles(false);
+    onPick?.(fl);
+  };
+  const send = () => {
+    if (upload.busy) return;
+    if (queued === 0) {
+      setNoFiles(true);
+      return;
+    }
+    onSend?.();
+  };
   return (
     <PortalPage busy={upload.busy}>
       <PortalHeading className="pj-portal__h1">{STR.uploadTitle}</PortalHeading>
       <p className="pj-portal__body">{STR.uploadIntro}</p>
-      {load.items.length > 1 && (
-        <div className="pj-portal__field">
-          <label htmlFor="pj-item" className="pj-portal__label">
-            {STR.uploadItemLabel}
-          </label>
-          <select id="pj-item" className="pj-portal__select" value={upload.itemId ?? ''} onChange={(e) => onItem?.(e.target.value)}>
-            {load.items.map((i) => (
-              <option key={i.id} value={i.id}>
-                {i.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      )}
-      {selected?.rejectionReason && <p className="pj-portal__small">{STR.itemRejectedReason(selected.rejectionReason)}</p>}
-      <label className="pj-portal__drop">
-        <input className="pj-portal__file" type="file" multiple accept={ACCEPT_ATTR} disabled={upload.busy} onChange={(e) => onPick?.(e.target.files)} />
-        <span className="pj-portal__label">{STR.uploadDropTitle}</span>
-        <span className="pj-portal__caption">{STR.uploadDropHint}</span>
-      </label>
+      <p className="pj-portal__caption">{STR.uploadProgressItems(doneItems, load.items.length)}</p>
+      <ItemPicker items={load.items} {...(upload.itemId && { value: upload.itemId })} {...(onItem && { onChange: onItem })} disabled={upload.busy} />
+      <div className="pj-portal__pickers">
+        <label className="pj-portal__drop">
+          <input className="pj-portal__file" type="file" multiple accept={ACCEPT_ATTR} disabled={upload.busy} aria-describedby="pj-drop-hint" onChange={(e) => pick(e.target.files)} />
+          <span className="pj-portal__label">{STR.uploadDropTitle}</span>
+          <span id="pj-drop-hint" className="pj-portal__caption">
+            {STR.uploadDropHint}
+          </span>
+        </label>
+        <label className="pj-portal__drop pj-portal__drop--camera">
+          <input className="pj-portal__file" type="file" accept="image/jpeg,image/png" capture="environment" disabled={upload.busy} aria-describedby="pj-camera-hint" onChange={(e) => pick(e.target.files)} />
+          <span className="pj-portal__label">{STR.uploadCamera}</span>
+          <span id="pj-camera-hint" className="pj-portal__caption">
+            {STR.uploadCameraHint}
+          </span>
+        </label>
+      </div>
       <div className="pj-portal__live" role="status" aria-live="polite" aria-atomic="true">
         {summary}
       </div>
@@ -197,19 +147,40 @@ export function UploadView({ load, upload, onRetryLoad, onItem, onPick, onSend, 
           ))}
         </ul>
       )}
-      <Button className="pj-portal__cta" loading={upload.busy} disabled={!canSend && !upload.busy} aria-describedby={!canSend && !upload.busy ? 'pj-send-why' : undefined} onClick={onSend}>
-        {STR.uploadSend}
-      </Button>
-      {!canSend && !upload.busy && queued === 0 && (
-        <p id="pj-send-why" className="pj-portal__caption">
-          {STR.uploadSendDisabledNoFiles}
-        </p>
+      {allDone && queued === 0 ? (
+        <section className="pj-portal__card pj-portal__card--success" aria-labelledby="pj-ok-h">
+          <p id="pj-ok-h" className="pj-portal__label pj-portal__label--success">
+            {STR.uploadSuccessTitle}
+          </p>
+          <p className="pj-portal__small">{STR.uploadAllDone(valid.length)}</p>
+          {onBack && (
+            <Button className="pj-portal__cta" onClick={onBack}>
+              {STR.uploadBack}
+            </Button>
+          )}
+        </section>
+      ) : (
+        <div className="pj-portal__sticky">
+          {showNoFiles && (
+            <p id="pj-send-why" className="pj-portal__small pj-portal__label--error" role="alert">
+              {STR.uploadNoFilesError}
+            </p>
+          )}
+          <Button className="pj-portal__cta" loading={upload.busy} aria-describedby={showNoFiles ? 'pj-send-why' : undefined} onClick={send}>
+            {STR.uploadSend}
+          </Button>
+        </div>
+      )}
+      {onBack && !allDone && (
+        <Button variant="ghost" className="pj-portal__cta" onClick={onBack} disabled={upload.busy}>
+          {STR.uploadBack}
+        </Button>
       )}
     </PortalPage>
   );
 }
 
-export function UploadScreen({ api, uploader, requestId }: { api: PortalApi; uploader: SignedUploader; requestId?: string }) {
+export function UploadScreen({ api, uploader, requestId, onBack }: { api: PortalApi; uploader: SignedUploader; requestId?: string; onBack?: () => void }) {
   const [load, setLoad] = useState<UploadLoad>({ status: 'loading' });
   const doLoad = useCallback(() => {
     setLoad({ status: 'loading' });
@@ -223,7 +194,7 @@ export function UploadScreen({ api, uploader, requestId }: { api: PortalApi; upl
     [api, uploader, rid],
   );
   useEffect(() => {
-    if (controller && load.status === 'ready' && load.items[0]) controller.setItem(load.items[0].id);
+    if (controller && load.status === 'ready' && load.items[0]) controller.setItem((load.items.find((i) => i.status === 'pending' || i.status === 'rejected') ?? load.items[0]).id);
   }, [controller, load]);
   const upload = useSyncExternalStore(
     (fn) => controller?.subscribe(fn) ?? (() => undefined),
@@ -241,6 +212,7 @@ export function UploadScreen({ api, uploader, requestId }: { api: PortalApi; upl
       onSend={() => void controller?.start()}
       onRetryFile={(id) => void controller?.retry(id)}
       onRemoveFile={(id) => controller?.remove(id)}
+      {...(onBack && { onBack })}
     />
   );
 }
