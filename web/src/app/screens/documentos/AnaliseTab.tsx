@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { ConfidenceBadge, Icon, ProvenanceBadge, SourceChip, StatusBadge, type ProvenanceKey } from '../../../components';
 import { getCase } from '../../domain/rules';
 import { useApp } from '../../domain/store';
@@ -5,7 +6,8 @@ import type { CaseDocument, Fact } from '../../domain/types';
 import { Link, navigate } from '../../router';
 import { Card, EmptyState } from '../../../components';
 import { FactActions } from './FactActions';
-import { AI_SEAL, FACT_STATUS_LABEL, countAwaitingReview, findInconsistencies, hasVerifiedSource, sourceLabel, viewerPath } from './logic';
+import { FactFilters } from './FactFilters';
+import { AI_SEAL, FACT_STATUS_LABEL, countAwaitingReview, countByFilter, matchesFilter, type FactFilter, findInconsistencies, hasVerifiedSource, sourceLabel, viewerPath } from './logic';
 
 export function provenanceOf(f: Fact): ProvenanceKey {
   if (f.status === 'corrected') return 'ai-text:corrected';
@@ -38,6 +40,7 @@ export function FactSourceChip({ fact, doc, caseId }: { fact: Fact; doc: CaseDoc
 /** Aba "Análise" do workspace do caso = TLA-ADV-013 Triagem citada. */
 export function AnaliseTab({ caseId }: { caseId: string }) {
   const { state } = useApp();
+  const [filter, setFilter] = useState<FactFilter>('todos');
   const c = getCase(state, caseId);
   if (!c) return <EmptyState title="Caso não encontrado" hint="Volte à lista de casos e abra o caso novamente." />;
 
@@ -45,6 +48,9 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
   const facts = state.facts.filter((f) => f.caseId === caseId);
   const awaiting = countAwaitingReview(facts);
   const inconsistencies = findInconsistencies(facts, docs);
+  const docOf = (f: Fact) => docs.find((d) => d.id === f.documentId);
+  const counts = countByFilter(facts, docOf);
+  const firstPending = facts.find((f) => f.status === 'suggested');
 
   return (
     <div className="app-stack">
@@ -58,6 +64,22 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
           </span>
         </div>
         <p className="app-sub">Os campos abaixo foram lidos pela IA. Cada um cita documento e página; só vira dado do caso depois que uma pessoa confere.</p>
+        {firstPending && (
+          <Link
+            to={viewerPath(caseId, firstPending.documentId, firstPending.evidence?.page, firstPending.evidence?.lineIndex)}
+            className="doc-link"
+          >
+            Conferir lado a lado com o documento (atalhos de teclado)
+          </Link>
+        )}
+        {facts.length > 0 && (
+          <FactFilters
+            counts={counts}
+            value={filter}
+            onChange={setFilter}
+            options={['todos', 'a_conferir', 'conferidos', 'rejeitados', 'sem_fonte', 'baixa_confianca']}
+          />
+        )}
       </Card>
 
       {inconsistencies.length > 0 && (
@@ -92,7 +114,9 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
         />
       ) : (
         docs.map((d) => {
-          const own = facts.filter((f) => f.documentId === d.id);
+          const all = facts.filter((f) => f.documentId === d.id);
+          const own = all.filter((f) => matchesFilter(f, filter, d));
+          if (filter !== 'todos' && own.length === 0) return null;
           return (
             <Card
               key={d.id}
@@ -108,11 +132,11 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
                   <Icon name="alert" /> Texto oculto detectado: este documento não foi enviado à IA. Não há campos sugeridos; revise manualmente.
                 </p>
               )}
-              {own.length === 0 ? (
+              {all.length === 0 ? (
                 !d.flaggedHiddenText && <p className="app-sub">Nenhum campo extraído deste documento.</p>
               ) : (
                 <div className="doc-scroll">
-                  <table className="app-table">
+                  <table className="app-table doc-dense">
                     <caption className="doc-sr">Campos extraídos de {d.name}</caption>
                     <thead>
                       <tr>
@@ -127,7 +151,7 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
                         const st = FACT_STATUS_LABEL[f.status];
                         const prev = f.history.length > 0 ? f.history[f.history.length - 1]!.previousValue : undefined;
                         return (
-                          <tr key={f.id}>
+                          <tr key={f.id} className={f.status === 'suggested' ? 'doc-row--proposto' : undefined}>
                             <th scope="row" className="doc-rowhead">
                               {f.field}
                             </th>
@@ -159,6 +183,9 @@ export function AnaliseTab({ caseId }: { caseId: string }) {
             </Card>
           );
         })
+      )}
+      {docs.length > 0 && filter !== 'todos' && counts[filter] === 0 && (
+        <EmptyState title="Nenhum campo neste filtro" hint="Escolha outro filtro ou mostre todos os campos." action={<button type="button" className="doc-filter" onClick={() => setFilter('todos')}>Mostrar todos</button>} />
       )}
     </div>
   );

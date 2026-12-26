@@ -12,7 +12,7 @@ export function ReviewQueue() {
   const hidden = queue.filter((q) => q.doc.flaggedHiddenText).length;
   return (
     <div className="app-stack">
-      <PageHeader title="Fila de conferência" subtitle="Documentos que esperam conferência de uma pessoa, do mais antigo ao mais novo." />
+      <PageHeader title="Fila de conferência" subtitle="Documentos que esperam conferência de uma pessoa, do mais antigo ao mais novo. Ao abrir um documento, use J/K para navegar entre os campos, C ou Enter para confirmar e ? para ver todos os atalhos." />
       {queue.length > 0 && (
         <div className="doc-kpis">
           <div className="doc-kpi">
@@ -34,7 +34,7 @@ export function ReviewQueue() {
           <EmptyState title="Nenhum documento aguardando conferência" hint="Quando o cliente enviar um documento, ele aparece aqui até alguém conferir." />
         ) : (
           <div className="doc-scroll">
-            <table className="app-table">
+            <table className="app-table doc-dense">
               <caption className="doc-sr">Documentos aguardando conferência, por antiguidade</caption>
               <thead>
                 <tr>

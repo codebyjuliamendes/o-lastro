@@ -200,3 +200,100 @@ export function syntheticFileName(itemName: string): string {
     .replace(/^-|-$/g, '');
   return `${slug || 'documento'}-simulado.pdf`;
 }
+
+// ---------- filtros e contagens dos campos (conferência) ----------
+
+export type FactFilter = 'todos' | 'a_conferir' | 'conferidos' | 'rejeitados' | 'sem_fonte' | 'baixa_confianca';
+
+export const FACT_FILTER_LABEL: Record<FactFilter, string> = {
+  todos: 'Todos',
+  a_conferir: 'A conferir',
+  conferidos: 'Conferidos por pessoa',
+  rejeitados: 'Rejeitados',
+  sem_fonte: 'Sem fonte verificada',
+  baixa_confianca: 'Baixa confiança',
+};
+
+/** Filtro de um campo. `docOf` resolve o documento (para checar a fonte verificada, RI-2). */
+export function matchesFilter(f: Fact, filter: FactFilter, doc: CaseDocument | undefined): boolean {
+  switch (filter) {
+    case 'todos':
+      return true;
+    case 'a_conferir':
+      return f.status === 'suggested';
+    case 'conferidos':
+      return f.status === 'confirmed' || f.status === 'corrected';
+    case 'rejeitados':
+      return f.status === 'rejected';
+    case 'sem_fonte':
+      return !hasVerifiedSource(doc, f);
+    case 'baixa_confianca':
+      return f.confidence === 'low';
+  }
+}
+
+export function countByFilter(facts: Fact[], docOf: (f: Fact) => CaseDocument | undefined): Record<FactFilter, number> {
+  const out = { todos: 0, a_conferir: 0, conferidos: 0, rejeitados: 0, sem_fonte: 0, baixa_confianca: 0 } as Record<FactFilter, number>;
+  for (const f of facts) for (const k of Object.keys(out) as FactFilter[]) if (matchesFilter(f, k, docOf(f))) out[k] += 1;
+  return out;
+}
+
+/** Próximo (dir=1) ou anterior (dir=-1) campo da lista, circular. Sem atual: o primeiro (ou último). */
+export function stepFact(facts: Fact[], currentId: string | null, dir: 1 | -1): Fact | undefined {
+  if (facts.length === 0) return undefined;
+  const i = facts.findIndex((f) => f.id === currentId);
+  if (i < 0) return dir === 1 ? facts[0] : facts[facts.length - 1];
+  return facts[(i + dir + facts.length) % facts.length];
+}
+
+/** Próximo campo que ainda espera conferência, depois do atual (circular), excluindo o atual. */
+export function nextPending(facts: Fact[], currentId: string | null): Fact | undefined {
+  const i = facts.findIndex((f) => f.id === currentId);
+  for (let k = 1; k <= facts.length; k++) {
+    const f = facts[(i + k + facts.length) % facts.length]!;
+    if (f.status === 'suggested' && f.id !== currentId) return f;
+  }
+  return undefined;
+}
+
+// ---------- atalhos de teclado da conferência ----------
+
+export type ReviewCommand = 'proximo' | 'anterior' | 'proximo_pendente' | 'confirmar' | 'corrigir' | 'rejeitar' | 'ajuda';
+
+export const SHORTCUTS: { keys: string; command: ReviewCommand; text: string }[] = [
+  { keys: 'J', command: 'proximo', text: 'Próximo campo' },
+  { keys: 'K', command: 'anterior', text: 'Campo anterior' },
+  { keys: 'N', command: 'proximo_pendente', text: 'Próximo campo a conferir' },
+  { keys: 'C', command: 'confirmar', text: 'Confirmar o campo aberto (só com fonte verificada). Enter também confirma.' },
+  { keys: 'E', command: 'corrigir', text: 'Corrigir o campo aberto' },
+  { keys: 'R', command: 'rejeitar', text: 'Rejeitar o campo aberto' },
+  { keys: '?', command: 'ajuda', text: 'Mostrar ou esconder os atalhos' },
+];
+
+export interface KeyLike {
+  key: string;
+  ctrlKey?: boolean;
+  metaKey?: boolean;
+  altKey?: boolean;
+  target?: EventTarget | null;
+}
+
+const isTyping = (t: EventTarget | null | undefined): boolean => {
+  const el = t as { tagName?: string; isContentEditable?: boolean; closest?: (s: string) => unknown } | null | undefined;
+  if (!el || typeof el.tagName !== 'string') return false;
+  if (el.isContentEditable) return true;
+  if (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return true;
+  return typeof el.closest === 'function' && el.closest('[role="dialog"]') !== null;
+};
+
+/** Tecla -> comando. Ignora teclas com Ctrl/Cmd/Alt (reservadas ao navegador) e digitação em campos ou diálogos. */
+export function commandForKey(e: KeyLike): ReviewCommand | undefined {
+  if (e.ctrlKey || e.metaKey || e.altKey || isTyping(e.target)) return undefined;
+  if (e.key === '?') return 'ajuda';
+  // Enter confirma só fora de controles (num botão ou link, Enter continua ativando o próprio controle).
+  if (e.key === 'Enter') {
+    const tag = (e.target as { tagName?: string } | null | undefined)?.tagName ?? '';
+    return /^(BUTTON|A|SUMMARY)$/.test(tag) ? undefined : 'confirmar';
+  }
+  return SHORTCUTS.find((s) => s.keys.toLowerCase() === e.key.toLowerCase())?.command;
+}
