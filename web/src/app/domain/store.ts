@@ -1,59 +1,31 @@
-import { useCallback, useSyncExternalStore } from 'react';
+import { useCallback } from 'react';
 import type { AppState, Member } from './types';
 import { currentMember, type Outcome, type Result } from './rules';
 import { buildSeed } from './seed';
+import { defaultSource } from './fonte';
+import { Store } from './store-base';
+import { rootStore, useStoreSelector } from './raiz';
 
 /**
- * Store local do MOCK (sem backend). Persistência em localStorage só para a demonstração sobreviver a recarregar;
- * "Restaurar demonstração" volta à seed sintética. Nada aqui é dado real (CLAUDE.md §9.2).
+ * Estado principal do MOCK (sem backend): a fatia `app` do store raiz. Persistência pela porta `StateSource`
+ * (localStorage na demonstração); "Restaurar demonstração" volta à seed sintética. Nada aqui é dado real (CLAUDE.md §9.2).
  */
-const KEY = 'lastro.mock.estado.v2';
+export const APP_KEY = 'lastro.mock.estado.v2';
 
-function load(): AppState {
-  try {
-    const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as AppState;
-  } catch {
-    /* estado corrompido: recomeça da seed */
-  }
-  return buildSeed();
-}
-
-type Listener = () => void;
-
-export class AppStore {
-  private state: AppState;
-  private listeners = new Set<Listener>();
-  constructor(initial?: AppState, private readonly persist = true) {
-    this.state = initial ?? load();
-  }
-  getState = (): AppState => this.state;
-  subscribe = (l: Listener): (() => void) => {
-    this.listeners.add(l);
-    return () => this.listeners.delete(l);
-  };
-  private set(next: AppState): void {
-    this.state = next;
-    if (this.persist && typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem(KEY, JSON.stringify(next));
-      } catch {
-        /* cota cheia: segue só em memória */
-      }
-    }
-    this.listeners.forEach((l) => l());
+export class AppStore extends Store<AppState> {
+  constructor(initial?: AppState, persist = true) {
+    super(APP_KEY, buildSeed, defaultSource, persist, initial);
   }
   /** Executa uma regra pura sobre o estado atual; só grava se deu certo. */
   act<T>(fn: (s: AppState, ctx: { byId: string; at: string }) => Outcome<T>): Result<T> {
-    const o = fn(this.state, { byId: this.state.currentUserId, at: new Date().toISOString() });
+    const state = this.getState();
+    const o = fn(state, { byId: state.currentUserId, at: new Date().toISOString() });
     if (o.result.ok) this.set(o.state);
     return o.result;
   }
   switchUser(memberId: string): void {
-    if (this.state.members.some((m) => m.id === memberId)) this.set({ ...this.state, currentUserId: memberId });
-  }
-  reset(): void {
-    this.set(buildSeed());
+    const state = this.getState();
+    if (state.members.some((m) => m.id === memberId)) this.set({ ...state, currentUserId: memberId });
   }
   /** Para telas que precisam de uma mutação simples e sem regra (ex.: avisos). Regras de negócio vão em rules.ts. */
   replace(next: AppState): void {
@@ -62,9 +34,12 @@ export class AppStore {
 }
 
 export const appStore = new AppStore();
+rootStore.register(appStore);
+
+const whole = (s: AppState): AppState => s;
 
 export function useAppState(store: AppStore = appStore): AppState {
-  return useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  return useStoreSelector(store, whole);
 }
 
 export interface UseApp {

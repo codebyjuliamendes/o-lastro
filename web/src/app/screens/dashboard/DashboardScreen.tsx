@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { DeadlineBadge, StatusBadge } from '../../../components';
 import { useApp } from '../../domain/store';
 import { Link } from '../../router';
-import { Card, EmptyState, PageHeader } from '../../ui/kit';
+import { Card, EmptyState, PageHeader } from '../../../components';
 import { PrepMeter } from '../casos/CaseTable';
 import { deadlineKind, longDate } from '../casos/logic';
 import { buildDashboard } from './logic';

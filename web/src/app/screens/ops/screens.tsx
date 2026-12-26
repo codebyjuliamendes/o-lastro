@@ -4,7 +4,7 @@ import { setEnabledTemplates } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { AppState } from '../../domain/types';
 import { Link } from '../../router';
-import { Card, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../../components';
 import {
   EMERGENCY_HOURS,
   EMERGENCY_MIN_JUSTIFICATION,

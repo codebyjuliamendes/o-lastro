@@ -4,7 +4,7 @@ import { addInternalDeadline, can, decideDeadline } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { AppState, Deadline } from '../../domain/types';
 import { Link } from '../../router';
-import { Card, Dialog, EmptyState, Field, Notice, PageHeader } from '../../ui/kit';
+import { Card, Dialog, EmptyState, Field, Notice, PageHeader } from '../../../components';
 import { agendaItems, badgeKind, candidateItems, groupByDate, internalList, longDate, proceduralList, urgencyOf, type Scope } from './agenda-logic';
 
 const caseLabel = (state: AppState, caseId: string): string => {

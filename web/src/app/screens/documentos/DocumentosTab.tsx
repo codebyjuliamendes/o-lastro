@@ -4,7 +4,7 @@ import { can, getCase, receiveDocument, runExtraction, validateDocument } from '
 import { useApp } from '../../domain/store';
 import type { CaseDocument, RequestItemStatus } from '../../domain/types';
 import { Link } from '../../router';
-import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, fmtDateTime } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, fmtDateTime } from '../../../components';
 import { VALIDATION_LABEL, buildSyntheticPages, syntheticFileName, uploadTargets, viewerPath } from './logic';
 
 const ITEM_STATUS: Record<RequestItemStatus, string> = {

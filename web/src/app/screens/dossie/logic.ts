@@ -145,3 +145,44 @@ export function demoExportText(draft: Draft, hash: string): string {
   const body = draft.blocks.map((b) => `\n## ${b.heading}\n${b.text}`).join('\n');
   return `${head}${body}\n`;
 }
+
+// ---------- trilha do ciclo (7 etapas) ----------
+
+export type StepState = 'done' | 'current' | 'todo';
+export interface CycleStep {
+  key: 'solicitacao' | 'upload' | 'extracao' | 'validacao' | 'minuta' | 'aprovacao' | 'exportacao';
+  label: string;
+  state: StepState;
+}
+
+/** Ciclo solicitação → exportação, derivado só de contagens do estado (determinístico, sem IA). A etapa atual é a primeira não concluída. */
+export function cycleSteps(state: AppState, caseId: string): CycleStep[] {
+  const facts = state.facts.filter((f) => f.caseId === caseId && f.status !== 'rejected');
+  const drafts = state.drafts.filter((d) => d.caseId === caseId);
+  const raw: [CycleStep['key'], string, boolean][] = [
+    ['solicitacao', 'Solicitação', state.requests.some((r) => r.caseId === caseId && r.status !== 'draft' && r.status !== 'canceled')],
+    ['upload', 'Upload', state.documents.some((d) => d.caseId === caseId)],
+    ['extracao', 'Extração', facts.length > 0],
+    ['validacao', 'Validação', facts.length > 0 && facts.every((f) => f.status !== 'suggested')],
+    ['minuta', 'Minuta', drafts.length > 0],
+    ['aprovacao', 'Aprovação', drafts.some((d) => d.status === 'approved')],
+    ['exportacao', 'Exportação', state.exports.some((e) => e.caseId === caseId)],
+  ];
+  const firstOpen = raw.findIndex(([, , done]) => !done);
+  return raw.map(([key, label, done], i) => ({ key, label, state: done ? 'done' : i === firstOpen ? 'current' : 'todo' }));
+}
+
+// ---------- resumo do que está sendo aprovado ----------
+
+export interface ApprovalSummary {
+  blocks: number;
+  withSource: number;
+  inferences: number;
+}
+
+export function approvalSummary(draft: Draft): ApprovalSummary {
+  const s = splitBlocks(draft.blocks);
+  return { blocks: draft.blocks.length, withSource: s.supported.length, inferences: s.inferences.length };
+}
+
+export const pct = (done: number, total: number): number => (total === 0 ? 0 : Math.round((done / total) * 100));

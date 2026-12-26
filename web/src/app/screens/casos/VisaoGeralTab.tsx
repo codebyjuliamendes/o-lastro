@@ -2,7 +2,7 @@ import { DeadlineBadge, StatusBadge } from '../../../components';
 import { readiness } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import { Link } from '../../router';
-import { Card, EmptyState } from '../../ui/kit';
+import { Card, EmptyState } from '../../../components';
 import { PrepMeter } from './CaseTable';
 import { deadlineKind, longDate, urgencyOf, visibleDeadlines } from './logic';
 import './casos.css';

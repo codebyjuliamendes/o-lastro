@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { buildSeed } from '../src/app/domain/seed';
 import { approveDraft, editDraftBlock, generateDraft, submitForReview } from '../src/app/domain/rules';
 import type { Draft, Member } from '../src/app/domain/types';
-import { approveExplanation, diffDrafts, divergences, exportInfo, reviewQueue, showApproveButton, splitBlocks } from '../src/app/screens/dossie/logic';
+import { approvalSummary, approveExplanation, cycleSteps, diffDrafts, pct, divergences, exportInfo, reviewQueue, showApproveButton, splitBlocks } from '../src/app/screens/dossie/logic';
 
 const AT = '2026-12-14T12:00:00.000Z';
 const member = (id: string): Member => buildSeed().members.find((m) => m.id === id)!;
@@ -105,4 +105,26 @@ test('fluxo: IA gera rascunho, não aprova; humano com permissão aprova (RI-1)'
   s = submitForReview(s, { draftId: draft.id, byId: 'm_adv1', at: AT }).state;
   assert.equal(approveDraft(s, { draftId: draft.id, byId: 'ai', at: AT }).result.ok, false);
   assert.equal(approveDraft(s, { draftId: draft.id, byId: 'm_adv1', at: AT }).result.ok, true);
+});
+
+test('cycleSteps: caso desconhecido começa na Solicitação; concluir é cumulativo', () => {
+  const s = buildSeed();
+  const vazio = cycleSteps(s, 'nao-existe');
+  assert.equal(vazio.length, 7);
+  assert.equal(vazio[0]!.state, 'current');
+  assert.ok(vazio.slice(1).every((x) => x.state === 'todo'));
+  const comAprovada = s.drafts.find((d) => d.status === 'approved');
+  if (comAprovada) {
+    const st = cycleSteps(s, comAprovada.caseId);
+    assert.equal(st.find((x) => x.key === 'aprovacao')!.state, 'done');
+    assert.equal(st.filter((x) => x.state === 'current').length <= 1, true);
+  }
+});
+
+test('approvalSummary separa blocos com fonte e inferências', () => {
+  const d = buildSeed().drafts[0]!;
+  const r = approvalSummary(d);
+  assert.equal(r.blocks, r.withSource + r.inferences);
+  assert.equal(pct(1, 4), 25);
+  assert.equal(pct(0, 0), 0);
 });

@@ -3,7 +3,7 @@ import { Button, StatusBadge } from '../../../components';
 import { updateTemplateChecklist } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { ChecklistTemplateItem, WorkflowTemplate } from '../../domain/types';
-import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader } from '../../../components';
 import { FeedbackNotice, useFeedback } from './feedback';
 import { moveItem, newChecklistItem, parseFields } from './logic';
 

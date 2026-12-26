@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Result } from '../../domain/rules';
 import { Link } from '../../router';
-import { Notice } from '../../ui/kit';
+import { Notice } from '../../../components';
 import { MINUTA, type DeadlineState } from './logic';
 
 export interface Feedback {

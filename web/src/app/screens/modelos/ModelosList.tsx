@@ -3,7 +3,7 @@ import { Button } from '../../../components';
 import { useApp } from '../../domain/store';
 import { useSlice } from '../../domain/slice';
 import { Link, navigate } from '../../router';
-import { ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../ui/kit';
+import { ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../../components';
 import { DOSSIER_WARNING, extractVars } from './logic';
 import { commitModelos, createModel, currentVersion, modelosStore } from './model';
 import './modelos.css';

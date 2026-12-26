@@ -3,7 +3,7 @@ import { Button, DeadlineBadge } from '../../../components';
 import { addInternalDeadline, can, decideDeadline } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { Deadline } from '../../domain/types';
-import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice } from '../../../components';
 import { deadlineKind, longDate, urgencyOf, visibleDeadlines } from './logic';
 import './casos.css';
 
