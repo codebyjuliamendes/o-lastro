@@ -6,13 +6,21 @@ import type { CaseDocument, Fact } from '../../domain/types';
 import { Link } from '../../router';
 import { Card, EmptyState, PageHeader, fmtDateTime } from '../../ui/kit';
 import { provenanceOf } from './AnaliseTab';
-import { FactActions } from './FactActions';
+import { FactActions, type FactActionsHandle } from './FactActions';
+import { FactFilters, ShortcutHelp } from './FactFilters';
 import {
   AI_SEAL,
   FACT_STATUS_LABEL,
   SOURCE_HELP,
   VALIDATION_LABEL,
+  commandForKey,
+  countByFilter,
   hasVerifiedSource,
+  matchesFilter,
+  nextPending,
+  stepFact,
+  type FactFilter,
+  type ReviewCommand,
   locateCitedLine,
   parseViewerQuery,
   sourceLabel,
@@ -69,6 +77,13 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
   const open = facts.find((f) => f.id === openId);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const userOpened = useRef(false);
+  const actionsRef = useRef<FactActionsHandle>(null);
+  const [filter, setFilter] = useState<FactFilter>('todos');
+  const [help, setHelp] = useState(false);
+  const [announce, setAnnounce] = useState('');
+  const counts = countByFilter(facts, () => doc);
+  const shown = facts.filter((f) => matchesFilter(f, filter, doc));
+  const decided = counts.conferidos + counts.rejeitados;
 
   const pageNumbers = doc.pages.map((p) => p.number);
   const idx = pageNumbers.indexOf(pos.page);
@@ -90,8 +105,8 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
 
   const goPage = (n: number, line?: number): void => replacePath(viewerPath(doc.caseId, doc.id, n, line));
 
-  const openFact = (f: Fact): void => {
-    userOpened.current = true;
+  const openFact = (f: Fact, focusTitle = true): void => {
+    userOpened.current = focusTitle;
     setOpenId(f.id);
     if (f.evidence && hasVerifiedSource(doc, f)) goPage(f.evidence.page, f.evidence.lineIndex);
     else replacePath(viewerPath(doc.caseId, doc.id, pos.page));
@@ -103,6 +118,51 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
     replacePath(viewerPath(doc.caseId, doc.id, pos.page));
     if (id) window.setTimeout(() => document.querySelector<HTMLButtonElement>(`[data-fact="${id}"]`)?.focus(), 0);
   };
+
+  /** Depois de uma decisão aceita pela regra, abre o próximo campo a conferir (fila rápida). */
+  const afterDecision = (kind: string): void => {
+    const next = nextPending(facts, openId);
+    setAnnounce(next ? `Campo ${kind}. Próximo a conferir: ${next.field}.` : `Campo ${kind}. Todos os campos deste documento foram decididos.`);
+    if (next) openFact(next);
+  };
+
+  const runCommand = (cmd: ReviewCommand): boolean => {
+    switch (cmd) {
+      case 'ajuda':
+        setHelp((h) => !h);
+        return true;
+      case 'proximo':
+      case 'anterior': {
+        const f = stepFact(shown, openId, cmd === 'proximo' ? 1 : -1);
+        if (f) openFact(f);
+        return !!f;
+      }
+      case 'proximo_pendente': {
+        const f = nextPending(facts, openId);
+        if (f) openFact(f);
+        else setAnnounce('Nenhum campo falta conferir neste documento.');
+        return true;
+      }
+      case 'confirmar':
+        return actionsRef.current?.confirm() ?? false;
+      case 'corrigir':
+        return actionsRef.current?.correct() ?? false;
+      case 'rejeitar':
+        return actionsRef.current?.reject() ?? false;
+    }
+  };
+
+  // Atalhos valem na página inteira enquanto o visualizador está aberto; nunca ao digitar ou com diálogo aberto.
+  const runRef = useRef(runCommand);
+  runRef.current = runCommand;
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent): void => {
+      const cmd = commandForKey(e);
+      if (cmd && runRef.current(cmd)) e.preventDefault();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const openEv = open?.evidence && hasVerifiedSource(doc, open) ? open.evidence : undefined;
 
@@ -160,22 +220,43 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
           )}
         </section>
 
-        <aside aria-label="Campos extraídos deste documento" className="app-stack">
+        <aside aria-label="Campos extraídos deste documento" className="app-stack doc-aside">
           <Card title="Campos extraídos deste documento" tone="ai">
             <span className="doc-seal">
               <Icon name="spark" /> {AI_SEAL}
             </span>
+            {facts.length > 0 && (
+              <>
+                <p className="doc-count">
+                  {decided} de {facts.length} {facts.length === 1 ? 'campo decidido' : 'campos decididos'} por pessoa
+                </p>
+                <progress className="doc-progress" max={facts.length} value={decided} aria-label="Campos decididos por pessoa" />
+                <FactFilters counts={counts} value={filter} onChange={setFilter} options={['todos', 'a_conferir', 'conferidos', 'rejeitados', 'sem_fonte']} />
+                <ShortcutHelp open={help} onToggle={() => setHelp((h) => !h)} />
+              </>
+            )}
+            <p role="status" className="doc-sr">
+              {announce}
+            </p>
             {facts.length === 0 ? (
               <p className="app-sub">
                 {doc.flaggedHiddenText ? 'Documento não enviado à IA: sem campos sugeridos.' : 'Nenhum campo extraído deste documento.'}
               </p>
+            ) : shown.length === 0 ? (
+              <div className="doc-state">
+                <p className="app-sub">Nenhum campo neste filtro.</p>
+                <Button variant="link" onClick={() => setFilter('todos')}>
+                  Mostrar todos os campos
+                </Button>
+              </div>
             ) : (
               <ul className="doc-list">
-                {facts.map((f) => {
+                {shown.map((f) => {
                   const label = sourceLabel(doc, f);
                   const st = FACT_STATUS_LABEL[f.status];
                   return (
-                    <li key={f.id} className="doc-fact">
+                    <li key={f.id} className={`doc-fact doc-fact--${f.status === 'suggested' ? 'proposto' : 'decidido'}${f.id === openId ? ' doc-fact--open' : ''}`}>
+                      <span className="doc-origin">{f.status === 'suggested' ? 'Proposto pela IA' : 'Decidido por pessoa'}</span>
                       <div>
                         <strong>{f.field}</strong>: {f.value || <span className="app-muted">sem valor</span>}
                       </div>
@@ -201,6 +282,9 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
               <h2 id="doc-source-title" ref={titleRef} tabIndex={-1} className="app-h2">
                 Fonte: {open.field}
               </h2>
+              <p className="doc-quem">
+                <strong>A IA propôs</strong> este valor lendo o trecho marcado. Quem confirma é você; sua decisão fica no histórico do caso.
+              </p>
               {openEv ? (
                 <>
                   <p>
@@ -225,7 +309,7 @@ function Viewer({ caseCode, caseTitle, doc }: { caseCode: string; caseTitle: str
                 <StatusBadge tone={FACT_STATUS_LABEL[open.status].tone}>{FACT_STATUS_LABEL[open.status].text}</StatusBadge>
               </div>
               {open.confidence === 'low' && <p className="app-hint">Leitura com baixa confiança. Confira o valor no documento.</p>}
-              <FactActions fact={open} hasSource={hasVerifiedSource(doc, open)} />
+              <FactActions ref={actionsRef} fact={open} hasSource={hasVerifiedSource(doc, open)} onDecided={afterDecision} />
               <details className="doc-details">
                 <summary>Como funciona a fonte</summary>
                 <p className="app-hint">{SOURCE_HELP}</p>

@@ -3,6 +3,9 @@ import { test } from 'node:test';
 import { buildSeed } from '../src/app/domain/seed';
 import type { CaseDocument, Fact } from '../src/app/domain/types';
 import {
+  commandForKey,
+  nextPending,
+  stepFact,
   buildQueue,
   buildSyntheticPages,
   countAwaitingReview,
@@ -118,4 +121,27 @@ test('envio simulado: alvos do checklist e documento sintético legível pela ex
   assert.match(pages[0]!.lines[0]!, /SINTÉTICO/);
   assert.ok(pages[0]!.lines.some((l) => l.startsWith('NIT: ')));
   assert.equal(syntheticFileName('Extrato CNIS (opcional)'), 'extrato-cnis-opcional-simulado.pdf');
+});
+
+test('atalhos: tecla -> comando; ignora modificadores, digitação e Enter sobre botão', () => {
+  assert.equal(commandForKey({ key: 'c' }), 'confirmar');
+  assert.equal(commandForKey({ key: 'J' }), 'proximo');
+  assert.equal(commandForKey({ key: '?' }), 'ajuda');
+  assert.equal(commandForKey({ key: 'Enter', target: { tagName: 'H2' } as unknown as EventTarget }), 'confirmar');
+  assert.equal(commandForKey({ key: 'Enter', target: { tagName: 'BUTTON' } as unknown as EventTarget }), undefined);
+  assert.equal(commandForKey({ key: 'c', ctrlKey: true }), undefined);
+  assert.equal(commandForKey({ key: 'c', target: { tagName: 'INPUT' } as unknown as EventTarget }), undefined);
+  assert.equal(commandForKey({ key: 'x' }), undefined);
+});
+
+test('filtros e navegação da fila de campos', () => {
+  const mk = (id: string, status: string) => ({ id, status }) as unknown as Fact;
+  const fs = [mk('a', 'confirmed'), mk('b', 'suggested'), mk('c', 'suggested')];
+  assert.equal(stepFact(fs, null, 1)?.id, 'a');
+  assert.equal(stepFact(fs, 'c', 1)?.id, 'a');
+  assert.equal(stepFact(fs, 'a', -1)?.id, 'c');
+  assert.equal(nextPending(fs, 'b')?.id, 'c');
+  assert.equal(nextPending(fs, 'c')?.id, 'b');
+  assert.equal(nextPending([mk('a', 'confirmed')], null), undefined);
+  assert.equal(stepFact([], null, 1), undefined);
 });
