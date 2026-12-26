@@ -24,6 +24,11 @@ export interface TemplateCatalog {
   skeletonOfDraft(tx: Tx, tenantId: string, draftId: string): Promise<TemplateSkeleton | null>;
   /** vincula a minuta a versão HOMOLOGADA (o banco recusa se não for; RI-1/US-13-03) */
   linkDraft(tx: Tx, ctx: RequestContext, draftId: string, versionId: string): Promise<void>;
+  /**
+   * T4-011: partes do .docx do modelo vinculado à minuta (lidas do Storage e conferidas contra o SHA-256 gravado na versão do modelo), ou null se a minuta
+   * não tem modelo. Arquivo ausente/adulterado = ProblemError 409 (nunca exporta com modelo divergente do homologado).
+   */
+  packageOfDraft(tx: Tx, tenantId: string, draftId: string): Promise<{ versionId: string; parts: Map<string, Buffer> } | null>;
 }
 export const TEMPLATE_CATALOG = Symbol('TEMPLATE_CATALOG');
 

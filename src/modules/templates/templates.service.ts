@@ -22,6 +22,7 @@ import { DB, RequestContext } from '../../shared/request-context';
 import { OBJECT_STORAGE, ObjectStorage } from '../documents/storage.port';
 import { JOB_PUBLISHER, JobPublisher } from '../jobs/job.port';
 import { DocxError, readDocx } from './docx-reader';
+import { readZip } from './zip';
 import { TemplateCatalog, TemplateSkeleton } from './templates.port';
 
 const MAX_DOCX_BYTES = 190_000; // base64 em JSON cabe no limite de corpo de 256 KB (divergência de contrato registrada: upload em duas fases é a evolução)
@@ -121,6 +122,21 @@ export class TemplatesService implements TemplateCatalog {
       versionId,
       ctx.membershipId,
     ]);
+  }
+
+  async packageOfDraft(tx: Tx, tenantId: string, draftId: string): Promise<{ versionId: string; parts: Map<string, Buffer> } | null> {
+    const t = (
+      await tx.query<{ id: string; path: string; sha: string }>(
+        `select v.id, v.storage_path as path, encode(v.sha256, 'hex') as sha from app.draft_templates d
+           join app.template_versions v on v.tenant_id = d.tenant_id and v.id = d.template_version_id where d.tenant_id = $1 and d.draft_id = $2`,
+        [tenantId, draftId],
+      )
+    ).rows[0];
+    if (!t) return null;
+    const bytes = await this.storage.read(t.path);
+    if (!bytes || createHash('sha256').update(bytes).digest('hex') !== t.sha)
+      throw new ProblemError(409, 'conflict', 'Arquivo do modelo vinculado ausente ou divergente do homologado: exportação recusada');
+    return { versionId: t.id, parts: readZip(bytes) };
   }
 
   // ---------------------------------------------------------------- leitura
