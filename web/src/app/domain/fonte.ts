@@ -43,5 +43,21 @@ export function createMemorySource(): StateSource {
   };
 }
 
-/** Fonte usada pelo app. Trocar por HTTP = trocar esta linha. */
-export const defaultSource: StateSource = createLocalStorageSource();
+/** Chave do estado principal (`APP_KEY` de store.ts). Fica aqui para a hidratação não importar o store antes da hora. */
+export const APP_STATE_KEY = 'lastro.mock.estado.v2';
+
+let active: StateSource = createLocalStorageSource();
+
+/**
+ * Troca a fonte ativa (ex.: adaptador HTTP de `domain/http`, com `VITE_DATA_SOURCE=api`). Tem de ser chamada ANTES de
+ * importar os stores: eles leem o estado inicial na construção.
+ */
+export function setDefaultSource(source: StateSource): void {
+  active = source;
+}
+
+/** Fonte usada pelo app: delega à fonte ativa (localStorage por padrão; testes e demonstração intactos). */
+export const defaultSource: StateSource = {
+  read: <T>(key: string) => active.read<T>(key),
+  write: <T>(key: string, value: T) => active.write<T>(key, value),
+};

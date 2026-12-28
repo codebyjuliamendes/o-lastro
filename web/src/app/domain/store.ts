@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import type { AppState, Member } from './types';
 import { currentMember, type Outcome, type Result } from './rules';
 import { buildSeed } from './seed';
-import { defaultSource } from './fonte';
+import { APP_STATE_KEY, defaultSource } from './fonte';
 import { Store } from './store-base';
 import { rootStore, useStoreSelector } from './raiz';
 
@@ -10,7 +10,7 @@ import { rootStore, useStoreSelector } from './raiz';
  * Estado principal do MOCK (sem backend): a fatia `app` do store raiz. Persistência pela porta `StateSource`
  * (localStorage na demonstração); "Restaurar demonstração" volta à seed sintética. Nada aqui é dado real (CLAUDE.md §9.2).
  */
-export const APP_KEY = 'lastro.mock.estado.v2';
+export const APP_KEY = APP_STATE_KEY;
 
 export class AppStore extends Store<AppState> {
   constructor(initial?: AppState, persist = true) {
