@@ -10,6 +10,7 @@ import { CHANNEL_PORT } from './modules/messaging/channel.port';
 import { CONSENT_PORT } from './modules/messaging/consent.port';
 import { PROVIDER_POLICY } from './modules/ai-gateway/provider-policy.port';
 import { OCR_ENGINE } from './modules/extraction/ocr.port';
+import { NATIVE_TEXT_READER } from './modules/extraction/native-text.port';
 import { LLM_GATEWAY } from './modules/ai-gateway/llm-gateway.port';
 import { LEGAL_RESEARCH } from './modules/research/legal-research.port';
 import { COURT_LOOKUP } from './modules/court-lookup/court-lookup.port';
@@ -21,6 +22,7 @@ export function doublePorts(app: INestApplicationContext): Record<string, unknow
     consent: app.get(CONSENT_PORT, { strict: false }),
     providerPolicy: app.get(PROVIDER_POLICY, { strict: false }),
     ocr: app.get(OCR_ENGINE, { strict: false }),
+    nativeText: app.get(NATIVE_TEXT_READER, { strict: false }),
     llm: app.get(LLM_GATEWAY, { strict: false }),
     legalResearch: app.get(LEGAL_RESEARCH, { strict: false }),
     courtLookup: app.get(COURT_LOOKUP, { strict: false }),

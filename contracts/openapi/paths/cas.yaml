@@ -826,7 +826,7 @@
     x-ri:
     - RI-6
     x-status: verificar
-    x-gap: 'Formato dos itens que faltam nao definido. DTO inferido/incompleto: ReadinessReport.'
+    x-gap: 'Formato de missingItems proposto pelo backend (part/completed/counted); formula v1 PROPOSTA (PEND-B06, PEND-V-101).'
     security:
     - staffSession: []
     - apiKey: []

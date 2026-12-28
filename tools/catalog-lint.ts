@@ -36,6 +36,10 @@ export const DEFINER_ALLOWLIST = [
   'ops.extend_lease',
   // Portal MOD-20 (PEND-V-77): resgate de código de uso único e sessão opaca. Dono = portal_owner (nosuperuser, nobypassrls),
   // com políticas próprias SÓ em portal_links/portal_sessions (não lê client_contacts); EXECUTE só app_backend.
+  // RI-6 (0067): recálculo do Índice de Preparação. Dono = readiness_writer (nologin, nobypassrls), políticas próprias só de leitura dos insumos
+  // e de escrita em case_readiness*; EXECUTE revogado de PUBLIC (só o gatilho chama). Ver PEND-V-101.
+  'app.refresh_case_readiness',
+  'app.case_readiness_on_input',
   'app.portal_redeem',
   'app.portal_session_resolve',
   'app.portal_session_revoke',
