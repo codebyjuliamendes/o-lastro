@@ -1661,14 +1661,29 @@ ReadinessReport:
     stepsCompleted:
       type: integer
     computedAt:
-      type: string
+      type: [string, 'null']
       format: date-time
+      description: Instante do ultimo recalculo persistido; null quando o caso ainda nao teve recalculo (valor calculado na leitura).
     missingItems:
       type: array
+      description: 'Partes da formula com etapas pendentes (formula v1 PROPOSTA, PEND-B06): documents, facts, dossier.'
       items:
         type: object
-        additionalProperties: true
-        description: Formato nao definido (lacuna).
+        required:
+        - part
+        - completed
+        - counted
+        properties:
+          part:
+            type: string
+            enum:
+            - documents
+            - facts
+            - dossier
+          completed:
+            type: integer
+          counted:
+            type: integer
   x-status: verificar
 TimelineEntry:
   type: object

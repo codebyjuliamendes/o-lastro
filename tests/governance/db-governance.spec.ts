@@ -282,7 +282,7 @@ describe('RI-1 / RI-5 gerados do catálogo (ARQ-CI-011/012/016)', () => {
     ['worker com UPDATE em tabela de negócio fora da allowlist (coluna)', `grant update (title) on app.cases to app_worker`, /app\.cases/],
     [
       'worker com INSERT em tabela de exportação (nome sensível)',
-      `create table app.exports (id uuid primary key); grant insert on app.exports to app_worker`,
+      `create table app.exports_probe (id uuid primary key); grant insert on app.exports_probe to app_worker`,
       /exports/,
     ],
     ['entrada da allowlist aponta para tabela inexistente', `alter table app.internal_deadlines rename to internal_deadlines_x`, /entrada da allowlist/],

@@ -3,7 +3,7 @@ import { Button, StatusBadge } from '../../../components';
 import { can, sendRequest } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { DocumentRequest } from '../../domain/types';
-import { Card, ConfirmFooter, Dialog, EmptyState, Notice, fmtDate } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Notice, fmtDate } from '../../../components';
 import { ITEM_STATUS_LABEL, ITEM_STATUS_TONE, REQUEST_STATUS_LABEL, REQUEST_STATUS_TONE } from './logic';
 import './casos.css';
 

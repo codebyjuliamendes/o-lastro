@@ -3,7 +3,7 @@ import { Button, Icon, StatusBadge } from '../../../components';
 import { auditVia, useSlice } from '../../domain/slice';
 import { useApp } from '../../domain/store';
 import { Link } from '../../router';
-import { Card, EmptyState, Notice, PageHeader, Tabs, fmtDate, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Notice, PageHeader, Tabs, fmtDate, fmtDateTime } from '../../../components';
 import { MessageTable } from './CommunicationTab';
 import { MODELS, commStore, markRead, notificationsFor, reminderQueue } from './logic';
 import './comunicacao.css';

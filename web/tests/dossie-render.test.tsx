@@ -32,3 +32,34 @@ test('rotas registradas com papéis e menu no grupo Trabalho', () => {
   assert.deepEqual(routes.map((r) => r.path), ['/aprovacoes', '/exportacoes']);
   assert.ok(routes.every((r) => r.nav?.group === 'Trabalho' && !r.roles.includes('ops')));
 });
+
+test('trilha mostra as 7 etapas do ciclo em ordem, com uma só etapa atual', () => {
+  const s = appStore.getState();
+  const h = renderToStaticMarkup(<MinutasTab caseId={s.cases[0]!.id} />);
+  assert.match(h, /aria-label="Ciclo do caso"/);
+  const labels = ['Solicitação', 'Upload', 'Extração', 'Validação', 'Minuta', 'Aprovação', 'Exportação'];
+  let last = -1;
+  for (const l of labels) {
+    const i = h.indexOf(`dos-step__l">${l}<`);
+    assert.ok(i > last, `etapa ${l} fora de ordem`);
+    last = i;
+  }
+  assert.ok((h.match(/aria-current="step"/g) ?? []).length <= 1);
+});
+
+test('Índice de Preparação aparece com as barras e diz que não usa IA', () => {
+  const s = appStore.getState();
+  const h = renderToStaticMarkup(<MinutasTab caseId={s.cases[0]!.id} />);
+  assert.match(h, /Índice de Preparação/);
+  assert.match(h, /Não usa IA e não avalia o mérito/);
+  assert.match(h, /Documentos obrigatórios conferidos/);
+  assert.doesNotMatch(h, /zero retenção|aprovado pela OAB/i);
+});
+
+test('estado vazio: caso sem dossiê explica o próximo passo', () => {
+  const s = appStore.getState();
+  const semDossie = s.cases.find((c) => !s.drafts.some((d) => d.caseId === c.id));
+  if (!semDossie) return;
+  const h = renderToStaticMarkup(<MinutasTab caseId={semDossie.id} />);
+  assert.match(h, /Nenhum dossiê gerado ainda/);
+});

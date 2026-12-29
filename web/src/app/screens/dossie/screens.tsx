@@ -1,7 +1,7 @@
 import { StatusBadge } from '../../../components';
 import { useApp } from '../../domain/store';
 import { Link } from '../../router';
-import { Card, EmptyState, Notice, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Notice, PageHeader, fmtDateTime } from '../../../components';
 import { STATUS_LABEL, STATUS_TONE, exportsLog, reviewQueue, showApproveButton } from './logic';
 import './dossie.css';
 

@@ -4,7 +4,7 @@ import { useApp } from '../../domain/store';
 import { can } from '../../domain/rules';
 import { useSlice } from '../../domain/slice';
 import { Link } from '../../router';
-import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../../components';
 import {
   MAX_REMINDERS,
   DEMO_LABEL,

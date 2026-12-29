@@ -3,7 +3,7 @@ import { Button, StatusBadge } from '../../../components';
 import { inviteMember, updateMember } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { Member, Role } from '../../domain/types';
-import { Card, ConfirmFooter, Dialog, Field, Notice, PageHeader } from '../../ui/kit';
+import { Card, ConfirmFooter, Dialog, Field, Notice, PageHeader } from '../../../components';
 import { FeedbackNotice, useFeedback } from './feedback';
 
 export const ROLE_NAME: Record<Role, string> = { adm: 'Administrador', adv: 'Advogado', apo: 'Apoio', ops: 'Plataforma' };

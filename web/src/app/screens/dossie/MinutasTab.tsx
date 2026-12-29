@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
 import { Button, ProvenanceBadge, SourceChip, StatusBadge } from '../../../components';
-import { editDraftBlock, exportDraft, generateDraft, submitForReview } from '../../domain/rules';
+import { editDraftBlock, exportDraft, generateDraft, readiness, submitForReview } from '../../domain/rules';
 import type { Draft, DraftBlock } from '../../domain/types';
 import { useApp } from '../../domain/store';
 import { navigate } from '../../router';
-import { Card, EmptyState, Field, Notice, fmtDateTime } from '../../ui/kit';
+import { Card, EmptyState, Field, Notice, fmtDateTime } from '../../../components';
 import { ApprovalDialog } from './ApprovalDialog';
 import {
   DIFF_LABEL,
@@ -13,6 +13,8 @@ import {
   STATUS_LABEL,
   STATUS_TONE,
   approveExplanation,
+  cycleSteps,
+  pct,
   demoExportText,
   diffDrafts,
   divergences,
@@ -58,6 +60,8 @@ export function MinutasTab({ caseId }: { caseId: string }) {
   const canWork = me.role === 'adv' || me.role === 'apo' || me.role === 'adm';
   const info = exportInfo(state, caseId);
   const caseDivergences = divergences(state.facts, caseId);
+  const steps = cycleSteps(state, caseId);
+  const rd = readiness(state, caseId);
   const author = (id: string): string => (id === 'ai' ? 'IA (proposta)' : (state.members.find((m) => m.id === id)?.name ?? id));
 
   const generate = () => {
@@ -191,8 +195,53 @@ export function MinutasTab({ caseId }: { caseId: string }) {
         )}
       </div>
 
+      <nav aria-label="Ciclo do caso" className="dos-trail-wrap">
+        <ol className="dos-trail">
+          {steps.map((st, i) => (
+            <li key={st.key} className={`dos-step dos-step--${st.state}`} aria-current={st.state === 'current' ? 'step' : undefined}>
+              <span className="dos-step__n" aria-hidden="true">
+                {st.state === 'done' ? '✓' : i + 1}
+              </span>
+              <span className="dos-step__l">{st.label}</span>
+              <span className="dos-sr">{st.state === 'done' ? ' (concluída)' : st.state === 'current' ? ' (etapa atual)' : ' (a fazer)'}</span>
+            </li>
+          ))}
+        </ol>
+      </nav>
+
+      <section className="dos-index" aria-labelledby="dos-index-title">
+        <div className="dos-index__head">
+          <h3 id="dos-index-title" className="app-h2 dos-head__title">
+            Índice de Preparação
+          </h3>
+          <p className="dos-index__n">
+            {rd.score}
+            <small> / 100</small>
+          </p>
+        </div>
+        <p className="app-sub">Conta fixa e transparente do que já foi feito no caso. Não usa IA e não avalia o mérito.</p>
+        <ul className="dos-bars">
+          {rd.parts.map((p) => (
+            <li key={p.label} className="dos-bar">
+              <span className="dos-bar__l">{p.label}</span>
+              <span className="dos-bar__t" aria-hidden="true">
+                <i style={{ width: `${pct(p.done, p.total)}%` }} />
+              </span>
+              <span className="dos-bar__v">{p.total === 0 ? 'nada a conferir' : `${p.done} de ${p.total}`}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
       {!selected || !split ? (
-        <EmptyState title="Nenhum dossiê gerado ainda" hint="Confira ao menos um campo na aba de documentos e gere o dossiê a partir dos campos conferidos." />
+        <EmptyState
+          title="Nenhum dossiê gerado ainda"
+          hint={
+            canWork
+              ? 'O dossiê é montado só com os campos já conferidos. Confira os campos na aba Documentos e depois use o botão Gerar dossiê acima.'
+              : 'Quando a equipe gerar o dossiê, ele aparece aqui para consulta.'
+          }
+        />
       ) : (
         <div className="dos-layout">
           <div className="app-stack">

@@ -1,6 +1,6 @@
 import { StatusBadge } from '../../../components';
 import { Link } from '../../router';
-import { EmptyState } from '../../ui/kit';
+import { EmptyState } from '../../../components';
 import { STAGE_LABEL, STAGE_TONE, type CaseRow } from './logic';
 import './casos.css';
 

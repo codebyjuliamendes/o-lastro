@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import { StatusBadge } from '../../../components';
 import { Link } from '../../router';
 import { useApp } from '../../domain/store';
-import { Card, PageHeader } from '../../ui/kit';
+import { Card, PageHeader } from '../../../components';
 import { onboardingSteps } from './logic';
 
 export function OnboardingScreen() {

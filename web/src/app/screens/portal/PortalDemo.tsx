@@ -3,7 +3,7 @@ import { Button } from '../../../components';
 import { can } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import type { AppState, Member } from '../../domain/types';
-import { Card, Notice, PageHeader } from '../../ui/kit';
+import { Card, Notice, PageHeader } from '../../../components';
 import { PortalEntry } from './PortalEntry';
 import { firstPendingUpload, simulateClientUpload } from './logic';
 

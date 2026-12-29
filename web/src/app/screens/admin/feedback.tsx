@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Notice } from '../../ui/kit';
+import { Notice } from '../../../components';
 import type { Result } from '../../domain/rules';
 
 export interface Feedback {

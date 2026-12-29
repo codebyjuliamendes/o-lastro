@@ -32,7 +32,7 @@ test('após executar, achados trazem ícone+texto de severidade e link à fonte'
   assert.match(h, /Severidade alta/);
   assert.match(h, /<svg/);
   assert.match(h, /Inferência sem fato/);
-  assert.match(h, /Registrar destino/);
+  assert.match(h, /Dar destino ao achado/);
 });
 
 test('minuta inexistente mostra estado vazio', () => {

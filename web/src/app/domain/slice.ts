@@ -1,5 +1,7 @@
-import { useSyncExternalStore } from 'react';
-import { appStore } from './store';
+import { APP_KEY, appStore } from './store';
+import { defaultSource } from './fonte';
+import { Store } from './store-base';
+import { rootStore, useStoreSelector } from './raiz';
 import { appendAudit } from './rules';
 
 /**
@@ -7,51 +9,24 @@ import { appendAudit } from './rules';
  * não colidirem em types.ts/rules.ts. Persistência própria (localStorage) e hook de leitura. Dados SINTÉTICOS.
  * Regras da área vivem em funções puras `(slice, input) => Result`; a trilha (RI-5) é gravada pelo AppState via `auditVia`.
  */
-const REGISTRY = new Set<{ reset: () => void }>();
-/** Restaura TODAS as áreas com estado próprio (usado por "Restaurar demonstração"). */
+
+/** Restaura TODAS as áreas com estado próprio (usado por "Restaurar demonstração"); o estado principal tem o seu reset. */
 export function resetAllSlices(): void {
-  REGISTRY.forEach((s) => s.reset());
+  rootStore.reset((key) => key !== APP_KEY);
 }
 
-export class SliceStore<T> {
-  private state: T;
-  private listeners = new Set<() => void>();
-  constructor(private readonly key: string, private readonly seed: () => T, private readonly persist = true) {
-    this.state = this.load();
-    REGISTRY.add(this);
-  }
-  private load(): T {
-    try {
-      const raw = typeof localStorage === 'undefined' ? null : localStorage.getItem(this.key);
-      if (raw) return JSON.parse(raw) as T;
-    } catch {
-      /* corrompido: recomeça da seed */
-    }
-    return this.seed();
-  }
-  getState = (): T => this.state;
-  subscribe = (l: () => void): (() => void) => {
-    this.listeners.add(l);
-    return () => this.listeners.delete(l);
-  };
-  set(next: T): void {
-    this.state = next;
-    if (this.persist && typeof localStorage !== 'undefined') {
-      try {
-        localStorage.setItem(this.key, JSON.stringify(next));
-      } catch {
-        /* cota cheia: segue em memória */
-      }
-    }
-    this.listeners.forEach((l) => l());
-  }
-  reset(): void {
-    this.set(this.seed());
+/** Fatia de uma área: o mesmo `Store` do app, registrada no store raiz pela chave. */
+export class SliceStore<T> extends Store<T> {
+  constructor(key: string, seed: () => T, persist = true) {
+    super(key, seed, defaultSource, persist);
+    rootStore.register(this);
   }
 }
+
+const identity = <T,>(s: T): T => s;
 
 export function useSlice<T>(store: SliceStore<T>): T {
-  return useSyncExternalStore(store.subscribe, store.getState, store.getState);
+  return useStoreSelector(store, identity as (s: T) => T);
 }
 
 /** Registra um evento na trilha encadeada do AppState (RI-5). Ator = pessoa logada. */

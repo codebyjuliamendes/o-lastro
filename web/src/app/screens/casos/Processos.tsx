@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useApp } from '../../domain/store';
-import { Field, PageHeader } from '../../ui/kit';
+import { Field, PageHeader } from '../../../components';
 import { CaseTable } from './CaseTable';
 import { ALL, NO_FILTERS, STAGE_LABEL, buildRows, filterRows, sortByPriority, type CaseFilters, type StatusFilter } from './logic';
 import type { CaseStage } from '../../domain/types';

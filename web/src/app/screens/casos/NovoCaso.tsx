@@ -3,7 +3,7 @@ import { Button } from '../../../components';
 import { createCase } from '../../domain/rules';
 import { useApp } from '../../domain/store';
 import { navigate } from '../../router';
-import { Field, Notice, PageHeader, Card } from '../../ui/kit';
+import { Field, Notice, PageHeader, Card } from '../../../components';
 import { resolveTemplateChoice, responsibleCandidates, suggestTitle } from './logic';
 import './casos.css';
 

@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Button } from '../../../components';
 import { updateTenant } from '../../domain/rules';
 import { useApp } from '../../domain/store';
-import { Card, Field, PageHeader } from '../../ui/kit';
+import { Card, Field, PageHeader } from '../../../components';
 import { FeedbackNotice, useFeedback } from './feedback';
 
 const CHANNELS = ['Portal do cliente', 'E-mail', 'WhatsApp'] as const;

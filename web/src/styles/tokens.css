@@ -144,6 +144,11 @@
   --size-control-height: 40px; --size-target-min: 32px; --size-cell-padding-y: 12px; --size-icon-md: 20px;
   --size-sidebar: 240px; --size-source-panel: 480px;
   --font-sans: "Inter", system-ui, sans-serif; /* TODO(PEND-V-07): família definitiva (DEC-DS-003) */
+  /* Tipografia: atalhos para `font` (peso tamanho/altura família). */
+  --text-label: 600 14px/20px var(--font-sans);
+  --text-caption-strong: 600 12px/16px var(--font-sans);
+  --text-caption: 400 12px/16px var(--font-sans);
+  --stroke-focus: 2px; --space-badge-y: 3px; --size-meter-w: 14px; --size-meter-h: 6px; --radius-meter: 3px; --space-meter-gap: 3px; --stroke-border: 1px; --duration-spin: 0.9s;
 }
 [data-density="compact"] { --size-control-height: 32px; --size-target-min: 24px; --size-cell-padding-y: 6px; --size-icon-md: 16px; }
 [data-density="portal"] { --size-control-height: 48px; --size-target-min: 44px; --size-cell-padding-y: 12px; --size-icon-md: 24px; }

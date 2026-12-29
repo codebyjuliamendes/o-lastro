@@ -4,7 +4,7 @@ import { useApp } from '../../domain/store';
 import type { Draft } from '../../domain/types';
 import { currentQuery } from '../../router';
 import { Link } from '../../router';
-import { EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../ui/kit';
+import { EmptyState, Field, Notice, PageHeader, fmtDateTime } from '../../../components';
 import { STATUS_LABEL, STATUS_TONE } from '../dossie/logic';
 import { DiffPanel } from './DiffView';
 import { DOSSIER_WARNING, diffBlocks } from './logic';
