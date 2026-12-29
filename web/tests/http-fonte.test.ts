@@ -176,6 +176,7 @@ function fakeFetch(snap: ApiSnapshot, opts: { fail?: (c: Call) => number | undef
     [`GET /api/v1/documents/${DOC}`]: snap.documents[0],
     [`GET /api/v1/drafts/dr1`]: snap.drafts[0],
     [`GET /api/v1/document-versions/${DV}/pages`]: page(snap.pages[DV]!),
+    [`GET /api/v1/document-versions/${DV}/pages/1`]: snap.pages[DV]![0],
   };
   const impl = (async (input: string, init: RequestInit = {}) => {
     if (opts.down) throw new TypeError('fetch failed');

@@ -173,7 +173,7 @@ export function mapDocument(d: DocumentDto, pages: Record<string, PageTextDto[]>
     receivedAt: v?.createdAt ?? d.createdAt,
     validation: v?.validationStatus ?? 'pending',
     flaggedHiddenText: false,
-    pages: [...texts].sort((a, b) => a.pageNo - b.pageNo).map((p) => ({ number: p.pageNo, lines: p.text.split(/\r?\n/) })),
+    pages: [...texts].sort((a, b) => a.pageNo - b.pageNo).map((p) => ({ number: p.pageNo, lines: (p.text ?? '').split(/\r?\n/) })),
   };
 }
 
@@ -202,7 +202,7 @@ export function mapFact(f: FactDto, versionToDoc: Record<string, string>, docs: 
   let evidence: Fact['evidence'];
   if (c) {
     const page = docs.find((d) => d.id === documentId)?.pages.find((p) => p.number === c.pageNo);
-    const lineIndex = Math.max(0, page?.lines.findIndex((l) => l.includes(c.quote.trim().split(/\r?\n/)[0] ?? '')) ?? 0);
+    const lineIndex = Math.max(0, page?.lines.findIndex((l) => l.includes((c.quote ?? '').trim().split(/\r?\n/)[0] ?? '')) ?? 0);
     evidence = { documentId, page: c.pageNo, quote: c.quote, lineIndex };
   }
   return {

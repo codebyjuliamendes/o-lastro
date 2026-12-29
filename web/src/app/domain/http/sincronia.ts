@@ -38,7 +38,12 @@ export async function loadSnapshot(api: ApiClient): Promise<ApiSnapshot> {
     documents.map(async (d) => {
       const vid = d.currentVersionId ?? d.versions?.[d.versions.length - 1]?.id;
       if (!vid) return;
-      pages[vid] = await api.list<PageTextDto>(`/v1/document-versions/${enc(vid)}/pages`).catch(() => []);
+      // EP-DOC-009 lista só os metadados; o texto vem do detalhe de cada página (EP-DOC-010).
+      const list = await api.list<{ pageNo: number }>(`/v1/document-versions/${enc(vid)}/pages`).catch(() => []);
+      const full = await Promise.all(
+        list.map((p) => api.call<PageTextDto>('GET', `/v1/document-versions/${enc(vid)}/pages/${p.pageNo}`).catch(() => undefined)),
+      );
+      pages[vid] = full.filter((p): p is PageTextDto => p !== undefined);
     }),
   );
   return {

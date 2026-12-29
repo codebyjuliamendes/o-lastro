@@ -5,7 +5,13 @@
 import { createPrivateKey, sign, type JsonWebKey } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { ProxyOptions } from 'vite';
+// Tipo mínimo local: importar o de 'vite' quebra a compilação CommonJS dos testes (TS1541).
+interface ProxyOptions {
+  target: string;
+  changeOrigin: boolean;
+  rewrite: (p: string) => string;
+  configure: (proxy: { on(ev: 'proxyReq', cb: (req: { setHeader(k: string, v: string): void }) => void): void }) => void;
+}
 
 const ISSUER = 'http://localhost/dev-idp'; // iguais a tools/dev-token.ts
 const AUDIENCE = 'lastro-dev';
@@ -14,12 +20,13 @@ const RENEW_BEFORE_S = 300;
 
 const b64u = (x: Buffer | string) => Buffer.from(x).toString('base64url');
 
-function makeMinter(devDir: string): (() => string) | undefined {
+// As chaves podem nascer depois do Vite (dev-api.sh e vite em paralelo): confere a cada requisição.
+function makeMinter(devDir: string): () => string | undefined {
   const privPath = join(devDir, 'jwk-private.json');
   const seedPath = join(devDir, 'seed.json');
-  if (!existsSync(privPath) || !existsSync(seedPath)) return undefined;
   let cached: { token: string; exp: number } | undefined;
   return () => {
+    if (!existsSync(privPath) || !existsSync(seedPath)) return undefined;
     const now = Math.floor(Date.now() / 1000);
     if (cached && cached.exp - now > RENEW_BEFORE_S) return cached.token;
     const jwk = JSON.parse(readFileSync(privPath, 'utf8')) as JsonWebKey & { kid?: string };
@@ -43,7 +50,8 @@ export function devApiProxy(devDir: string, target = process.env['LASTRO_API_URL
       rewrite: (p) => p.replace(/^\/api/, ''),
       configure: (proxy) => {
         proxy.on('proxyReq', (req) => {
-          if (mint) req.setHeader('authorization', `Bearer ${mint()}`);
+          const token = mint();
+          if (token) req.setHeader('authorization', `Bearer ${token}`);
         });
       },
     },
